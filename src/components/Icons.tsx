@@ -1,0 +1,29 @@
+import Svg, { Circle, Path } from 'react-native-svg';
+
+type P = { color: string; size?: number };
+const base = (size: number, color: string) => ({
+  width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color,
+  strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const,
+});
+
+export const IconToday = ({ color, size = 22 }: P) => (
+  <Svg {...base(size, color)}><Path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4" /><Path d="M8 15a4 4 0 1 1 8 0" /><Path d="M4 19h16" /></Svg>
+);
+export const IconChallenges = ({ color, size = 22 }: P) => (
+  <Svg {...base(size, color)}><Path d="M8 4h8v5a4 4 0 0 1-8 0V4z" /><Path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" /><Path d="M12 13v4M9 20h6" /></Svg>
+);
+export const IconLibrary = ({ color, size = 22 }: P) => (
+  <Svg {...base(size, color)}><Path d="M5 4h3v16H5zM10 4h3v16h-3z" /><Path d="M15.5 5.2l2.8-.8 3.2 15-2.8.8z" /></Svg>
+);
+export const IconMe = ({ color, size = 22 }: P) => (
+  <Svg {...base(size, color)}><Circle cx="12" cy="8.5" r="3.5" /><Path d="M5 20a7 7 0 0 1 14 0" /></Svg>
+);
+export const IconBack = ({ color, size = 22 }: P) => (
+  <Svg {...base(size, color)}><Path d="M9 6l6 6-6 6" /></Svg>
+);
+export const IconClose = ({ color, size = 22 }: P) => (
+  <Svg {...base(size, color)}><Path d="M6 6l12 12M18 6L6 18" /></Svg>
+);
+export const IconCamera = ({ color, size = 20 }: P) => (
+  <Svg {...base(size, color)}><Path d="M4 8h3l2-2h6l2 2h3v11H4z" /><Circle cx="12" cy="13" r="3.5" /></Svg>
+);
