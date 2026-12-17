@@ -27,7 +27,7 @@
 |---|---|---|
 | Name | **تدبّر: رفيقك في القراءة** | 23 حرف من 30 |
 | Subtitle | **جلسات قراءة وفوائد تبقى لك** | 26 حرف من 30 |
-| Bundle ID | `app.tadabbar` | |
+| Bundle ID | `store.tadabbar.app` | |
 | SKU | `tadabbar-ios-1` | أي نص فريد |
 | Primary Language | Arabic | |
 | Primary Category | **Books** | |
