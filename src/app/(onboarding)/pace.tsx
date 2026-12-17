@@ -10,7 +10,7 @@ const MINS = [10, 20, 30, 45];
 
 export default function Pace() {
   const t = useTheme();
-  const { books, reset } = useOnboarding();
+  const { books, extra, reset } = useOnboarding();
   const complete = useStore((s) => s.completeOnboarding);
   const setProfile = useStore((s) => s.setProfile);
   const [days, setDays] = useState(4);
@@ -19,7 +19,7 @@ export default function Pace() {
 
   const start = () => {
     setProfile({ name: name.trim() || 'قارئ' });
-    complete(books, days, mins);
+    complete(books, days, mins, extra);
     reset();
   };
 

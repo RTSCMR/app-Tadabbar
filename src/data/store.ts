@@ -49,7 +49,7 @@ interface State {
   lastResult: LogResult | null;
 
   setProfile: (p: Partial<Profile>) => void;
-  completeOnboarding: (bookIds: string[], weeklyDays: number, sessionMinutes: number) => void;
+  completeOnboarding: (bookIds: string[], weeklyDays: number, sessionMinutes: number, extra?: Record<string, Book>) => void;
   addBook: (b: Omit<Book, 'id' | 'cover' | 'ink'> & Partial<Pick<Book, 'id' | 'cover' | 'ink'>>, editionPages?: number) => string;
   setCurrent: (bookId: string) => void;
   startSession: (bookId: string) => void;
@@ -87,13 +87,13 @@ export const useStore = create<State>()(
 
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p, updatedAt: Date.now() } })),
 
-      completeOnboarding: (bookIds, weeklyDays, sessionMinutes) => {
+      completeOnboarding: (bookIds, weeklyDays, sessionMinutes, extra = {}) => {
         const today = dayKey();
         const now = Date.now();
         const books = { ...get().books };
         const shelf = { ...get().shelf };
         for (const id of bookIds) {
-          const b = CATALOG.find((c) => c.id === id) ?? books[id];
+          const b = CATALOG.find((c) => c.id === id) ?? extra[id] ?? books[id];
           if (!b) continue;
           books[id] = b;
           shelf[id] ??= { bookId: id, status: 'reading', page: 0, pages: b.pages, startedAt: today, updatedAt: now };

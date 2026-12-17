@@ -24,6 +24,9 @@ export const IconBack = ({ color, size = 22 }: P) => (
 export const IconClose = ({ color, size = 22 }: P) => (
   <Svg {...base(size, color)}><Path d="M6 6l12 12M18 6L6 18" /></Svg>
 );
+export const IconCheck = ({ color, size = 16 }: P) => (
+  <Svg {...base(size, color)} strokeWidth={3}><Path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
+);
 export const IconPlus = ({ color, size = 20 }: P) => (
   <Svg {...base(size, color)}><Path d="M12 5v14M5 12h14" /></Svg>
 );
