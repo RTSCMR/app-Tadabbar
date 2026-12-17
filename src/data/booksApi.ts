@@ -8,11 +8,11 @@ const API = 'https://www.googleapis.com/books/v1/volumes';
  * Optional API key, set at build time (EAS env or .env.local), never committed.
  * Without it, Google counts requests per network address, and many phones on a
  * carrier share one, so searches can be refused at busy times. The key is
- * restricted in Google Cloud to iOS app app.tadabbar and to the Books API, and
+ * restricted in Google Cloud to iOS app store.tadabbar.app and to the Books API, and
  * Google checks that restriction against this header.
  */
 const KEY = process.env.EXPO_PUBLIC_GOOGLE_BOOKS_KEY;
-const BUNDLE_ID = 'app.tadabbar';
+const BUNDLE_ID = 'store.tadabbar.app';
 const keyed = !!KEY && Platform.OS === 'ios';
 
 export type FoundBook = Omit<Book, 'cover' | 'ink'> & { cover?: string; ink?: string };

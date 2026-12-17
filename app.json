@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0A1024",
     "ios": {
-      "bundleIdentifier": "app.tadabbar",
+      "bundleIdentifier": "store.tadabbar.app",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -49,7 +49,7 @@
       }
     },
     "android": {
-      "package": "app.tadabbar",
+      "package": "store.tadabbar.app",
       "adaptiveIcon": {
         "backgroundColor": "#0A1024",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
