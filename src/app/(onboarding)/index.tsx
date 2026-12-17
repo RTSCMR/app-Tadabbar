@@ -10,7 +10,7 @@ export default function Welcome() {
       <Glow size={520} top={60} opacity={0.15} />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 26, paddingTop: 60 }}>
         <Logo height={106} />
-        <Txt size={21} weight={600} color={t.tx2} center>كمّل كتابك، ولو انقطعت.</Txt>
+        <Txt size={20} weight={600} color={t.tx2} center>كمّل كتابك، ولو انقطعت.</Txt>
       </View>
       <View style={{ gap: 10 }}>
         <PrimaryButton label="ابدأ" onPress={() => router.push('/books')} />

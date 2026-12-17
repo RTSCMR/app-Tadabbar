@@ -3,7 +3,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 type P = { color: string; size?: number };
 const base = (size: number, color: string) => ({
   width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color,
-  strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const,
+  strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const,
 });
 
 export const IconToday = ({ color, size = 22 }: P) => (
@@ -23,6 +23,19 @@ export const IconBack = ({ color, size = 22 }: P) => (
 );
 export const IconClose = ({ color, size = 22 }: P) => (
   <Svg {...base(size, color)}><Path d="M6 6l12 12M18 6L6 18" /></Svg>
+);
+export const IconPlus = ({ color, size = 20 }: P) => (
+  <Svg {...base(size, color)}><Path d="M12 5v14M5 12h14" /></Svg>
+);
+export const IconMinus = ({ color, size = 20 }: P) => (
+  <Svg {...base(size, color)}><Path d="M5 12h14" /></Svg>
+);
+/** Points toward the end of the row (left in RTL): "open this". */
+export const IconChevron = ({ color, size = 18 }: P) => (
+  <Svg {...base(size, color)}><Path d="M15 6l-6 6 6 6" /></Svg>
+);
+export const IconMore = ({ color, size = 18 }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}><Circle cx="5" cy="12" r="1.8" /><Circle cx="12" cy="12" r="1.8" /><Circle cx="19" cy="12" r="1.8" /></Svg>
 );
 export const IconCamera = ({ color, size = 20 }: P) => (
   <Svg {...base(size, color)}><Path d="M4 8h3l2-2h6l2 2h3v11H4z" /><Circle cx="12" cy="13" r="3.5" /></Svg>

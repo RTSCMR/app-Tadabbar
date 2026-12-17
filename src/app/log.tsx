@@ -48,7 +48,7 @@ export default function LogSession() {
     <Screen edges={['top', 'bottom']} gap={22}>
       <TopBar close />
       <View style={{ gap: 2 }}>
-        <Txt size={28} weight={700}>سجّل جلستك</Txt>
+        <Txt size={30} weight={700} lh={1.35}>سجّل جلستك</Txt>
         <Txt size={14} color={t.mu}>{book.title} · {manual ? 'تسجيل بدون مؤقت' : `${minutes} دقيقة`}</Txt>
       </View>
 
@@ -67,24 +67,24 @@ export default function LogSession() {
             const on = toPage - from === n && toPage !== total;
             return (
               <Pressable key={n} onPress={() => setToPage(Math.min(total, from + n))}
-                style={{ flex: 1, height: 40, borderRadius: 10, backgroundColor: on ? t.am : t.s2, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ flex: 1, height: 40, borderRadius: 12, backgroundColor: on ? t.am : t.s2, alignItems: 'center', justifyContent: 'center' }}>
                 <Txt size={14} weight={700} color={on ? t.onam : t.tx} center lh={1.2}>+{n}</Txt>
               </Pressable>
             );
           })}
           <Pressable onPress={() => setToPage(total)}
-            style={{ flex: 1.3, height: 40, borderRadius: 10, backgroundColor: toPage === total ? t.am : t.s2, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ flex: 1.3, height: 40, borderRadius: 12, backgroundColor: toPage === total ? t.am : t.s2, alignItems: 'center', justifyContent: 'center' }}>
             <Txt size={14} weight={700} color={toPage === total ? t.onam : t.tx} center lh={1.2}>خلّصته</Txt>
           </Pressable>
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Txt size={14} weight={800} color={t.amt}>+{check.gain} صفحة</Txt>
-          <Txt size={12} color={t.mu}>اضغط على الرقم وتقدر تكتبه</Txt>
+          <Txt size={13} color={t.mu}>اضغط على الرقم وتقدر تكتبه</Txt>
         </View>
       </View>
 
       <View style={{ gap: 2 }}>
-        <Txt size={19} weight={700}>وش علق معك؟</Txt>
+        <Txt size={20} weight={700} lh={1.35}>وش علق معك؟</Txt>
         <Txt size={13} color={t.mu}>من صفحة {from} إلى {toPage} · اختياري</Txt>
       </View>
 

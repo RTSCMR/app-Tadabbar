@@ -49,7 +49,7 @@ export default function Me() {
         </View>
       </View>
       <Pressable onPress={() => Share.share({ message: inviteMessage() })}
-        style={{ height: 48, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ height: 48, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, alignItems: 'center', justifyContent: 'center' }}>
         <Txt size={14} weight={700} color={t.amt} center>ادعُ صديق يقرأ معك</Txt>
       </Pressable>
 
@@ -60,19 +60,19 @@ export default function Me() {
           { v: faidas.length, l: 'فائدة' },
         ].map((m) => (
           <Card key={m.l} style={{ flex: 1, alignItems: 'center', gap: 0, padding: 12 }}>
-            <Txt size={24} weight={800} center lh={1.3}>{m.v}</Txt>
-            <Txt size={12} color={t.mu} center>{m.l}</Txt>
+            <Txt size={26} weight={700} center lh={1.2} style={{ fontVariant: ['tabular-nums'] }}>{m.v}</Txt>
+            <Txt size={13} color={t.mu} center>{m.l}</Txt>
           </Card>
         ))}
       </View>
 
       <View style={{ gap: 12 }}>
-        <Txt size={19} weight={700}>فوائدي</Txt>
+        <Txt size={20} weight={700} lh={1.35}>فوائدي</Txt>
         {faidas.slice(0, 5).map((f) => (
           <Card key={f.id} style={{ gap: 6 }}>
             <Txt size={15} lh={1.8}>«{f.text}»</Txt>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Txt size={12} color={t.mu}>{books[f.bookId]?.title} · صفحة {f.page}</Txt>
+              <Txt size={13} color={t.mu}>{books[f.bookId]?.title} · صفحة {f.page}</Txt>
               <TextButton onPress={() => Share.share({ message: `«${f.text}»\n— ${books[f.bookId]?.title}، صفحة ${f.page}\n\nمن تدبّر` })}>شارك</TextButton>
             </View>
           </Card>
@@ -81,14 +81,14 @@ export default function Me() {
       </View>
 
       <Card style={{ gap: 14 }}>
-        <Txt size={19} weight={700}>قراءتك</Txt>
+        <Txt size={20} weight={700} lh={1.35}>قراءتك</Txt>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Txt size={13} color={t.mu}>آخر 12 أسبوع</Txt>
           <Txt size={13} weight={700}>{d.heatDays} يوم قراءة</Txt>
         </View>
-        <View style={{ flexDirection: 'row', gap: 3 }} accessibilityRole="image" accessibilityLabel={`قرأت ${d.heatDays} يوم في آخر 12 أسبوع`}>
+        <View style={{ flexDirection: 'row', gap: 4 }} accessibilityRole="image" accessibilityLabel={`قرأت ${d.heatDays} يوم في آخر 12 أسبوع`}>
           {d.heat.map((wk, i) => (
-            <View key={i} style={{ flex: 1, gap: 3 }}>
+            <View key={i} style={{ flex: 1, gap: 4 }}>
               {wk.map((c) => <View key={c.day} style={{ aspectRatio: 1, borderRadius: 3, backgroundColor: c.future ? 'transparent' : level(c.minutes) }} />)}
             </View>
           ))}
@@ -101,8 +101,8 @@ export default function Me() {
           ))}
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={11} color={t.dim}>قبل 8 أسابيع</Txt>
-          <Txt size={11} color={t.dim}>هالأسبوع</Txt>
+          <Txt size={13} color={t.dim}>قبل 8 أسابيع</Txt>
+          <Txt size={13} color={t.dim}>هالأسبوع</Txt>
         </View>
         <Divider />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

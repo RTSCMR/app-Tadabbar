@@ -33,7 +33,7 @@ export default function Library() {
   return (
     <Screen style={{ paddingBottom: 120 }} gap={24}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt size={28} weight={700}>مكتبتي</Txt>
+        <Txt size={30} weight={700} lh={1.35}>مكتبتي</Txt>
         <TextButton onPress={() => router.push('/add-book')}>+ أضف كتاب</TextButton>
       </View>
 

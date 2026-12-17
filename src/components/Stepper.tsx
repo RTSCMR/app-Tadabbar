@@ -1,6 +1,8 @@
 import { Pressable, TextInput, View } from 'react-native';
 import { digitsOnly } from '@/domain/arabic';
 import { fonts, radius, useTheme } from '@/theme';
+import { IconMinus, IconPlus } from './Icons';
+import { PRESS_SCALE } from './Motion';
 import { Txt } from './Txt';
 
 interface Props {
@@ -19,8 +21,8 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label,
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
   const btn = (sign: 1 | -1) => (
     <Pressable accessibilityRole="button" accessibilityLabel={sign > 0 ? `${label} أكثر` : `${label} أقل`} onPress={() => onChange(clamp(value + sign * step))}
-      style={({ pressed }) => ({ width: 52, height: 52, borderRadius: radius.field, backgroundColor: t.s2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-      <Txt size={24} weight={700} center lh={1.2}>{sign > 0 ? '+' : '−'}</Txt>
+      style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, borderColor: t.ln2, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+      {sign > 0 ? <IconPlus color={t.tx} /> : <IconMinus color={t.tx} />}
     </Pressable>
   );
   return (
@@ -33,8 +35,8 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label,
         keyboardType="number-pad"
         selectTextOnFocus
         style={{
-          flex: 1, minWidth: 0, width: 0, height: big ? 72 : 52, borderRadius: radius.field, backgroundColor: t.s1, borderWidth: 1, borderColor: t.ln,
-          color: t.tx, fontFamily: fonts[800], fontSize: big ? 40 : 22, textAlign: 'center',
+          flex: 1, minWidth: 0, width: 0, height: big ? 64 : 52, borderRadius: radius.field, backgroundColor: t.bg, borderWidth: 1, borderColor: t.ln,
+          color: t.tx, fontFamily: fonts[800], fontSize: big ? 36 : 22, textAlign: 'center', fontVariant: ['tabular-nums'],
         }}
       />
       {btn(1)}
@@ -46,7 +48,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label,
 export function Segmented<K extends string>({ options, value, onChange }: { options: [K, string][]; value: K; onChange: (k: K) => void }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 8, backgroundColor: t.s2 }}>
+    <View style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 6, backgroundColor: t.bg }}>
       {options.map(([k, l]) => {
         const on = k === value;
         return (

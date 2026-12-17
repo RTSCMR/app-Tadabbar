@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import {
-  Avatar, BookCover, Card, Logo, PrimaryButton, Progress, Screen, SectionTitle, TextButton, Txt,
+  Avatar, BookCover, Card, IconPlus, Logo, PrimaryButton, Progress, Screen, SectionTitle, TextButton, Txt,
 } from '@/components';
 import { inviteMessage } from '@/data/invite';
 import { pct, useStore } from '@/data/store';
@@ -39,7 +39,7 @@ export default function Today() {
       : streak.readToday ? `سلسلتك ${streak.current} يوم. نشوفك بكرة.` : `اقرأ من أي كتاب اليوم وتصير ${streak.current + 1}.`;
 
   return (
-    <Screen style={{ paddingBottom: 120 }}>
+    <Screen gap={24} style={{ paddingBottom: 120 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Logo height={30} />
         <Pressable onPress={() => router.navigate('/me')} accessibilityLabel="صفحتي">
@@ -48,15 +48,15 @@ export default function Today() {
       </View>
 
       <View style={{ gap: 2 }}>
-        <Txt size={28} weight={700} lh={1.3}>{greeting}</Txt>
-        <Txt size={14} color={t.mu}>{sub}</Txt>
+        <Txt size={30} weight={700} lh={1.35}>{greeting}</Txt>
+        <Txt size={15} color={t.mu}>{sub}</Txt>
       </View>
 
       {/* Shelf: switch between books you're reading */}
       <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={13} weight={700} color={t.mu}>رفّك</Txt>
-          <Txt size={12} color={t.mu}>{d.reading.length === 1 ? 'كتاب واحد' : d.reading.length === 2 ? 'كتابين' : `${d.reading.length} كتب`}</Txt>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <Txt size={20} weight={700} lh={1.35}>رفّك</Txt>
+          <Txt size={13} color={t.mu}>{d.reading.length === 1 ? 'كتاب واحد' : d.reading.length === 2 ? 'كتابين' : `${d.reading.length} كتب`}</Txt>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -22, borderBottomWidth: 2, borderColor: t.ln2 }}
           contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 10, gap: 14, alignItems: 'flex-end' }}>
@@ -69,16 +69,16 @@ export default function Today() {
                 <BookCover book={book} width={sel ? 54 : 46} height={sel ? 80 : 68}
                   style={{ boxShadow: sel ? '0 8px 18px rgba(0,0,0,0.35), 0 0 18px rgba(255,178,63,0.25)' : undefined }} />
                 <View style={{ width: '100%', flexDirection: 'row' }}><Progress value={p} height={3} color={sel ? t.am : t.mu} /></View>
-                <Txt size={12} weight={sel ? 800 : 400} color={sel ? t.tx : t.mu} center lh={1.2}>{p}%</Txt>
+                <Txt size={13} weight={sel ? 800 : 400} color={sel ? t.tx : t.mu} center lh={1.2}>{p}%</Txt>
               </Pressable>
             );
           })}
           <Pressable onPress={() => router.push('/add-book')} style={{ width: 64, alignItems: 'center', gap: 6, paddingBottom: 8 }}>
             <View style={{ width: 46, height: 68, borderRadius: 4, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, alignItems: 'center', justifyContent: 'center' }}>
-              <Txt size={22} color={t.mu} center lh={1.2}>+</Txt>
+              <IconPlus color={t.mu} size={22} />
             </View>
             <View style={{ height: 3 }} />
-            <Txt size={12} weight={700} color={t.mu} center lh={1.2}>أضف كتاب</Txt>
+            <Txt size={13} weight={700} color={t.mu} center lh={1.2}>أضف كتاب</Txt>
           </Pressable>
         </ScrollView>
       </View>
@@ -92,14 +92,14 @@ export default function Today() {
 
       {current ? (
         <View style={{ alignItems: 'center', gap: 16 }}>
-          <BookCover book={current.book} width={118} height={174} showAuthor glow />
+          <BookCover book={current.book} width={132} height={194} showAuthor glow />
           <View style={{ alignItems: 'center', gap: 2 }}>
             <Txt size={22} weight={700} center>{current.book.title}</Txt>
             <Txt size={13} color={t.mu} center>صفحة {current.entry.page} من {current.entry.pages}</Txt>
           </View>
           <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Progress value={pct(current.entry)} />
-            <Txt size={13} weight={800} color={t.amt}>{pct(current.entry)}%</Txt>
+            <Txt size={13} weight={800} color={t.amt} style={{ minWidth: 34, textAlign: 'left', fontVariant: ['tabular-nums'] }}>{pct(current.entry)}%</Txt>
           </View>
           <PrimaryButton label={cta} onPress={() => router.push('/session')} style={{ alignSelf: 'stretch' }} />
           <TextButton onPress={() => router.push({ pathname: '/log', params: { manual: '1' } })} style={{ marginTop: -6 }}>
@@ -116,7 +116,7 @@ export default function Today() {
 
       {boostLeft > 0 ? (
         <Card tint style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: t.am, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.am, alignItems: 'center', justifyContent: 'center' }}>
             <Txt size={13} weight={800} color={t.onam} center lh={1.2}>×1.5</Txt>
           </View>
           <Txt size={13} style={{ flex: 1 }}><Txt size={13} weight={800}>دفعة العائد. </Txt>صفحاتك تنحسب مرة ونص {boostLeft === 1 ? 'لجلستك الجاية' : `لـ${boostLeft} جلسات الجاية`}.</Txt>
@@ -127,7 +127,7 @@ export default function Today() {
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <Txt size={34} weight={800} lh={1.1}>{streak.current}</Txt>
+            <Txt size={28} weight={700} lh={1.1} style={{ fontVariant: ['tabular-nums'] }}>{streak.current}</Txt>
             <Txt size={14} color={t.mu}>{streak.repair && streak.current < 3 ? `يوم · الأطول ${streak.longest}` : 'يوم ورا بعض'}</Txt>
           </View>
           {!fresh && !streak.repair ? <Txt size={13} color={t.mu}>حماية {2 - streak.protectionsLeftThisWeek} من 2</Txt> : null}
@@ -141,7 +141,7 @@ export default function Today() {
                 borderWidth: w.isToday && !w.read ? 1.5 : 0, borderStyle: 'dashed', borderColor: t.am,
                 boxShadow: w.read ? '0 0 10px rgba(255,178,63,0.55)' : undefined,
               }} />
-              <Txt size={12} weight={w.isToday ? 800 : 400} color={w.isToday ? t.tx : w.future ? t.dim : t.mu} center lh={1.2}>
+              <Txt size={13} weight={w.isToday ? 800 : 400} color={w.isToday ? t.tx : w.future ? t.dim : t.mu} center lh={1.2}>
                 {w.isToday ? 'اليوم' : WEEK_DAYS[i]}
               </Txt>
             </View>
@@ -176,8 +176,17 @@ export default function Today() {
 
       {/* Challenges teaser */}
       {fresh ? (
-        <Card dashed style={{ gap: 6 }}>
-          <Txt size={17} weight={700}>بعد أسبوع تقدر تتحدى ربعك</Txt>
+        <Card style={{ gap: 6 }}>
+          {/* You, and two empty seats waiting for friends */}
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.am, alignItems: 'center', justifyContent: 'center', zIndex: 2, boxShadow: `0 0 0 3px ${t.s1}` }}>
+              <Txt size={15} weight={800} color={t.onam} center lh={1.2}>{name.slice(0, 1) || 'ق'}</Txt>
+            </View>
+            {[1, 0].map((z) => (
+              <View key={z} style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, backgroundColor: t.s1, marginRight: -8, zIndex: z }} />
+            ))}
+          </View>
+          <Txt size={18} weight={700} lh={1.4}>بعد أسبوع تقدر تتحدى ربعك</Txt>
           <Txt size={13} color={t.mu}>خلك على جلساتك هالأسبوع، وبعدها تنفتح لك الحلقات وتبادل الفوائد.</Txt>
           <TextButton onPress={() => Share.share({ message: inviteMessage(current?.book.title) })}>ادعُ صديق من الحين</TextButton>
         </Card>
@@ -191,7 +200,7 @@ export default function Today() {
           </Card>
         </>
       )}
-      <Txt size={12} color={t.dim} center>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Txt>
+      <Txt size={13} color={t.dim} center>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Txt>
     </Screen>
   );
 }

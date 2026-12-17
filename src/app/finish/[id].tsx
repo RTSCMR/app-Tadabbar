@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { BookCover, Card, Field, Glow, PrimaryButton, Screen, Txt } from '@/components';
+import { BookCover, Card, Field, Glow, PrimaryButton, Screen, Txt, Rise } from '@/components';
 import { useStore } from '@/data/store';
 import { useTheme } from '@/theme';
 
@@ -39,24 +39,24 @@ export default function FinishBook() {
   };
 
   return (
-    <Screen edges={['top', 'bottom']} gap={22} footer={<PrimaryButton label="احفظ وارجع لليوم" onPress={save} />}>
+    <Screen edges={['top', 'bottom']} gap={20} footer={<PrimaryButton label="احفظ وارجع لليوم" onPress={save} />}>
       <Glow size={480} top={-40} opacity={0.22} />
-      <View style={{ alignItems: 'center', gap: 12, paddingTop: 30 }}>
+      <Rise lead style={{ alignItems: 'center', gap: 12, paddingTop: 30 }}>
         <Txt size={14} weight={800} color={t.amt} center>خلّصت الكتاب</Txt>
-        <BookCover book={book} width={118} height={174} showAuthor glow />
+        <BookCover book={book} width={100} height={148} showAuthor glow />
         <Txt size={24} weight={700} center>{book.title}</Txt>
         <Txt size={14} color={t.mu} center>من أول صفحة لآخرها. هذا إنجاز.</Txt>
-      </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      </Rise>
+      <Rise delay={70} style={{ flexDirection: 'row', gap: 10 }}>
         {stats.map((m) => (
           <Card key={m.l} style={{ flex: 1, alignItems: 'center', gap: 0, padding: 12 }}>
-            <Txt size={22} weight={800} center lh={1.3}>{m.v}</Txt>
-            <Txt size={12} color={t.mu} center>{m.l}</Txt>
+            <Txt size={24} weight={700} center lh={1.2} style={{ fontVariant: ['tabular-nums'] }}>{m.v}</Txt>
+            <Txt size={13} color={t.mu} center>{m.l}</Txt>
           </Card>
         ))}
-      </View>
+      </Rise>
       <View style={{ gap: 10 }}>
-        <Txt size={17} weight={700}>وش رأيك فيه؟</Txt>
+        <Txt size={20} weight={700} lh={1.35}>وش رأيك فيه؟</Txt>
         <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }} accessibilityRole="radiogroup" accessibilityLabel="تقييم الكتاب">
           {[1, 2, 3, 4, 5].map((n) => (
             <Pressable key={n} onPress={() => setRating(n)} accessibilityLabel={`${n} من 5`} accessibilityState={{ selected: rating === n }} hitSlop={4}>
@@ -69,7 +69,7 @@ export default function FinishBook() {
       </View>
       {others.length ? (
         <View style={{ gap: 12 }}>
-          <Txt size={17} weight={700}>وش تقرأ بعده؟</Txt>
+          <Txt size={20} weight={700} lh={1.35}>وش تقرأ بعده؟</Txt>
           {others.map((e) => {
             const b = books[e.bookId];
             const on = next === e.bookId;
@@ -78,7 +78,7 @@ export default function FinishBook() {
                 <BookCover book={b} width={40} height={60} />
                 <View style={{ flex: 1 }}>
                   <Txt size={15} weight={700}>{b.title}</Txt>
-                  <Txt size={12} color={t.mu}>{e.status === 'paused' ? `موقوف عند صفحة ${e.page}` : `صفحة ${e.page} من ${e.pages}`}</Txt>
+                  <Txt size={13} color={t.mu}>{e.status === 'paused' ? `موقوف عند صفحة ${e.page}` : `صفحة ${e.page} من ${e.pages}`}</Txt>
                 </View>
                 <View style={{ height: 34, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', backgroundColor: on ? t.am : t.s2 }}>
                   <Txt size={13} weight={800} color={on ? t.onam : t.tx} lh={1.2}>{on ? 'التالي ✓' : 'اختره'}</Txt>

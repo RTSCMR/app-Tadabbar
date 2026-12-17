@@ -19,7 +19,7 @@ export default function Challenges() {
   return (
     <Screen style={{ paddingBottom: 120 }} gap={22}>
       <View style={{ gap: 4 }}>
-        <Txt size={28} weight={700}>التحديات</Txt>
+        <Txt size={30} weight={700} lh={1.35}>التحديات</Txt>
         <Txt size={14} color={t.mu}>الحلقة على نفس الكتاب، والتبادل بين شخصين كل واحد بكتابه.</Txt>
       </View>
 
@@ -30,19 +30,19 @@ export default function Challenges() {
       </Card>
 
       <View style={{ gap: 12 }}>
-        <Txt size={19} weight={700}>حلقات عامة</Txt>
+        <Txt size={20} weight={700} lh={1.35}>حلقات عامة</Txt>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <BookCover book={atomic} width={48} height={72} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt size={16} weight={700}>{atomic.title}</Txt>
             <Txt size={13} color={t.mu}>حلقة عامة · قريبًا</Txt>
-            <Txt size={12} color={t.dim}>محطة نقاش كل ثلث من الكتاب</Txt>
+            <Txt size={13} color={t.dim}>محطة نقاش كل ثلث من الكتاب</Txt>
           </View>
         </Card>
       </View>
 
       <View style={{ gap: 12 }}>
-        <Txt size={19} weight={700}>كيف تشتغل</Txt>
+        <Txt size={20} weight={700} lh={1.35}>كيف تشتغل</Txt>
         <Card style={{ gap: 10 }}>
           <Rule dot={t.am} title="الحلقة" body="5 قرّاء على نفس الكتاب. الصفحة بنقطة، والفائدة أو الرد في النقاش بـ5 نقاط. الصفحات فوق الحد المعقول ما تنحسب." />
           <Rule dot={t.am} title="محطات النقاش" body="النقاش مقفل لين توصل صفحة المحطة، عشان ما أحد يحرق على أحد." />

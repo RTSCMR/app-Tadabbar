@@ -62,14 +62,14 @@ export default function BookDetail() {
 
       <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={19} weight={700}>ملاحظاتي</Txt>
+          <Txt size={20} weight={700} lh={1.35}>ملاحظاتي</Txt>
           <Txt size={13} color={t.mu}>{notes.length} {notes.length === 1 ? 'ملاحظة' : 'ملاحظات'}</Txt>
         </View>
         {notes.length ? notes.map((n) => (
           <Card key={n.id} style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Txt size={12} weight={700} color={t.amt}>صفحة {n.page}{n.visibility === 'private' ? ' · خاصة' : ''}</Txt>
-              <TextButton onPress={() => removeFaida(n.id)}><Txt size={12} color={t.dim}>حذف</Txt></TextButton>
+              <Txt size={13} weight={700} color={t.amt}>صفحة {n.page}{n.visibility === 'private' ? ' · خاصة' : ''}</Txt>
+              <TextButton onPress={() => removeFaida(n.id)}><Txt size={13} color={t.dim}>حذف</Txt></TextButton>
             </View>
             <Txt size={15} lh={1.8}>{n.text}</Txt>
             {n.photoUri ? <Image source={{ uri: n.photoUri }} style={{ width: 72, height: 96, borderRadius: 4 }} accessibilityLabel="صورة الصفحة" /> : null}

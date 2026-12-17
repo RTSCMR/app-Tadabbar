@@ -10,7 +10,7 @@ export function Progress({ value, height = 6, color }: { value: number; height?:
     <View style={{ flex: 1, height, borderRadius: height / 2, backgroundColor: t.tr }}>
       <View style={{
         width: `${Math.max(0, Math.min(100, value))}%`, height: '100%', borderRadius: height / 2, backgroundColor: c,
-        boxShadow: value > 0 ? `0 0 12px ${c}66` : undefined,
+        boxShadow: value > 0 ? `0 0 6px ${c}38` : undefined,
       }} />
     </View>
   );
@@ -21,7 +21,8 @@ export function Card({ children, style, dashed, tint }: { children: ReactNode; s
   return (
     <View style={[{
       backgroundColor: tint ? t.amS : t.s1, borderWidth: tint ? 0 : dashed ? 1.5 : 1, borderStyle: dashed ? 'dashed' : 'solid',
-      borderColor: dashed ? t.ln2 : t.ln, borderRadius: tint ? 16 : radius.card, padding: 16, gap: 12,
+      borderColor: dashed ? t.ln2 : t.ln, borderRadius: radius.card, paddingVertical: 16, paddingHorizontal: 18, gap: 12,
+      boxShadow: tint || dashed ? undefined : `inset 0 1px 0 ${t.hl}`,
     }, style]}>
       {children}
     </View>
@@ -31,7 +32,7 @@ export function Card({ children, style, dashed, tint }: { children: ReactNode; s
 export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Txt size={19} weight={700}>{title}</Txt>
+      <Txt size={20} weight={700} lh={1.35}>{title}</Txt>
       {action}
     </View>
   );
@@ -72,7 +73,6 @@ export function Steps({ count, at }: { count: number; at: number }) {
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={{
           flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= at ? t.am : t.tr,
-          boxShadow: i <= at ? '0 0 8px rgba(255,178,63,0.4)' : undefined,
         }} />
       ))}
     </View>

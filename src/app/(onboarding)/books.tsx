@@ -23,7 +23,7 @@ export default function PickBooks() {
     >
       <Steps count={3} at={0} />
       <View style={{ gap: 6 }}>
-        <Txt size={30} weight={700} lh={1.25}>وش تقرأ هالأيام؟</Txt>
+        <Txt size={30} weight={700} lh={1.35}>وش تقرأ هالأيام؟</Txt>
         <Txt size={15} color={t.mu}>اختر كتاب أو أكثر. تقدر تقرأ أكثر من كتاب بنفس الوقت.</Txt>
       </View>
       <Field placeholder="ابحث باسم الكتاب أو الكاتب" value={q} onChangeText={setQ} returnKeyType="search" />
@@ -42,7 +42,7 @@ export default function PickBooks() {
                   {on ? <Txt size={13} weight={800} color="#0A1024" center lh={1.2}>✓</Txt> : null}
                 </View>
               </View>
-              <Txt size={12} color={t.mu} numberOfLines={1}>{b.author}</Txt>
+              <Txt size={13} color={t.mu} numberOfLines={1}>{b.author}</Txt>
             </Pressable>
           );
         })}

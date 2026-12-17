@@ -19,7 +19,7 @@ export function Field({ label, hint, style, multiline, ...rest }: Props) {
           textAlign: 'right', writingDirection: 'rtl', textAlignVertical: multiline ? 'top' : 'center',
         }, style]}
       />
-      {hint ? <Txt size={12} color={t.mu}>{hint}</Txt> : null}
+      {hint ? <Txt size={13} color={t.mu}>{hint}</Txt> : null}
     </View>
   );
 }

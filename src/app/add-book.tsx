@@ -62,7 +62,7 @@ export default function AddBook() {
         <View style={{ gap: 10 }}>
           <Txt size={15} weight={700}>كم صفحة في نسختك؟</Txt>
           <Stepper label="عدد الصفحات" value={pages} onChange={setPages} step={1} min={1} max={5000} />
-          <Txt size={12} color={t.mu}>الطبعات تختلف، عدّلها حسب نسختك.</Txt>
+          <Txt size={13} color={t.mu}>الطبعات تختلف، عدّلها حسب نسختك.</Txt>
         </View>
       </Screen>
     );
@@ -100,7 +100,7 @@ export default function AddBook() {
             <BookCover book={{ title: b.title, author: b.author, cover, ink }} width={44} height={66} />
             <View style={{ flex: 1 }}>
               <Txt size={15} weight={700} numberOfLines={1}>{b.title}</Txt>
-              <Txt size={12} color={t.mu} numberOfLines={1}>{b.author ? `${b.author} · ` : ''}{b.pages} صفحة</Txt>
+              <Txt size={13} color={t.mu} numberOfLines={1}>{b.author ? `${b.author} · ` : ''}{b.pages} صفحة</Txt>
             </View>
             <Pressable disabled={!!has} onPress={() => choose(b)} accessibilityLabel={has ? `${b.title} في مكتبتك` : `أضف ${b.title}`}
               style={{ height: 36, paddingHorizontal: 16, borderRadius: 999, justifyContent: 'center', backgroundColor: has ? t.tr : t.am }}>

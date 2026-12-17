@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Share, View } from 'react-native';
-import { Avatar, Card, PrimaryButton, Screen, Steps, TextButton, Txt } from '@/components';
+import { Avatar, Card, IconPlus, PrimaryButton, Screen, Steps, TextButton, Txt } from '@/components';
 import { CATALOG } from '@/data/catalog';
 import { useOnboarding } from '@/data/onboarding';
 import { inviteMessage } from '@/data/invite';
@@ -27,7 +27,7 @@ export default function ReadWithFriends() {
     >
       <Steps count={3} at={1} />
       <View style={{ gap: 6 }}>
-        <Txt size={30} weight={700} lh={1.25}>اقرأ مع ربعك</Txt>
+        <Txt size={30} weight={700} lh={1.35}>اقرأ مع ربعك</Txt>
         <Txt size={15} color={t.mu}>اللي يقرأ مع أحد يكمل أكثر. أرسل الرابط لربعك وتقرون نفس الكتاب في حلقة وحدة.</Txt>
       </View>
       <Card style={{ alignItems: 'center', gap: 16, paddingVertical: 26 }}>
@@ -35,7 +35,7 @@ export default function ReadWithFriends() {
           <Avatar letter="ر" size={48} ring />
           {[0, 1, 2, 3].map((i) => (
             <View key={i} style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, alignItems: 'center', justifyContent: 'center' }}>
-              <Txt size={20} color={t.mu} center lh={1.2}>+</Txt>
+              <IconPlus color={t.mu} />
             </View>
           ))}
         </View>

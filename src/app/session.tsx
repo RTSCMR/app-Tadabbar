@@ -43,13 +43,13 @@ export default function Session() {
         <Txt size={22} weight={700} color={t.tx} center>{book.title}</Txt>
         <Txt size={13} color={t.dim} center>بدأت من صفحة {entry.page}</Txt>
       </View>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 26 }}>
-        <Txt size={92} weight={600} color={t.tx} center lh={1.1} accessibilityLabel={`مرّت ${Math.floor(elapsed / 60)} دقيقة`}
-          style={{ letterSpacing: 2, fontVariant: ['tabular-nums'], textShadowColor: 'rgba(255,178,63,0.25)', textShadowRadius: 40, writingDirection: 'ltr' }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 }}>
+        <Txt size={104} weight={700} color={t.tx} center lh={1.1} accessibilityLabel={`مرّت ${Math.floor(elapsed / 60)} دقيقة`}
+          style={{ letterSpacing: -2, fontVariant: ['tabular-nums'], textShadowColor: 'rgba(255,178,63,0.14)', textShadowRadius: 28, writingDirection: 'ltr' }}>
           {fmt(elapsed)}
         </Txt>
-        <View style={{ width: 240, flexDirection: 'row' }}>
-          <Progress value={(elapsed / target) * 100} color={t.am} />
+        <View style={{ width: 200, flexDirection: 'row' }}>
+          <Progress value={(elapsed / target) * 100} color={t.am} height={4} />
         </View>
         <Txt size={14} color={t.mu} center>
           {paused ? 'الجلسة متوقفة' : elapsed >= target ? 'وصلت هدف الجلسة' : `باقي ${Math.max(1, Math.ceil((target - elapsed) / 60))} دقيقة على هدف الجلسة`}
