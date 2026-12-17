@@ -6,10 +6,9 @@
 
 ## 1. قبل ما ترسل (لازم بالترتيب)
 
-- [ ] **انشر موقع Vercel** (الخطوات في القسم 9)، وتأكد إن هذي الروابط تفتح من الجوال:
+- [x] **موقع Vercel منشور** (القسم 9). افتح هالروابط من جوالك، **وأنت مو مسجّل دخول في Vercel**، وتأكد إنها تفتح بدون صفحة دخول:
   - https://tadabbar-app.vercel.app/privacy
   - https://tadabbar-app.vercel.app/support
-  - لو طلع لك اسم مشروع غير `tadabbar-app`، عدّل `SITE` في `src/data/links.ts` قبل البناء.
 - [ ] **الإيميل** `customerservice@tadabbar.store` يستقبل رسائل فعلًا. آبل ممكن تراسلك عليه.
 - [ ] **جرّب على آيفون حقيقي** (Expo Go أو TestFlight):
   - صلاحية الكاميرا: اسمح، ثم ارفض، ثم «افتح الإعدادات».
@@ -191,17 +190,16 @@ No payments, no ads, no third-party analytics, no AI features.
 
 ---
 
-## 9. نشر موقع Vercel (صفحة الخصوصية والدعم)
+## 9. موقع Vercel (منشور)
 
-1. ادخل vercel.com بحساب GitHub.
-2. **Add New → Project →** اختر الريبو `app-Tadabbar`.
-3. **Project Name:** `tadabbar-app`. هذا يعطيك `tadabbar-app.vercel.app`.
-4. **Root Directory:** اضغط Edit واختر `site`.
-5. **Framework Preset:** Other. اترك أوامر البناء فاضية.
-6. Deploy، وافتح `/privacy` و`/support` وتأكد إنها تشتغل.
-7. لو ربطت دومين (مثل `tadabbar.store`)، غيّر `SITE` في `src/data/links.ts` والروابط في هذا الملف قبل البناء.
-
----
+- المشروع: `tadabbar-app` في فريق Vercel حقك. الرابط: https://tadabbar-app.vercel.app
+- حماية Vercel (تسجيل الدخول) **مطفية** لهالمشروع، عشان المراجع يفتح الصفحات بدون حساب.
+- الموقع انرفع كملفات مباشرة، لأن حساب Vercel مو مربوط بـ GitHub. يعني **أي تعديل على مجلد `site/` ما ينشر تلقائيًا**.
+- عشان يصير النشر تلقائي مع كل push:
+  1. ثبّت GitHub integration في Vercel: Settings ← Git.
+  2. اربط المشروع بالريبو `RTSCMR/app-Tadabbar`.
+  3. خلّ Root Directory = `site`.
+- لو ربطت دومين (مثل `tadabbar.store`)، غيّر `SITE` في `src/data/links.ts` والروابط في هذا الملف قبل البناء.
 
 ## 10. البناء والإرسال (EAS)
 
