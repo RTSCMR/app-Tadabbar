@@ -25,6 +25,8 @@ export interface ShelfEntry {
   finishedAt?: DayKey;
   rating?: number;
   review?: string;
+  /** Last change (ms). Lets a later account sync keep the newest copy. */
+  updatedAt: number;
 }
 
 export interface Session {
@@ -37,6 +39,8 @@ export interface Session {
   countedPages: number;
   timed: boolean;
   boosted: boolean;
+  /** When it was logged (ms). */
+  createdAt: number;
 }
 
 export type Visibility = 'circle' | 'profile' | 'private';
@@ -64,6 +68,8 @@ export interface Profile {
   reminder: string | null;
   onboarded: boolean;
   joinedAt: DayKey;
+  /** Last change (ms). */
+  updatedAt: number;
 }
 
 export interface ActiveSession {

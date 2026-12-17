@@ -1,0 +1,42 @@
+import type { DayKey } from '@/domain/dates';
+
+/**
+ * Saved-data version. Bump it whenever the saved shape changes and add a step below,
+ * so readers who update the app keep every book, page, session and note.
+ *
+ * v1 → v2: timestamps for a later account sync (session.createdAt, shelf.updatedAt, profile.updatedAt).
+ */
+export const STORE_VERSION = 2;
+
+type Saved = Record<string, any>;
+
+/** Noon of a day key, so a backfilled time never slips into the next or previous day. */
+const noon = (day?: DayKey) => {
+  if (!day) return 0;
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d, 12).getTime();
+};
+
+export function migrateStore(persisted: unknown, version: number): Saved {
+  const s: Saved = { ...((persisted as Saved) ?? {}) };
+
+  if (version < 2) {
+    const sessions: Saved[] = (s.sessions ?? []).map((x: Saved) => ({ ...x, createdAt: x.createdAt ?? noon(x.day) }));
+    const lastSession: Record<string, number> = {};
+    for (const x of sessions) lastSession[x.bookId] = Math.max(lastSession[x.bookId] ?? 0, x.createdAt);
+
+    const shelf: Saved = {};
+    for (const [id, e] of Object.entries<Saved>(s.shelf ?? {})) {
+      shelf[id] = {
+        ...e,
+        updatedAt: e.updatedAt ?? Math.max(lastSession[id] ?? 0, noon(e.startedAt), noon(e.pausedAt), noon(e.finishedAt)),
+      };
+    }
+
+    s.sessions = sessions;
+    s.shelf = shelf;
+    if (s.profile) s.profile = { ...s.profile, updatedAt: s.profile.updatedAt ?? Date.now() };
+  }
+
+  return s;
+}

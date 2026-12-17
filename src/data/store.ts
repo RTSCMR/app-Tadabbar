@@ -7,10 +7,12 @@ import { RETURNER_GAP, RETURNER_SESSIONS, sessionPoints } from '@/domain/points'
 import { checkSession } from '@/domain/session';
 import { computeStreak } from '@/domain/streak';
 import { CATALOG, coverFor } from './catalog';
+import { migrateStore, STORE_VERSION } from './migrate';
 import { deleteAllPhotos, deletePhoto } from './photos';
 import type { ActiveSession, Book, Faida, Profile, Session, ShelfEntry, Visibility } from './types';
 
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/** Unique on its own (time + 64 random bits), so records can later be uploaded to an account as they are. */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
 
 export interface LogInput {
   bookId: string;
@@ -65,7 +67,7 @@ interface State {
 const initial = () => ({
   profile: {
     name: '', weeklyDays: 5, sessionMinutes: 20, yearGoal: 12, privacy: 'friends' as const,
-    theme: 'night' as const, reminder: null, onboarded: false, joinedAt: dayKey(),
+    theme: 'night' as const, reminder: null, onboarded: false, joinedAt: dayKey(), updatedAt: Date.now(),
   },
   books: {} as Record<string, Book>,
   shelf: {} as Record<string, ShelfEntry>,
@@ -83,21 +85,22 @@ export const useStore = create<State>()(
     (set, get) => ({
       ...initial(),
 
-      setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
+      setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p, updatedAt: Date.now() } })),
 
       completeOnboarding: (bookIds, weeklyDays, sessionMinutes) => {
         const today = dayKey();
+        const now = Date.now();
         const books = { ...get().books };
         const shelf = { ...get().shelf };
         for (const id of bookIds) {
           const b = CATALOG.find((c) => c.id === id) ?? books[id];
           if (!b) continue;
           books[id] = b;
-          shelf[id] ??= { bookId: id, status: 'reading', page: 0, pages: b.pages, startedAt: today };
+          shelf[id] ??= { bookId: id, status: 'reading', page: 0, pages: b.pages, startedAt: today, updatedAt: now };
         }
         set((s) => ({
           books, shelf, currentBookId: bookIds[0] ?? s.currentBookId,
-          profile: { ...s.profile, weeklyDays, sessionMinutes, onboarded: true, joinedAt: today },
+          profile: { ...s.profile, weeklyDays, sessionMinutes, onboarded: true, joinedAt: today, updatedAt: now },
         }));
       },
 
@@ -106,11 +109,12 @@ export const useStore = create<State>()(
         const [cover, ink] = b.cover && b.ink ? [b.cover, b.ink] : coverFor(b.title);
         const book: Book = { ...b, id, cover, ink };
         const pages = editionPages ?? b.pages;
+        const now = Date.now();
         set((s) => ({
           books: { ...s.books, [id]: book },
           shelf: s.shelf[id] && s.shelf[id].status !== 'done'
-            ? { ...s.shelf, [id]: { ...s.shelf[id], status: 'reading', pages } }
-            : { ...s.shelf, [id]: { bookId: id, status: 'reading', page: 0, pages, startedAt: dayKey() } },
+            ? { ...s.shelf, [id]: { ...s.shelf[id], status: 'reading', pages, updatedAt: now } }
+            : { ...s.shelf, [id]: { bookId: id, status: 'reading', page: 0, pages, startedAt: dayKey(), updatedAt: now } },
           currentBookId: id,
         }));
         return id;
@@ -134,6 +138,7 @@ export const useStore = create<State>()(
         const s = get();
         const entry = s.shelf[bookId];
         const today = dayKey();
+        const now = Date.now();
         const fromPage = entry?.page ?? 0;
         const check = checkSession({ fromPage, toPage, minutes, totalPages: entry?.pages ?? toPage });
 
@@ -148,10 +153,10 @@ export const useStore = create<State>()(
           .filter((n) => n.text.trim())
           .map((n) => ({
             id: uid(), bookId, sessionId, page: Math.min(toPage, Math.max(fromPage + 1, n.page || toPage)),
-            text: n.text.trim(), photoUri: n.photoUri, visibility: n.visibility, createdAt: Date.now(),
+            text: n.text.trim(), photoUri: n.photoUri, visibility: n.visibility, createdAt: now,
           }));
         const session: Session = {
-          id: sessionId, bookId, day: today, minutes, fromPage, toPage, countedPages: check.countable, timed, boosted,
+          id: sessionId, bookId, day: today, minutes, fromPage, toPage, countedPages: check.countable, timed, boosted, createdAt: now,
         };
         const finished = !!entry && toPage >= entry.pages;
         const result: LogResult = {
@@ -162,7 +167,7 @@ export const useStore = create<State>()(
         set({
           sessions: [...s.sessions, session],
           faidas: [...faidas, ...s.faidas],
-          shelf: entry ? { ...s.shelf, [bookId]: { ...entry, page: toPage, status: 'reading' } } : s.shelf,
+          shelf: entry ? { ...s.shelf, [bookId]: { ...entry, page: toPage, status: 'reading', updatedAt: now } } : s.shelf,
           active: null,
           returnerBoostLeft: boosted ? boostLeft - 1 : 0,
           lastResult: result,
@@ -171,19 +176,19 @@ export const useStore = create<State>()(
       },
 
       pauseBook: (bookId) => set((s) => {
-        const shelf = { ...s.shelf, [bookId]: { ...s.shelf[bookId], status: 'paused' as const, pausedAt: dayKey() } };
+        const shelf = { ...s.shelf, [bookId]: { ...s.shelf[bookId], status: 'paused' as const, pausedAt: dayKey(), updatedAt: Date.now() } };
         const next = Object.values(shelf).find((e) => e.status === 'reading');
         return { shelf, currentBookId: s.currentBookId === bookId ? next?.bookId ?? null : s.currentBookId };
       }),
 
       resumeBook: (bookId) => set((s) => ({
-        shelf: { ...s.shelf, [bookId]: { ...s.shelf[bookId], status: 'reading', pausedAt: undefined } },
+        shelf: { ...s.shelf, [bookId]: { ...s.shelf[bookId], status: 'reading', pausedAt: undefined, updatedAt: Date.now() } },
         currentBookId: bookId,
       })),
 
       finishBook: (bookId, rating, review) => set((s) => {
         const e = s.shelf[bookId];
-        const shelf = { ...s.shelf, [bookId]: { ...e, status: 'done' as const, page: e.pages, finishedAt: dayKey(), rating, review } };
+        const shelf = { ...s.shelf, [bookId]: { ...e, status: 'done' as const, page: e.pages, finishedAt: dayKey(), rating, review, updatedAt: Date.now() } };
         const next = Object.values(shelf).find((x) => x.status === 'reading');
         return { shelf, currentBookId: s.currentBookId === bookId ? next?.bookId ?? null : s.currentBookId };
       }),
@@ -197,7 +202,8 @@ export const useStore = create<State>()(
     }),
     {
       name: 'tadabbar',
-      version: 1,
+      version: STORE_VERSION,
+      migrate: migrateStore,
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ lastResult, ...rest }) => rest,
     },
