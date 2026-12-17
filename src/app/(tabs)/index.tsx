@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import {
-  Avatar, BookCover, Card, IconPlus, Logo, PrimaryButton, Progress, Screen, SectionTitle, TextButton, Txt,
+  Avatar, BookCover, Card, END, IconPlus, Logo, PrimaryButton, Progress, Screen, SectionTitle, TextButton, Txt,
 } from '@/components';
 import { inviteMessage } from '@/data/invite';
 import { pct, useStore } from '@/data/store';
@@ -99,7 +99,7 @@ export default function Today() {
           </View>
           <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Progress value={pct(current.entry)} />
-            <Txt size={13} weight={800} color={t.amt} style={{ minWidth: 34, textAlign: 'left', fontVariant: ['tabular-nums'] }}>{pct(current.entry)}%</Txt>
+            <Txt size={13} weight={800} color={t.amt} style={{ minWidth: 34, textAlign: END }}>{pct(current.entry)}%</Txt>
           </View>
           <PrimaryButton label={cta} onPress={() => router.push('/session')} style={{ alignSelf: 'stretch' }} />
           <TextButton onPress={() => router.push({ pathname: '/log', params: { manual: '1' } })} style={{ marginTop: -6 }}>
@@ -127,7 +127,7 @@ export default function Today() {
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <Txt size={28} weight={700} lh={1.1} style={{ fontVariant: ['tabular-nums'] }}>{streak.current}</Txt>
+            <Txt size={28} weight={700} lh={1.1}>{streak.current}</Txt>
             <Txt size={14} color={t.mu}>{streak.repair && streak.current < 3 ? `يوم · الأطول ${streak.longest}` : 'يوم ورا بعض'}</Txt>
           </View>
           {!fresh && !streak.repair ? <Txt size={13} color={t.mu}>حماية {2 - streak.protectionsLeftThisWeek} من 2</Txt> : null}

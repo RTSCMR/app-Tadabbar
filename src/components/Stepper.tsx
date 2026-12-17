@@ -36,7 +36,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label,
         selectTextOnFocus
         style={{
           flex: 1, minWidth: 0, width: 0, height: big ? 64 : 52, borderRadius: radius.field, backgroundColor: t.bg, borderWidth: 1, borderColor: t.ln,
-          color: t.tx, fontFamily: fonts[800], fontSize: big ? 36 : 22, textAlign: 'center', fontVariant: ['tabular-nums'],
+          color: t.tx, fontFamily: fonts[800], fontSize: big ? 36 : 22, textAlign: 'center',
         }}
       />
       {btn(1)}

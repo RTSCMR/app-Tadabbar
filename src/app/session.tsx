@@ -1,10 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { I18nManager, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Backdrop, Glow, PrimaryButton, Progress, SecondaryButton, TextButton, Txt } from '@/components';
 import { useStore } from '@/data/store';
 import { night } from '@/theme';
+
+/** Rows run right-to-left here (forced RTL on phones, dir=rtl on web); digits must read left-to-right. */
+const RTL_LAYOUT = Platform.OS === 'web' || I18nManager.isRTL;
+const TIMER = 96;
 
 const fmt = (secs: number) => {
   const m = Math.floor(secs / 60), s = secs % 60;
@@ -44,10 +48,14 @@ export default function Session() {
         <Txt size={13} color={t.dim} center>بدأت من صفحة {entry.page}</Txt>
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 }}>
-        <Txt size={104} weight={700} color={t.tx} center lh={1.1} accessibilityLabel={`مرّت ${Math.floor(elapsed / 60)} دقيقة`}
-          style={{ letterSpacing: -2, fontVariant: ['tabular-nums'], textShadowColor: 'rgba(255,178,63,0.14)', textShadowRadius: 28, writingDirection: 'ltr' }}>
-          {fmt(elapsed)}
-        </Txt>
+        <View accessible accessibilityLabel={`مرّت ${Math.floor(elapsed / 60)} دقيقة`} style={{ flexDirection: RTL_LAYOUT ? 'row-reverse' : 'row' }}>
+          {fmt(elapsed).split('').map((ch, i) => (
+            <Txt key={i} size={TIMER} weight={700} color={t.tx} center lh={1.15}
+              style={{ width: ch === ':' ? TIMER * 0.3 : TIMER * 0.6, textShadowColor: 'rgba(255,178,63,0.14)', textShadowRadius: 28 }}>
+              {ch}
+            </Txt>
+          ))}
+        </View>
         <View style={{ width: 200, flexDirection: 'row' }}>
           <Progress value={(elapsed / target) * 100} color={t.am} height={4} />
         </View>

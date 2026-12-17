@@ -50,7 +50,7 @@ export default function FinishBook() {
       <Rise delay={70} style={{ flexDirection: 'row', gap: 10 }}>
         {stats.map((m) => (
           <Card key={m.l} style={{ flex: 1, alignItems: 'center', gap: 0, padding: 12 }}>
-            <Txt size={24} weight={700} center lh={1.2} style={{ fontVariant: ['tabular-nums'] }}>{m.v}</Txt>
+            <Txt size={24} weight={700} center lh={1.2}>{m.v}</Txt>
             <Txt size={13} color={t.mu} center>{m.l}</Txt>
           </Card>
         ))}
