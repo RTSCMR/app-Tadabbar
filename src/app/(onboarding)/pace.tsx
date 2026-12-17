@@ -25,7 +25,7 @@ export default function Pace() {
 
   return (
     <Screen edges={['top', 'bottom']} footer={<PrimaryButton label="ابدأ أول جلسة" onPress={start} />}>
-      <Steps count={3} at={2} />
+      <Steps count={2} at={1} />
       <View style={{ gap: 6 }}>
         <Txt size={30} weight={700} lh={1.35}>كم تقدر تقرأ بالأسبوع؟</Txt>
         <Txt size={15} color={t.mu}>خلّه شي تقدر عليه حتى في الأسبوع الزحمة.</Txt>

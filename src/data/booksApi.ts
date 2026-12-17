@@ -17,20 +17,28 @@ const toBook = (v: Volume): FoundBook | null => {
   return { id: `g-${v.id}`, title: i.title, author: i.authors?.join('، ') ?? '', pages: i.pageCount || 0, isbn };
 };
 
-async function query(q: string, max = 12): Promise<FoundBook[]> {
+/** Why a lookup came back empty: no connection, or the service refused or timed out. */
+export type LookupError = 'offline' | 'failed';
+export interface Lookup { books: FoundBook[]; error?: LookupError }
+
+async function query(q: string, max = 12): Promise<Lookup> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const res = await fetch(`${API}?q=${encodeURIComponent(q)}&maxResults=${max}&printType=books`, { signal: ctrl.signal });
-    if (!res.ok) return [];
+    if (!res.ok) return { books: [], error: 'failed' };
     const json = (await res.json()) as { items?: Volume[] };
-    return (json.items ?? []).map(toBook).filter((b): b is FoundBook => !!b);
-  } catch {
-    return [];
+    return { books: (json.items ?? []).map(toBook).filter((b): b is FoundBook => !!b) };
+  } catch (e) {
+    // fetch rejects with a TypeError when there is no network; an abort means it timed out.
+    return { books: [], error: e instanceof TypeError ? 'offline' : 'failed' };
   } finally {
     clearTimeout(timer);
   }
 }
 
 export const searchBooks = (q: string) => query(q);
-export const findByIsbn = async (isbn: string) => (await query(`isbn:${isbn}`, 1))[0] ?? null;
+export const findByIsbn = async (isbn: string) => {
+  const r = await query(`isbn:${isbn}`, 1);
+  return { book: r.books[0] ?? null, error: r.error };
+};

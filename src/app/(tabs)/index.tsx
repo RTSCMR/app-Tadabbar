@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import {
   Avatar, BookCover, Card, END, IconPlus, Logo, PrimaryButton, Progress, Screen, SectionTitle, TextButton, Txt,
 } from '@/components';
-import { inviteMessage } from '@/data/invite';
 import { pct, useStore } from '@/data/store';
 import { dayName, WEEK_DAYS } from '@/domain/dates';
 import { useToday } from '@/hooks/useToday';
@@ -174,32 +173,6 @@ export default function Today() {
         ) : null}
       </Card>
 
-      {/* Challenges teaser */}
-      {fresh ? (
-        <Card style={{ gap: 6 }}>
-          {/* You, and two empty seats waiting for friends */}
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.am, alignItems: 'center', justifyContent: 'center', zIndex: 2, boxShadow: `0 0 0 3px ${t.s1}` }}>
-              <Txt size={15} weight={800} color={t.onam} center lh={1.2}>{name.slice(0, 1) || 'ق'}</Txt>
-            </View>
-            {[1, 0].map((z) => (
-              <View key={z} style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, backgroundColor: t.s1, marginRight: -8, zIndex: z }} />
-            ))}
-          </View>
-          <Txt size={18} weight={700} lh={1.4}>بعد أسبوع تقدر تتحدى ربعك</Txt>
-          <Txt size={13} color={t.mu}>خلك على جلساتك هالأسبوع، وبعدها تنفتح لك الحلقات وتبادل الفوائد.</Txt>
-          <TextButton onPress={() => Share.share({ message: inviteMessage(current?.book.title) })}>ادعُ صديق من الحين</TextButton>
-        </Card>
-      ) : (
-        <>
-          <SectionTitle title="تحدياتك" action={<TextButton onPress={() => router.navigate('/challenges')}>الكل</TextButton>} />
-          <Card dashed style={{ gap: 6 }}>
-            <Txt size={15} weight={700}>ما عندك تحدي للحين</Txt>
-            <Txt size={13} color={t.mu}>ادعُ أحد يقرأ معك، أو ادخل حلقة عامة مع قرّاء جدد.</Txt>
-            <TextButton onPress={() => router.navigate('/challenges')}>شوف التحديات</TextButton>
-          </Card>
-        </>
-      )}
       <Txt size={13} color={t.dim} center>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Txt>
     </Screen>
   );

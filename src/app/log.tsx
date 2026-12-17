@@ -1,14 +1,15 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
-import { Dialog, Field, PrimaryButton, Screen, Segmented, Stepper, TextButton, TopBar, Txt } from '@/components';
+import { Image, Linking, Platform, Pressable, View } from 'react-native';
+import { Dialog, Field, PrimaryButton, Screen, Stepper, TextButton, TopBar, Txt } from '@/components';
+import { deletePhoto, keepPhoto, photoSrc } from '@/data/photos';
 import { useStore } from '@/data/store';
-import type { Visibility } from '@/data/types';
 import { checkSession } from '@/domain/session';
 import { radius, useTheme } from '@/theme';
 
-interface Note { key: number; page: number; text: string; photoUri?: string; visibility: Visibility }
+/** Notes are private to this device in this version, so every one is saved as 'private'. */
+interface Note { key: number; page: number; text: string; photoUri?: string }
 
 export default function LogSession() {
   const t = useTheme();
@@ -23,24 +24,41 @@ export default function LogSession() {
   const total = entry?.pages ?? 0;
   const [minutes, setMinutes] = useState(manual ? 20 : Math.max(1, Number(params.minutes) || 1));
   const [toPage, setToPage] = useState(Math.min(total, from + 10));
-  const [notes, setNotes] = useState<Note[]>([{ key: 0, page: 0, text: '', visibility: 'profile' }]);
+  const [notes, setNotes] = useState<Note[]>([{ key: 0, page: 0, text: '' }]);
+  const [choosing, setChoosing] = useState<number | null>(null);
+  const [cameraIssue, setCameraIssue] = useState<{ key: number; denied: boolean } | null>(null);
   const [confirm, setConfirm] = useState<null | 'minutes' | 'pages'>(null);
 
   if (!book || !entry || !bookId) return null;
   const check = checkSession({ fromPage: from, toPage, minutes, totalPages: total });
   const upd = (key: number, p: Partial<Note>) => setNotes((ns) => ns.map((n) => (n.key === key ? { ...n, ...p } : n)));
 
-  const pickPhoto = async (key: number) => {
-    const r = await ImagePicker.launchCameraAsync({ quality: 0.6 }).catch(() => null)
-      ?? await ImagePicker.launchImageLibraryAsync({ quality: 0.6 }).catch(() => null);
-    if (r && !r.canceled && r.assets[0]) upd(key, { photoUri: r.assets[0].uri });
+  const attach = async (key: number, uri: string) => upd(key, { photoUri: await keepPhoto(uri) });
+
+  // The camera permission is asked only now, when the reader taps "take a photo".
+  const takePhoto = async (key: number) => {
+    setChoosing(null);
+    setCameraIssue(null);
+    const perm = await ImagePicker.requestCameraPermissionsAsync().catch(() => null);
+    if (!perm?.granted) { setCameraIssue({ key, denied: true }); return; }
+    const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.6 }).catch(() => null);
+    if (!r) { setCameraIssue({ key, denied: false }); return; }
+    if (!r.canceled && r.assets[0]) await attach(key, r.assets[0].uri);
+  };
+
+  // The system photo picker needs no permission: the reader picks one photo and we only see that one.
+  const choosePhoto = async (key: number) => {
+    setChoosing(null);
+    setCameraIssue(null);
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 }).catch(() => null);
+    if (r && !r.canceled && r.assets[0]) await attach(key, r.assets[0].uri);
   };
 
   const save = (force = false) => {
     if (check.error) return;
     if (!force && check.confirm) { setConfirm(check.confirm); return; }
     setConfirm(null);
-    const res = logSession({ bookId, minutes, toPage, timed: !manual, notes: notes.map((n) => ({ ...n, page: n.page || toPage })) });
+    const res = logSession({ bookId, minutes, toPage, timed: !manual, notes: notes.map((n) => ({ ...n, visibility: 'private' as const, page: n.page || toPage })) });
     router.replace(res.finished ? { pathname: '/finish/[id]', params: { id: bookId } } : '/reward');
   };
 
@@ -95,22 +113,35 @@ export default function LogSession() {
             <View style={{ flex: 1 }}>
               <Stepper label="صفحة الفائدة" value={n.page || toPage} onChange={(p) => upd(n.key, { page: p })} min={Math.min(from + 1, toPage)} max={toPage} />
             </View>
-            {i > 0 ? <TextButton onPress={() => setNotes((ns) => ns.filter((x) => x.key !== n.key))}><Txt size={13} weight={700} color={t.danger}>حذف</Txt></TextButton> : null}
+            {i > 0 ? <TextButton onPress={() => { deletePhoto(n.photoUri); setNotes((ns) => ns.filter((x) => x.key !== n.key)); }}><Txt size={13} weight={700} color={t.danger}>حذف</Txt></TextButton> : null}
           </View>
           <Field multiline value={n.text} onChangeText={(text) => upd(n.key, { text })} placeholder="اكتبها بكلامك… جملة وحدة تكفي" accessibilityLabel="الفائدة" />
           {n.photoUri ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Image source={{ uri: n.photoUri }} style={{ width: 48, height: 64, borderRadius: 4 }} />
+              <Image source={{ uri: photoSrc(n.photoUri) }} style={{ width: 48, height: 64, borderRadius: 4 }} accessibilityLabel="صورة الصفحة" />
               <Txt size={13} style={{ flex: 1 }}>صورة صفحة {n.page || toPage}</Txt>
-              <TextButton onPress={() => upd(n.key, { photoUri: undefined })}><Txt size={13} weight={700} color={t.mu}>إزالة</Txt></TextButton>
+              <TextButton onPress={() => { deletePhoto(n.photoUri); upd(n.key, { photoUri: undefined }); }}><Txt size={13} weight={700} color={t.mu}>إزالة</Txt></TextButton>
+            </View>
+          ) : choosing === n.key ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18 }}>
+              <TextButton onPress={() => takePhoto(n.key)}>صوّر الصفحة</TextButton>
+              <TextButton onPress={() => choosePhoto(n.key)}>من صورك</TextButton>
+              <TextButton onPress={() => setChoosing(null)}><Txt size={14} weight={700} color={t.mu}>إلغاء</Txt></TextButton>
             </View>
           ) : (
-            <TextButton onPress={() => pickPhoto(n.key)}>{`+ صورة الصفحة ${n.page || toPage}`}</TextButton>
+            <TextButton onPress={() => setChoosing(n.key)}>{`+ صورة الصفحة ${n.page || toPage}`}</TextButton>
           )}
-          <Segmented<Visibility> options={[['profile', 'ملفي'], ['private', 'خاصة']]} value={n.visibility} onChange={(v) => upd(n.key, { visibility: v })} />
+          {cameraIssue?.key === n.key ? (
+            <View style={{ gap: 2 }}>
+              <Txt size={13} color={t.mu}>
+                {cameraIssue.denied ? 'الكاميرا مقفلة لتدبّر. تقدر تفتحها من الإعدادات، أو تختار الصورة من صورك.' : 'ما قدرنا نفتح الكاميرا. جرّب تختار الصورة من صورك.'}
+              </Txt>
+              {cameraIssue.denied && Platform.OS !== 'web' ? <TextButton onPress={() => Linking.openSettings()}>افتح الإعدادات</TextButton> : null}
+            </View>
+          ) : null}
         </View>
       ))}
-      <TextButton onPress={() => setNotes((ns) => [...ns, { key: Date.now(), page: 0, text: '', visibility: 'profile' }])}>+ شي ثاني من صفحة ثانية</TextButton>
+      <TextButton onPress={() => setNotes((ns) => [...ns, { key: Date.now(), page: 0, text: '' }])}>+ شي ثاني من صفحة ثانية</TextButton>
 
       {check.error === 'beyondBook' ? <Txt size={13} color={t.danger}>الكتاب {total} صفحة. عدّل الرقم أو عدد صفحات نسختك.</Txt> : null}
       <PrimaryButton label="احفظ الجلسة" onPress={() => save()} disabled={!!check.error} />
@@ -118,7 +149,7 @@ export default function LogSession() {
       <Dialog
         visible={!!confirm}
         title={confirm === 'minutes' ? 'رقم كبير على وقت الجلسة، متأكد؟' : `${check.gain} صفحة في جلسة وحدة، متأكد؟`}
-        body={check.overCap ? `نحفظ صفحاتك كلها، بس اللي فوق الحد المعقول لوقت الجلسة ما تنحسب نقاط (${check.countable} من ${check.gain}).` : undefined}
+        body={check.overCap ? `نحفظ صفحاتك كلها، بس اللي فوق الحد المعقول لوقت الجلسة ما تنحسب لك (${check.countable} من ${check.gain}).` : undefined}
         confirm="إيه، صح"
         cancel="عدّل"
         onConfirm={() => save(true)}

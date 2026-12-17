@@ -69,7 +69,7 @@ export default function Session() {
         <PrimaryButton palette={{ ...t, bg: '#070B1A' }} label="أنهيت الجلسة" style={{ flex: 1.4 }}
           onPress={() => router.replace({ pathname: '/log', params: { minutes: String(Math.max(1, Math.round(elapsed / 60))) } })} />
       </View>
-      <TextButton onPress={() => { cancel(); router.back(); }} style={{ alignSelf: 'center', marginTop: 6 }}>
+      <TextButton onPress={() => { cancel(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ alignSelf: 'center', marginTop: 6 }}>
         <Txt size={13} color={t.dim}>إلغاء الجلسة</Txt>
       </TextButton>
     </SafeAreaView>

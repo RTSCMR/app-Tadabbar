@@ -7,6 +7,7 @@ import { RETURNER_GAP, RETURNER_SESSIONS, sessionPoints } from '@/domain/points'
 import { checkSession } from '@/domain/session';
 import { computeStreak } from '@/domain/streak';
 import { CATALOG, coverFor } from './catalog';
+import { deleteAllPhotos, deletePhoto } from './photos';
 import type { ActiveSession, Book, Faida, Profile, Session, ShelfEntry, Visibility } from './types';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -64,7 +65,7 @@ interface State {
 const initial = () => ({
   profile: {
     name: '', weeklyDays: 5, sessionMinutes: 20, yearGoal: 12, privacy: 'friends' as const,
-    theme: 'night' as const, reminder: '8:30', onboarded: false, joinedAt: dayKey(),
+    theme: 'night' as const, reminder: null, onboarded: false, joinedAt: dayKey(),
   },
   books: {} as Record<string, Book>,
   shelf: {} as Record<string, ShelfEntry>,
@@ -187,9 +188,12 @@ export const useStore = create<State>()(
         return { shelf, currentBookId: s.currentBookId === bookId ? next?.bookId ?? null : s.currentBookId };
       }),
 
-      removeFaida: (id) => set((s) => ({ faidas: s.faidas.filter((f) => f.id !== id) })),
+      removeFaida: (id) => {
+        deletePhoto(get().faidas.find((f) => f.id === id)?.photoUri);
+        set((s) => ({ faidas: s.faidas.filter((f) => f.id !== id) }));
+      },
       dismiss: (key) => set((s) => ({ dismissed: [...s.dismissed, key] })),
-      reset: () => set(initial()),
+      reset: () => { deleteAllPhotos(); set(initial()); },
     }),
     {
       name: 'tadabbar',

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import { BookCover, Card, Dialog, PrimaryButton, Progress, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
 import { pct, useStore } from '@/data/store';
+import { photoSrc } from '@/data/photos';
 import { shortDate } from '@/domain/dates';
 import { useTheme } from '@/theme';
 
@@ -68,11 +69,11 @@ export default function BookDetail() {
         {notes.length ? notes.map((n) => (
           <Card key={n.id} style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Txt size={13} weight={700} color={t.amt}>صفحة {n.page}{n.visibility === 'private' ? ' · خاصة' : ''}</Txt>
+              <Txt size={13} weight={700} color={t.amt}>صفحة {n.page}</Txt>
               <TextButton onPress={() => removeFaida(n.id)}><Txt size={13} color={t.dim}>حذف</Txt></TextButton>
             </View>
             <Txt size={15} lh={1.8}>{n.text}</Txt>
-            {n.photoUri ? <Image source={{ uri: n.photoUri }} style={{ width: 72, height: 96, borderRadius: 4 }} accessibilityLabel="صورة الصفحة" /> : null}
+            {n.photoUri ? <Image source={{ uri: photoSrc(n.photoUri) }} style={{ width: 72, height: 96, borderRadius: 4 }} accessibilityLabel="صورة الصفحة" /> : null}
           </Card>
         )) : <Txt size={14} color={t.mu}>اللي يعلق معك من الكتاب بعد كل جلسة بيتجمع هنا.</Txt>}
       </View>
@@ -84,7 +85,7 @@ export default function BookDetail() {
         confirm="وقّفه"
         cancel="لا، بكمّل"
         onCancel={() => setAskPause(false)}
-        onConfirm={() => { pauseBook(id); setAskPause(false); router.back(); }}
+        onConfirm={() => { pauseBook(id); setAskPause(false); if (router.canGoBack()) router.back(); else router.replace('/library'); }}
       />
     </Screen>
   );

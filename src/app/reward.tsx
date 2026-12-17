@@ -11,7 +11,6 @@ export default function Reward() {
   const r = useStore((s) => s.lastResult);
   const sessions = useStore((s) => s.sessions);
   const faidas = useStore((s) => s.faidas);
-  const reminder = useStore((s) => s.profile.reminder);
   const book = useStore((s) => (r ? s.books[r.bookId] : undefined));
   const entry = useStore((s) => (r ? s.shelf[r.bookId] : undefined));
   if (!r || !book || !entry) return null;
@@ -44,7 +43,7 @@ export default function Reward() {
           {repairing
             ? `يوم ${streak.repair!.progress} من 3 لاسترجاع سلسلة الـ${streak.repair!.target}`
             : streak.restored ? `رجعت لك سلسلتك! صارت ${streak.current} يوم.`
-            : `سلسلتك صارت ${streak.current} يوم.${reminder ? ` بكرة نذكّرك ${reminder} م.` : ''}`}
+            : `سلسلتك صارت ${streak.current} يوم. نشوفك بكرة.`}
         </Txt>
       </Card></Rise>
 

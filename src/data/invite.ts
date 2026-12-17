@@ -1,7 +1,7 @@
-/** Invite links open the app (or the store page) and drop the friend into your circle. */
-export const INVITE_BASE = 'https://tadabbar.app/i/';
+import { SITE } from './links';
 
-export function inviteMessage(bookTitle?: string, code = 'new') {
-  const book = bookTitle ? `«${bookTitle}»` : 'كتابي';
-  return `أقرأ ${book} على تدبّر. تعال نقرأه سوا في حلقة وحدة 📖\n${INVITE_BASE}${code}`;
+/** What "share Tadabbar with a friend" sends: an honest note and the app's page. */
+export function inviteMessage(bookTitle?: string) {
+  const book = bookTitle ? ` هالأيام أقرأ «${bookTitle}».` : '';
+  return `أتابع قراءتي على تدبّر، يحسب جلساتي وما يزعل لو انقطعت.${book} جرّبه 📖\n${SITE}`;
 }

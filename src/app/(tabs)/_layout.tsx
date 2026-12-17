@@ -2,12 +2,11 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Tabs } from 'expo-router/tabs';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconChallenges, IconLibrary, IconMe, IconToday, PRESS_SCALE, Txt } from '@/components';
+import { IconLibrary, IconMe, IconToday, PRESS_SCALE, Txt } from '@/components';
 import { useTheme } from '@/theme';
 
 const ITEMS = [
   { name: 'index', label: 'اليوم', Icon: IconToday },
-  { name: 'challenges', label: 'التحديات', Icon: IconChallenges },
   { name: 'library', label: 'مكتبتي', Icon: IconLibrary },
   { name: 'me', label: 'أنا', Icon: IconMe },
 ];

@@ -19,9 +19,9 @@ export default function PickBooks() {
   return (
     <Screen
       edges={['top', 'bottom']}
-      footer={<PrimaryButton label={books.length ? `التالي · ${books.length === 1 ? 'كتاب' : books.length === 2 ? 'كتابين' : `${books.length} كتب`}` : 'التالي'} disabled={!books.length} onPress={() => router.push('/friends')} />}
+      footer={<PrimaryButton label={books.length ? `التالي · ${books.length === 1 ? 'كتاب' : books.length === 2 ? 'كتابين' : `${books.length} كتب`}` : 'التالي'} disabled={!books.length} onPress={() => router.push('/pace')} />}
     >
-      <Steps count={3} at={0} />
+      <Steps count={2} at={0} />
       <View style={{ gap: 6 }}>
         <Txt size={30} weight={700} lh={1.35}>وش تقرأ هالأيام؟</Txt>
         <Txt size={15} color={t.mu}>اختر كتاب أو أكثر. تقدر تقرأ أكثر من كتاب بنفس الوقت.</Txt>

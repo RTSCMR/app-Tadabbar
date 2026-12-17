@@ -1,12 +1,12 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   BookCover, Field, IconCamera, IconClose, PrimaryButton, Screen, SecondaryButton, Stepper, TopBar, Txt,
 } from '@/components';
-import { findByIsbn, FoundBook, searchBooks } from '@/data/booksApi';
+import { findByIsbn, FoundBook, LookupError, searchBooks } from '@/data/booksApi';
 import { CATALOG, coverFor } from '@/data/catalog';
 import { useStore } from '@/data/store';
 import { matchesQuery, parseIntInput } from '@/domain/arabic';
@@ -22,6 +22,8 @@ export default function AddBook() {
   const [q, setQ] = useState('');
   const [remote, setRemote] = useState<FoundBook[]>([]);
   const [loading, setLoading] = useState(false);
+  const [netError, setNetError] = useState<LookupError | undefined>();
+  const [manualNote, setManualNote] = useState('');
   const [pick, setPick] = useState<FoundBook | null>(null);
   const [pages, setPages] = useState(200);
   const [man, setMan] = useState({ t: '', a: '', p: '' });
@@ -30,11 +32,12 @@ export default function AddBook() {
 
   // Online search, debounced.
   useEffect(() => {
-    if (q.trim().length < 2) { setRemote([]); return; }
+    if (q.trim().length < 2) { setRemote([]); setNetError(undefined); return; }
     setLoading(true);
     const id = setTimeout(async () => {
       const found = await searchBooks(q.trim());
-      setRemote(found.filter((f) => f.pages > 0 && !local.some((l) => l.title === f.title)));
+      setRemote(found.books.filter((f) => f.pages > 0 && !local.some((l) => l.title === f.title)));
+      setNetError(found.error);
       setLoading(false);
     }, 450);
     return () => clearTimeout(id);
@@ -44,10 +47,18 @@ export default function AddBook() {
   const confirm = () => {
     if (!pick) return;
     addBook({ id: pick.id, title: pick.title, author: pick.author, pages: pick.pages || pages, isbn: pick.isbn, cover: pick.cover, ink: pick.ink }, pages);
-    router.back();
+    if (router.canDismiss()) router.dismiss(); else router.replace('/library');
   };
 
-  if (step === 'scan') return <Scanner onClose={() => setStep('search')} onFound={(b) => (b ? choose(b) : setStep('manual'))} />;
+  const toManual = (note = '') => { setManualNote(note); setStep('manual'); };
+
+  if (step === 'scan') {
+    return (
+      <Scanner onClose={() => setStep('search')} onManual={() => toManual()}
+        onFound={({ book, error }) => (book ? choose(book)
+          : toManual(error === 'offline' ? 'ما فيه اتصال، فما قدرنا نجيب بيانات الكتاب. اكتبها هنا.' : 'ما لقينا هالباركود. اكتب بيانات الكتاب هنا.'))} />
+    );
+  }
 
   if (step === 'confirm' && pick) {
     const [cover, ink] = pick.cover && pick.ink ? [pick.cover, pick.ink] : coverFor(pick.title);
@@ -75,6 +86,7 @@ export default function AddBook() {
         footer={<PrimaryButton label="التالي" disabled={!man.t.trim() || p < 1}
           onPress={() => choose({ id: `u-${Date.now().toString(36)}`, title: man.t.trim(), author: man.a.trim(), pages: p })} />}>
         <TopBar title="إضافة يدوية" onBack={() => setStep('search')} />
+        {manualNote ? <Txt size={14} color={t.tx2}>{manualNote}</Txt> : null}
         <Field label="اسم الكتاب" placeholder="مثلًا: رجال في الشمس" value={man.t} onChangeText={(v) => setMan({ ...man, t: v })} />
         <Field label="اسم الكاتب (اختياري)" value={man.a} onChangeText={(v) => setMan({ ...man, a: v })} />
         <Field label="عدد الصفحات" placeholder="مثلًا: 240" keyboardType="number-pad" value={man.p} onChangeText={(v) => setMan({ ...man, p: v })} />
@@ -89,7 +101,7 @@ export default function AddBook() {
       <Field placeholder="ابحث باسم الكتاب أو الكاتب" value={q} onChangeText={setQ} autoFocus returnKeyType="search" accessibilityLabel="ابحث عن كتاب" />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {Platform.OS !== 'web' ? <SecondaryButton label="امسح الباركود" onPress={() => setStep('scan')} style={{ flex: 1, height: 48 }} /> : null}
-        <SecondaryButton label="إضافة يدوية" onPress={() => setStep('manual')} style={{ flex: 1, height: 48 }} />
+        <SecondaryButton label="إضافة يدوية" onPress={() => toManual()} style={{ flex: 1, height: 48 }} />
       </View>
       <Txt size={13} weight={700} color={t.mu}>{q.trim() ? 'النتائج' : 'كتب يقرأها الناس'}</Txt>
       {results.map((b) => {
@@ -112,16 +124,19 @@ export default function AddBook() {
       {loading ? <ActivityIndicator color={t.am} /> : null}
       {q.trim() && !loading && !results.length ? (
         <View style={{ gap: 6, alignItems: 'center', paddingVertical: 20 }}>
-          <Txt size={17} weight={700} center>ما لقينا «{q}»</Txt>
-          <Txt size={14} color={t.mu} center>أضفه بنفسك، يكفي اسمه وعدد صفحاته.</Txt>
-          <SecondaryButton label="إضافة يدوية" onPress={() => { setMan({ ...man, t: q }); setStep('manual'); }} style={{ alignSelf: 'stretch' }} />
+          <Txt size={17} weight={700} center>{netError === 'offline' ? 'ما فيه اتصال بالإنترنت' : netError ? 'البحث ما ضبط هالمرة' : `ما لقينا «${q}»`}</Txt>
+          <Txt size={14} color={t.mu} center>{netError ? 'تقدر تضيف الكتاب يدوي، يكفي اسمه وعدد صفحاته.' : 'أضفه بنفسك، يكفي اسمه وعدد صفحاته.'}</Txt>
+          <SecondaryButton label="إضافة يدوية" onPress={() => { setMan({ ...man, t: q }); toManual(); }} style={{ alignSelf: 'stretch' }} />
         </View>
       ) : null}
     </Screen>
   );
 }
 
-function Scanner({ onClose, onFound }: { onClose: () => void; onFound: (b: FoundBook | null) => void }) {
+function Scanner({ onClose, onFound, onManual }: {
+  onClose: () => void; onManual: () => void;
+  onFound: (r: { book: FoundBook | null; error?: LookupError }) => void;
+}) {
   const [perm, request] = useCameraPermissions();
   const busy = useRef(false);
   const [status, setStatus] = useState('نلقى الكتاب لحاله أول ما يبان الرقم');
@@ -140,7 +155,7 @@ function Scanner({ onClose, onFound }: { onClose: () => void; onFound: (b: Found
           }} />
       ) : <View style={{ flex: 1 }} />}
       <View style={{ position: 'absolute', top: 60, left: 22, right: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable onPress={onClose} accessibilityLabel="إلغاء المسح" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="إلغاء المسح" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' }}>
           <IconClose color={t.tx} size={18} />
         </Pressable>
         <Txt size={16} weight={700} color={t.tx}>امسح الباركود</Txt>
@@ -149,7 +164,15 @@ function Scanner({ onClose, onFound }: { onClose: () => void; onFound: (b: Found
       <View pointerEvents="none" style={{ position: 'absolute', top: '35%', left: 40, right: 40, height: 160, borderRadius: 16, borderWidth: 2, borderColor: t.am }} />
       <View style={{ position: 'absolute', bottom: 60, left: 22, right: 22, gap: 4 }}>
         <Txt size={16} weight={700} color={t.tx} center>وجّه الكاميرا على الباركود ورا الكتاب</Txt>
-        <Txt size={13} color={t.mu} center>{perm && !perm.granted ? 'نحتاج إذن الكاميرا عشان نقرأ الباركود.' : status}</Txt>
+        <Txt size={13} color={t.mu} center>{perm && !perm.granted ? 'تدبّر يحتاج الكاميرا عشان يقرأ الباركود. تقدر تضيف الكتاب يدوي بدالها.' : status}</Txt>
+        {perm && !perm.granted ? (
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+            {!perm.canAskAgain
+              ? <SecondaryButton palette={t} label="افتح الإعدادات" onPress={() => Linking.openSettings()} style={{ flex: 1, height: 48 }} />
+              : <SecondaryButton palette={t} label="اسمح بالكاميرا" onPress={() => request()} style={{ flex: 1, height: 48 }} />}
+            <SecondaryButton palette={t} label="إضافة يدوية" onPress={onManual} style={{ flex: 1, height: 48 }} />
+          </View>
+        ) : null}
       </View>
     </SafeAreaView>
   );

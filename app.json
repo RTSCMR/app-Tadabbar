@@ -2,7 +2,7 @@
   "expo": {
     "name": "تدبّر",
     "slug": "tadabbar",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "tadabbar",
@@ -10,7 +10,43 @@
     "backgroundColor": "#0A1024",
     "ios": {
       "bundleIdentifier": "app.tadabbar",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleAllowMixedLocalizations": true
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1"
+            ]
+          }
+        ]
+      }
     },
     "android": {
       "package": "app.tadabbar",
@@ -39,15 +75,17 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "تدبّر يستخدم الكاميرا عشان يقرأ باركود الكتاب ويصوّر الصفحات اللي تعلق معك.",
+          "cameraPermission": "تدبّر يستخدم الكاميرا لما تمسح باركود الكتاب عشان يجيب اسمه وعدد صفحاته، أو لما تصوّر صفحة تبي ترفقها مع فائدتك. ما نرفع الصور لأي مكان.",
+          "microphonePermission": false,
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "تدبّر يحتاج الصور عشان ترفق صورة الصفحة مع فائدتك.",
-          "cameraPermission": "تدبّر يستخدم الكاميرا عشان تصوّر الصفحة اللي علقت معك."
+          "photosPermission": "تدبّر يفتح صورك لما تختار صورة صفحة ترفقها مع فائدتك. الصورة تبقى على جهازك.",
+          "cameraPermission": "تدبّر يستخدم الكاميرا لما تصوّر صفحة تبي ترفقها مع فائدتك. الصورة تبقى على جهازك.",
+          "microphonePermission": false
         }
       ]
     ],

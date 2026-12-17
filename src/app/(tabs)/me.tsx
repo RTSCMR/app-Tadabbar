@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Share, Switch, View } from 'react-native';
-import { Avatar, Card, Chip, Dialog, Divider, Screen, Segmented, TextButton, Txt } from '@/components';
+import Constants from 'expo-constants';
+import * as WebBrowser from 'expo-web-browser';
+import { Linking, Pressable, Share, View } from 'react-native';
+import { Avatar, Card, Chip, Dialog, Divider, IconChevron, PRESS_SCALE, Screen, Segmented, TextButton, Txt } from '@/components';
 import { inviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
-import type { Privacy } from '@/data/types';
+import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL } from '@/data/links';
 import { dayKey, monthName, parseDay } from '@/domain/dates';
 import { formatMinutes, heatmap, pagesPerWeek } from '@/domain/stats';
 import { computeStreak } from '@/domain/streak';
-import { useTheme, useThemeName } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function Me() {
   const t = useTheme();
-  const themeName = useThemeName();
   const profile = useStore((s) => s.profile);
   const sessions = useStore((s) => s.sessions);
   const faidas = useStore((s) => s.faidas);
@@ -48,9 +49,9 @@ export default function Me() {
           <Txt size={13} color={t.mu}>يقرأ مع تدبّر من {monthName(joined.getMonth())} {joined.getFullYear()}</Txt>
         </View>
       </View>
-      <Pressable onPress={() => Share.share({ message: inviteMessage() })}
+      <Pressable accessibilityRole="button" onPress={() => Share.share({ message: inviteMessage() }).catch(() => {})}
         style={{ height: 48, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, alignItems: 'center', justifyContent: 'center' }}>
-        <Txt size={14} weight={700} color={t.amt} center>ادعُ صديق يقرأ معك</Txt>
+        <Txt size={14} weight={700} color={t.amt} center>شارك تدبّر مع صديق</Txt>
       </Pressable>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -148,25 +149,35 @@ export default function Me() {
           <Txt size={15} weight={700}>المظهر</Txt>
           <Segmented options={[['night', 'ليلي'], ['day', 'نهاري'], ['system', 'حسب الجهاز']]} value={profile.theme} onChange={(theme) => setProfile({ theme })} />
         </View>
+      </Card>
+
+      <Card style={{ gap: 0, paddingVertical: 6 }}>
+        <Txt size={13} color={t.mu} style={{ paddingTop: 8, paddingBottom: 4 }}>بياناتك كلها على جهازك. ما فيه حسابات، ولا نرفع كتبك وفوائدك وصورك لأي مكان.</Txt>
+        <LinkRow label="سياسة الخصوصية" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {})} />
         <Divider />
-        <View style={{ gap: 8 }}>
-          <Txt size={15} weight={700}>مين يشوف فوائدي وتقدّمي</Txt>
-          <Segmented<Privacy> options={[['friends', 'ربعي'], ['circle', 'الحلقة بس'], ['me', 'أنا بس']]} value={profile.privacy} onChange={(privacy) => setProfile({ privacy })} />
-        </View>
+        <LinkRow label="الدعم والأسئلة" onPress={() => WebBrowser.openBrowserAsync(SUPPORT_URL).catch(() => {})} />
         <Divider />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <View>
-            <Txt size={15} weight={700}>التذكير اليومي</Txt>
-            <Txt size={13} color={t.mu}>{profile.reminder ? `كل يوم ${profile.reminder} م، لو ما قريت` : 'مطفي'}</Txt>
-          </View>
-          <Switch value={!!profile.reminder} onValueChange={(on) => setProfile({ reminder: on ? '8:30' : null })}
-            trackColor={{ true: t.am, false: t.tr }} thumbColor={themeName === 'night' ? '#F3ECDD' : '#fff'} />
-        </View>
+        <LinkRow label="راسلنا" hint={SUPPORT_EMAIL} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} />
       </Card>
 
       <TextButton onPress={() => setAskReset(true)} style={{ alignSelf: 'center' }}><Txt size={13} color={t.dim}>مسح بياناتي من هالجهاز</Txt></TextButton>
       <Dialog visible={askReset} title="تمسح كل شي؟" body="كتبك وجلساتك وفوائدك على هالجهاز بتنمسح، وترجع لشاشة البداية."
         confirm="امسح" cancel="لا" onCancel={() => setAskReset(false)} onConfirm={() => { setAskReset(false); reset(); }} />
+      <Txt size={13} color={t.dim} center>تدبّر {Constants.expoConfig?.version ?? ''}</Txt>
     </Screen>
+  );
+}
+
+function LinkRow({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress}
+      style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+      <View style={{ flex: 1 }}>
+        <Txt size={15} weight={700}>{label}</Txt>
+        {hint ? <Txt size={13} color={t.mu}>{hint}</Txt> : null}
+      </View>
+      <IconChevron color={t.mu} />
+    </Pressable>
   );
 }

@@ -14,9 +14,6 @@ export default function Welcome() {
       </View>
       <View style={{ gap: 10 }}>
         <PrimaryButton label="ابدأ" onPress={() => router.push('/books')} />
-        <TextButton onPress={() => router.push('/books')} style={{ alignSelf: 'center' }}>
-          <Txt size={15} weight={600}>عندي حساب</Txt>
-        </TextButton>
       </View>
     </Screen>
   );
