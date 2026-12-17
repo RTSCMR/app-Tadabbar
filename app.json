@@ -56,7 +56,6 @@
       "forcesRTL": true
     },
     "experiments": {
-      "baseUrl": "/app-Tadabbar",
       "typedRoutes": false,
       "reactCompiler": true
     }
