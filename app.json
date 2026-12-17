@@ -55,7 +55,10 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "output": "single",
@@ -91,11 +94,20 @@
     ],
     "extra": {
       "supportsRTL": true,
-      "forcesRTL": true
+      "forcesRTL": true,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5ce1a317-7ca2-4206-850b-2acf6abf1406"
+      }
     },
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
-    }
+    },
+    "owner": "rtscmr"
   }
 }
