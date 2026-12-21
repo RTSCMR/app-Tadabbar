@@ -20,6 +20,16 @@
   .links a.store{background:var(--s1);color:var(--tx);border:1px solid var(--ln2,rgba(243,236,221,.16))}
   .links footer{margin-top:28px}
   .links footer a{color:var(--mu);text-decoration:none;margin:0 10px}
+  .ia{position:fixed;inset:0;background:rgba(5,8,20,.86);display:none;z-index:9;padding:22px}
+  .ia.on{display:block}
+  .ia .arrow{position:absolute;top:6px;left:22px;font-size:40px;line-height:1;color:var(--am)}
+  .ia .card{margin:64px auto 0;max-width:400px;background:var(--s1);border:1px solid rgba(243,236,221,.16);border-radius:18px;padding:22px;text-align:center}
+  .ia h2{font-size:21px;margin:0 0 10px}
+  .ia ol{text-align:right;margin:0 0 18px;padding:0 22px 0 0;font-size:17px;line-height:1.9}
+  .ia b{color:var(--am)}
+  .ia button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:13px 18px;width:100%;margin:0 0 10px;background:var(--am);color:var(--bg)}
+  .ia button.x{background:transparent;color:var(--mu);font-weight:600;margin:0}
+  .ia .alt{font-size:14px;color:var(--mu);margin:4px 0 12px}
 </style>
 </head>
 <body><main class="links">
@@ -38,4 +48,36 @@
   </a>
 
   <footer><a href="/support">الدعم</a><a href="/privacy">الخصوصية</a></footer>
-</main></body></html>
+</main>
+<div class="ia" id="ia" role="dialog" aria-modal="true" aria-labelledby="iah">
+  <div class="arrow" aria-hidden="true">↖</div>
+  <div class="card">
+    <h2 id="iah">افتح الصفحة في Safari</h2>
+    <ol>
+      <li>اضغط <b>•••</b> فوق</li>
+      <li>اختر <b>افتح في المتصفح</b></li>
+      <li>اضغط «حمّل تطبيق تدبّر» من جديد</li>
+    </ol>
+    <button type="button" id="cp">انسخ الرابط</button>
+    <p class="alt">أو افتح App Store وابحث عن: <b>تدبّر</b></p>
+    <button type="button" class="x" id="cl">رجوع</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'';
+  var inApp=/BytedanceWebview|musical_ly|TikTok|Instagram|FBAN|FBAV|Snapchat|Twitter/i.test(ua);
+  if(!inApp)return;
+  var ia=document.getElementById('ia'),app=document.querySelector('a.app');
+  if(/Instagram|FBAN|FBAV/i.test(ua)){var a=ia.querySelector('.arrow');a.style.left='auto';a.style.right='22px';a.textContent='↗';}
+  app.addEventListener('click',function(e){e.preventDefault();ia.classList.add('on');});
+  document.getElementById('cl').onclick=function(){ia.classList.remove('on');};
+  document.getElementById('cp').onclick=function(){
+    var b=this,u=location.href;
+    function done(){b.textContent='تم النسخ، الصقه في Safari';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,fb);}else fb();
+    function fb(){var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(_){}t.remove();}
+  };
+})();
+</script>
+</body></html>
