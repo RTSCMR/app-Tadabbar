@@ -50,6 +50,8 @@ interface State {
   deletedFaidas: string[];
   /** The account this phone's reading belongs to. Stays after signing out, so two accounts never mix. */
   ownerId: string | null;
+  /** When this phone's reader agreed to the terms of use. Asked before their first reply in a circle. */
+  termsAcceptedAt: number | null;
   lastResult: LogResult | null;
 
   setProfile: (p: Partial<Profile>) => void;
@@ -65,6 +67,7 @@ interface State {
   finishBook: (bookId: string, rating: number, review: string) => void;
   removeFaida: (id: string) => void;
   dismiss: (key: string) => void;
+  acceptTerms: () => void;
   reset: () => void;
 }
 
@@ -83,6 +86,7 @@ const initial = () => ({
   dismissed: [] as string[],
   deletedFaidas: [] as string[],
   ownerId: null as string | null,
+  termsAcceptedAt: null as number | null,
   lastResult: null as LogResult | null,
 });
 
@@ -90,6 +94,8 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       ...initial(),
+
+      acceptTerms: () => set({ termsAcceptedAt: Date.now() }),
 
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p, updatedAt: Date.now() } })),
 

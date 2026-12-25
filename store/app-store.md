@@ -2,6 +2,113 @@
 
 كل اللي تحتاجه في App Store Connect، جاهز للنسخ. القرار الأساسي: النسخة 1.0 كلها على الجهاز، بدون حسابات ولا سيرفر لنا (سيرفر Expo للتحديثات فقط). Supabase والتحديات في 1.1 (آخر الملف).
 
+
+---
+
+## 0. تحديث 1.1 (الحسابات والحلقات): وش يتغيّر في App Store Connect
+
+هذا القسم يسبق الباقي. الأقسام 1 إلى 12 تحت كتبناها للنسخة 1.0، واللي يتغيّر منها مكتوب هنا.
+
+### قبل البناء
+- [ ] **SMTP في Supabase مضبوط** (Resend، شوف `supabase/README.md`). بدونه رمز الدخول بالإيميل ما يوصل إلا لفريق المشروع، والمراجع بيشوف الدخول بالإيميل خربان.
+- [ ] **Sign in with Apple في Supabase:** خانة Client IDs فيها `store.tadabbar.app`.
+- [ ] **مفتاح Resend للبلاغات** محفوظ في Vault باسم `resend_api_key`، عشان توصلك البلاغات وتقدر ترد خلال 24 ساعة مثل ما تعد الشروط.
+- [ ] **حلقات فيها محتوى:** على الأقل حلقة مميّزة فيها ردود، عشان المراجع ما يشوف تبويب التحديات فاضي.
+- [ ] **انشر الموقع** (privacy و terms و support) قبل الإرسال، وافتح الروابط من جوال وأنت مو مسجّل في Vercel.
+
+### البناء
+- الإصدار في `app.json` صار `1.1.0`. رقم البناء يزيد تلقائي.
+- رابط Supabase ومفتاحه العام صاروا في بروفايل `production` في `eas.json`.
+
+```bash
+npx eas-cli@latest build -p ios --profile production --auto-submit
+```
+
+### App Store Connect
+1. في الصفحة الرئيسية للتطبيق اضغط **+** جنب iOS App، واكتب `1.1`.
+2. **What's New in This Version:**
+
+```
+جديد في تدبّر:
+• حساب اختياري يحفظ قراءتك وفوائدك، وترجع لها من أي جوال.
+• الحلقات: اقرأ نفس الكتاب مع غيرك، وتابع الترتيب.
+• محطات النقاش: سؤال عند كل محطة في الكتاب، وردود الأعضاء اللي وصلوا لها.
+• الدخول بـ Apple أو بالإيميل.
+```
+
+3. **Description:** شيل فقرة «خصوصيتك» القديمة وحط مكانها:
+
+```
+الحلقات
+انضم لحلقة تقرأ نفس كتابك، وتابع ترتيبك، وشارك رأيك عند كل محطة في الكتاب.
+
+حسابك اختياري
+تقدر تستخدم تدبّر بدون حساب، وكل شي يبقى على جهازك. ولو سوّيت حساب، تنحفظ قراءتك وفوائدك وترجع لها من أي جوال. وتقدر تحذف حسابك متى ما بغيت.
+```
+
+   وفي الإنجليزي، بدّل فقرة PRIVATE BY DESIGN بهذي:
+
+```
+CIRCLES
+Join a circle reading the same book, follow the ranking, and share your take at each station of the book.
+
+OPTIONAL ACCOUNT
+Use Tadabbar without an account and everything stays on your device. Create one to keep your reading and notes across phones. You can delete it anytime.
+```
+
+4. **Build:** اختر بناء 1.1.
+
+### App Privacy: تغيّر من «Data Not Collected»
+اضغط **Edit** جنب Data Types، واختر **Yes, we collect data**، وعلّم على هذي. كلها **Linked to the user**، وكلها **Not used for tracking**، والغرض **App Functionality**:
+
+| الفئة | النوع | ليش |
+|---|---|---|
+| Contact Info | **Email Address** | الدخول |
+| Contact Info | **Name** | الاسم اللي يظهر في الحلقات |
+| Identifiers | **User ID** | معرّف الحساب |
+| User Content | **Other User Content** | الفوائد، والردود، والمراجعات، وسجل القراءة |
+
+- **لا تعلّم** على Photos: صور الصفحات ما ترتفع.
+- **لا تعلّم** على Search History: البحث يروح لـ Google بدون ما نحفظه أو نربطه بأحد.
+- **Tracking:** No.
+
+### Age Rating
+اضغط **Edit** وغيّر هذي بس، والباقي مثل ما هو:
+- **User-Generated Content:** صارت **YES**، لأن الردود في الحلقات يشوفها غيرك.
+- **Messaging and Chat:** NO. ما فيه رسائل خاصة، الردود عامة داخل الحلقة.
+
+التصنيف ممكن يرتفع عن 4+، وهذا طبيعي مع محتوى المستخدمين.
+
+### App Review Information
+- **Sign-in required:** خلّها **بدون علامة**. التطبيق يشتغل بدون حساب، والحلقات بس تحتاج حساب.
+- **Notes** (بدّل النص القديم بهذا):
+
+```
+Thank you for reviewing Tadabbar 1.1.
+
+WHAT'S NEW: optional accounts (Sign in with Apple or email code), sync across devices, and reading circles with discussion at each "station" of a book.
+
+ACCOUNT: optional. The reading tracker works fully without one. To review circles, please use Sign in with Apple on the sign-in screen (Me (أنا) > "سجّل أو ادخل", or tap "ابدأ" on the welcome screen). Email sign-in sends a one-time code.
+
+ACCOUNT DELETION: Me (أنا) > "احذف حسابي" deletes the account and all its data from our server immediately.
+
+USER-GENERATED CONTENT (Guideline 1.2):
+- Users must accept the Terms of Use before their first reply ("قبل أول رد" sheet), and sign-in shows the Terms and Privacy Policy.
+- Terms: https://tadabbar-app.vercel.app/terms (zero tolerance for objectionable content).
+- Report: tap the "..." on any reply > choose a reason. The reply is hidden for the reporter at once, and auto-hidden for everyone after several reports.
+- Block: same menu > "احظر". Blocked users' replies disappear both ways. Unblock in Me.
+- A word filter rejects abusive words before posting.
+- New reports email the developer, who reviews them within 24 hours and can remove content and ban users from an admin panel.
+
+HOW TO TEST CIRCLES: Sign in, open the Challenges tab, open a featured circle, join it, then open a station to read and post replies.
+
+PRIVACY: page photos never leave the device. No ads, no analytics, no tracking.
+Privacy Policy: https://tadabbar-app.vercel.app/privacy
+```
+
+### لو طلبوا حساب تجريبي
+بعض المراجعين يطلبون إيميل وكلمة سر حتى مع وجود Sign in with Apple. لو صار هذا، نضيف دخول خاص للمراجع بحساب ثابت، ونرسله لهم في الرد.
+
 ---
 
 ## 1. قبل ما ترسل (لازم بالترتيب)

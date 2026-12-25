@@ -11,7 +11,7 @@ import { fetchBlocks, unblockReader } from '@/data/discussion';
 import { inviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
 import { online } from '@/data/supabase';
-import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL } from '@/data/links';
+import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL, TERMS_URL } from '@/data/links';
 import { countLabel } from '@/domain/arabic';
 import { dayKey, monthName, parseDay } from '@/domain/dates';
 import { formatMinutes, heatmap, pagesPerWeek } from '@/domain/stats';
@@ -155,6 +155,7 @@ export default function Me() {
       <View>
         {online ? null : <Meta style={{ marginBottom: 6 }}>بياناتك كلها على جهازك. ما فيه حسابات، ولا نرفع كتبك وفوائدك وصورك لأي مكان.</Meta>}
         <LinkRow label="سياسة الخصوصية" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {})} />
+        <LinkRow label="شروط الاستخدام" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {})} />
         <LinkRow label="الدعم والأسئلة" onPress={() => WebBrowser.openBrowserAsync(SUPPORT_URL).catch(() => {})} />
         <LinkRow label="راسلنا" hint={SUPPORT_EMAIL} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} />
       </View>
