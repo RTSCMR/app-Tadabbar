@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { CircleRow, Field, H3, Meta, Screen, SecondaryButton, TopBar } from '@/components';
 import { loadCircles, useCircles } from '@/data/circles';
+import { featuredFirst, useHome } from '@/data/home';
 import { useStore } from '@/data/store';
 import { matchesQuery } from '@/domain/arabic';
 import { Circle, groupCircles } from '@/domain/circles';
@@ -9,11 +10,12 @@ import { dayKey } from '@/domain/dates';
 
 export default function Circles() {
   const { circles, failed } = useCircles();
+  const { featured } = useHome();
   const books = useStore((s) => s.books);
   const [q, setQ] = useState('');
   const groups = useMemo(
-    () => groupCircles((circles ?? []).filter((c) => matchesQuery(q, c.title, c.author)), Object.values(books), dayKey()),
-    [circles, q, books],
+    () => groupCircles(featuredFirst(circles ?? [], featured).filter((c) => matchesQuery(q, c.title, c.author)), Object.values(books), dayKey()),
+    [circles, q, books, featured],
   );
   const empty = !groups.mine.length && !groups.running.length && !groups.soon.length;
 
