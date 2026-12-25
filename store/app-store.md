@@ -121,7 +121,7 @@ Circles: read a book with others and discuss it at stations that open as you rea
 
 ## 4. التصنيف العمري (Age Rating)
 
-تغيّر عن 1.0 لأن القرّاء يشوفون كلام بعض. غيّر بند User-Generated Content، وApp Store Connect يحسب العمر من إجاباتك. الباقي **None / No**:
+تغيّر عن 1.0 لأن القرّاء يشوفون كلام بعض. غيّر بند User-Generated Content وContests، وApp Store Connect يحسب العمر من إجاباتك، ويطلع **13+** مثل شروط الاستخدام. الباقي **None / No**:
 
 | البند | الإجابة | السبب |
 |---|---|---|
@@ -135,9 +135,10 @@ Circles: read a book with others and discuss it at stations that open as you rea
 | Alcohol, Tobacco, or Drug Use | None | |
 | Simulated Gambling | None | |
 | Sexual Content or Nudity | None | |
-| Contests | None | الترتيب في الحلقة نقاط بس، بدون جوائز |
+| Contests | **Frequent** | ترتيب القرّاء في الحلقة. Apple تحسب التنافس على الترتيب مسابقة حتى بدون جوائز. بهالإجابة ما ينباع التطبيق في المغرب وأفغانستان |
 | Unrestricted Web Access | **No** | الروابط الوحيدة صفحات الخصوصية والدعم، وتفتح في متصفح داخلي ثابت. ما فيه متصفح حر |
 | User-Generated Content | **Yes** | ردود محطات النقاش يشوفها أعضاء الحلقة. فيه فلترة وإبلاغ وحظر |
+| Social Media | No | |
 | Messaging and Chat | No | ما فيه رسائل خاصة ولا محادثة مباشرة |
 | Advertising | No | |
 | Parental Controls / Age Assurance | No | |
