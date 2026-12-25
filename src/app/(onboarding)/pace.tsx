@@ -15,7 +15,8 @@ export default function Pace() {
   const setProfile = useStore((s) => s.setProfile);
   const [days, setDays] = useState(4);
   const [mins, setMins] = useState(20);
-  const [name, setName] = useState('');
+  // Signing in with Apple may have brought the name already.
+  const [name, setName] = useState(() => useStore.getState().profile.name);
 
   const start = () => {
     setProfile({ name: name.trim() || 'قارئ' });

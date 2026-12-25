@@ -17,6 +17,7 @@
     "ios": {
       "bundleIdentifier": "store.tadabbar.app",
       "supportsTablet": false,
+      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "ar",
@@ -91,6 +92,7 @@
     "plugins": [
       "expo-router",
       "expo-font",
+      "expo-apple-authentication",
       [
         "expo-splash-screen",
         {

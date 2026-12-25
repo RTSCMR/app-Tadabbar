@@ -1,8 +1,9 @@
+import * as Apple from 'expo-apple-authentication';
 import { ReactNode, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
-import { sendCode, SignInError, verifyCode } from '@/data/account';
+import { sendCode, SignInError, signInWithApple, verifyCode } from '@/data/account';
 import { digitsOnly } from '@/domain/arabic';
-import { useTheme } from '@/theme';
+import { radius, useTheme, useThemeName } from '@/theme';
 import { LinkButton, PrimaryButton, TextButton } from './Buttons';
 import { Field } from './Field';
 import { Screen } from './Screen';
@@ -29,6 +30,9 @@ const aboveKeyboard = (screen: ReactNode) => (
 /** Email, then the code sent to it. The same steps open a new account and an old one. */
 export function SignIn({ title, skip, onSkip, onDone }: { title: string; skip: string; onSkip: () => void; onDone: () => void }) {
   const t = useTheme();
+  const night = useThemeName() === 'night';
+  // Null until the phone answers, so the page does not jump.
+  const [apple, setApple] = useState<boolean | null>(Platform.OS === 'ios' ? null : false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -36,6 +40,10 @@ export function SignIn({ title, skip, onSkip, onDone }: { title: string; skip: s
   const [wait, setWait] = useState(0);
   const [problem, setProblem] = useState<SignInError | null>(null);
   const address = email.trim().toLowerCase();
+
+  useEffect(() => {
+    if (Platform.OS === 'ios') Apple.isAvailableAsync().then(setApple, () => setApple(false));
+  }, []);
 
   useEffect(() => {
     if (!wait) return;
@@ -52,6 +60,15 @@ export function SignIn({ title, skip, onSkip, onDone }: { title: string; skip: s
   };
   const send = () => run(() => sendCode(address), () => { setSent(true); setCode(''); setWait(WAIT); });
   const verify = () => run(() => verifyCode(address, code), onDone);
+
+  const withApple = async () => {
+    if (busy) return;
+    setBusy(true);
+    setProblem(null);
+    const e = await signInWithApple().catch((): SignInError => 'failed');
+    setBusy(false);
+    if (!e) onDone(); else if (e !== 'cancelled') setProblem(e);
+  };
 
   const validEmail = /^\S+@\S+\.\S+$/.test(address);
   const note = problem ? <Txt size={15} color={t.danger} accessibilityRole="alert">{PROBLEM[problem]}</Txt> : null;
@@ -78,9 +95,17 @@ export function SignIn({ title, skip, onSkip, onDone }: { title: string; skip: s
         </View>
       }>
       <TopBar title={title} />
+      {apple ? (
+        <View style={{ gap: 14 }}>
+          <Apple.AppleAuthenticationButton onPress={() => void withApple()} cornerRadius={radius.control} style={{ height: 56 }}
+            buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
+            buttonStyle={night ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK} />
+          <Meta center>أو بالإيميل</Meta>
+        </View>
+      ) : null}
       <Txt size={16} lh={1.75} color={t.tx2}>نرسل لك رمز على إيميلك وتدخل فيه، بدون كلمة سر. ولو ما عندك حساب ينفتح لك واحد.</Txt>
       <Field label="الإيميل" value={email} onChangeText={setEmail} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none"
-        autoCorrect={false} autoComplete="email" textContentType="emailAddress" autoFocus maxLength={254}
+        autoCorrect={false} autoComplete="email" textContentType="emailAddress" autoFocus={Platform.OS !== 'ios'} maxLength={254}
         returnKeyType="send" onSubmitEditing={() => { if (!busy && validEmail) void send(); }} />
       {note}
       <Meta>كتبك وجلساتك وفوائدك تنحفظ في حسابك وتلقاها لو غيّرت جوالك. صور الصفحات تبقى على جوالك بس.</Meta>

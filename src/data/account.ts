@@ -1,4 +1,5 @@
 import type { AuthError, User } from '@supabase/supabase-js';
+import * as Apple from 'expo-apple-authentication';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 import type { DayKey } from '@/domain/dates';
@@ -43,12 +44,34 @@ export async function verifyCode(email: string, token: string): Promise<SignInEr
   if (!supabase) return 'failed';
   const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
   if (error || !data.user) return error ? reason(error) : 'failed';
+  return arrive(data.user);
+}
+
+/** The iPhone's own sheet. In Expo Go it signs in to Expo's app, so the project has to accept that one too while testing. */
+export async function signInWithApple(): Promise<SignInError | 'cancelled' | null> {
+  if (!supabase) return 'failed';
+  let credential: Apple.AppleAuthenticationCredential;
+  try {
+    credential = await Apple.signInAsync({ requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL] });
+  } catch (e) {
+    return (e as { code?: string }).code === 'ERR_REQUEST_CANCELED' ? 'cancelled' : 'failed';
+  }
+  if (!credential.identityToken) return 'failed';
+  const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken });
+  if (error) return reason(error);
+  // Apple gives the name the first time only.
+  const given = credential.fullName?.givenName?.trim();
+  if (given && !useStore.getState().profile.name) useStore.getState().setProfile({ name: given.slice(0, 24) });
+  return arrive(data.user);
+}
+
+async function arrive(user: User): Promise<SignInError | null> {
   const { ownerId } = useStore.getState();
-  if (ownerId && ownerId !== data.user.id) {
-    await supabase.auth.signOut({ scope: 'local' });
+  if (ownerId && ownerId !== user.id) {
+    await supabase?.auth.signOut({ scope: 'local' });
     return 'otherAccount';
   }
-  enter(data.user);
+  enter(user);
   await sync();
   return null;
 }
