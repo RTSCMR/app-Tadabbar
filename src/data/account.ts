@@ -191,11 +191,16 @@ export function sync(): Promise<boolean> {
       // From here to setState nothing waits, so a session logged during the download is not lost.
       const before = useStore.getState();
       if (useAccount.getState().user?.id !== user.id) return false;
+      const { onboarded } = before.profile;
+      // Mid-welcome with a new account: there is nothing to keep yet. Finishing the welcome screens starts the next sync.
+      if (!onboarded && !account.settings && !account.shelf.length) return true;
       const { phone, push: changes } = mergeReading(before, account, before.ownerId !== user.id);
       const kept = new Set(phone.faidas.map((f) => f.id));
       before.faidas.filter((f) => !kept.has(f.id)).forEach((f) => deletePhoto(f.photoUri));
       const current = before.currentBookId ?? Object.values(phone.shelf).find((e) => e.status === 'reading')?.bookId ?? null;
       applying = true;
+      // A reader who comes back on a new phone skips the rest of the welcome.
+      if (!onboarded) phone.profile = { ...phone.profile, onboarded: true };
       useStore.setState({ ...phone, currentBookId: current, ownerId: user.id });
       applying = false;
       if (!nothingToPush(changes)) await push(user.id, changes);
