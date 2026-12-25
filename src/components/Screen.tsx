@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { space, useTheme } from '@/theme';
-import { Backdrop } from './Backdrop';
 
 interface Props {
   children: ReactNode;
@@ -15,10 +14,9 @@ interface Props {
 
 export function Screen({ children, scroll = true, gap = 20, footer, style, edges = ['top'] }: Props) {
   const t = useTheme();
-  const body = [{ paddingHorizontal: space.page, paddingTop: 6, paddingBottom: 32, gap }, style];
+  const body = [{ paddingHorizontal: space.page, paddingTop: 6, paddingBottom: 30, gap }, style];
   return (
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: t.bg }]}>
-      <Backdrop />
       {scroll ? (
         <ScrollView contentContainerStyle={[body, { flexGrow: 1 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {children}

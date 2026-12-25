@@ -1,35 +1,55 @@
+import { ReactNode } from 'react';
 import { View, ViewStyle } from 'react-native';
 import type { Book } from '@/data/types';
 import { Txt } from './Txt';
 
-interface Props {
-  book: Pick<Book, 'title' | 'author' | 'cover' | 'ink'>;
-  width: number;
-  height?: number;
-  showAuthor?: boolean;
-  glow?: boolean;
-  style?: ViewStyle;
+type Colours = Pick<Book, 'cover' | 'ink'>;
+
+/** The darker edge a book is bound on. It sits on the start side: Arabic books open from the right. */
+const Spine = ({ width }: { width: number }) => (
+  <View style={{ position: 'absolute', start: 0, top: 0, bottom: 0, width, backgroundColor: 'rgba(0,0,0,0.14)' }} />
+);
+
+const corners = (page: number, spine: number): ViewStyle => ({
+  borderTopStartRadius: spine, borderBottomStartRadius: spine, borderTopEndRadius: page, borderBottomEndRadius: page, overflow: 'hidden',
+});
+
+/** A book you can read from: a wide panel in the book's own colour. */
+export function BookPanel({ book, spine = 12, children, style }: { book: Colours; spine?: number; children: ReactNode; style?: ViewStyle }) {
+  return (
+    <View style={[{ backgroundColor: book.cover, paddingVertical: 24, paddingStart: spine + 20, paddingEnd: 22 }, corners(18, 6), style]}>
+      <Spine width={spine} />
+      {children}
+    </View>
+  );
 }
 
-/** A typographic book cover: title on a coloured board with a darker spine edge. */
-export function BookCover({ book, width, height = Math.round(width * 1.5), showAuthor, glow, style }: Props) {
-  const size = Math.max(11, Math.round(width / 6.2));
+/** A small blank cover, next to the title it belongs to. */
+export function BookThumb({ book }: { book: Colours }) {
   return (
-    <View
-      style={[{
-        width, height, borderRadius: 6, backgroundColor: book.cover, padding: Math.round(width / 9),
-        justifyContent: 'space-between', overflow: 'hidden',
-        boxShadow: glow ? '0 24px 50px rgba(0,0,0,0.45), 0 0 60px rgba(255,178,63,0.16)' : undefined,
-      }, style]}
-    >
-      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: Math.max(3, width / 20), backgroundColor: 'rgba(0,0,0,0.14)' }} />
-      <Txt size={size} weight={700} color={book.ink} lh={1.3} numberOfLines={4}>{book.title}</Txt>
-      {showAuthor ? (
-        <View style={{ gap: 6 }}>
-          <View style={{ width: 20, height: 2, backgroundColor: book.ink, opacity: 0.5 }} />
-          <Txt size={Math.max(10, size - 6)} color={book.ink} numberOfLines={1}>{book.author}</Txt>
-        </View>
-      ) : null}
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[{ width: 52, height: 70, backgroundColor: book.cover }, corners(8, 3)]}>
+      <Spine width={5} />
+    </View>
+  );
+}
+
+/** A cover with its title on it, for grids. */
+export function BookCover({ book, children, style }: { book: Colours & Pick<Book, 'title'>; children?: ReactNode; style?: ViewStyle }) {
+  return (
+    <View style={[{ backgroundColor: book.cover, paddingTop: 10, paddingBottom: 8, paddingStart: 13, paddingEnd: 8 }, corners(12, 5), style]}>
+      <Spine width={5} />
+      <Txt head size={14} weight={700} color={book.ink} lh={1.4} numberOfLines={4}>{book.title}</Txt>
+      {children}
+    </View>
+  );
+}
+
+/** How far you are, drawn in the book's ink. */
+export function BookProgress({ value, ink }: { value: number; ink: string }) {
+  return (
+    <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.18)' }}>
+      <View style={{ width: `${Math.max(0, Math.min(100, value))}%`, height: '100%', borderRadius: 4, backgroundColor: ink }} />
     </View>
   );
 }

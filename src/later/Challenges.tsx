@@ -1,5 +1,5 @@
 import { Share, View } from 'react-native';
-import { BookCover, Card, PrimaryButton, Screen, Txt } from '@/components';
+import { BookRow, Card, PrimaryButton, Screen, Txt } from '@/components';
 import { CATALOG } from '@/data/catalog';
 import { inviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
@@ -23,7 +23,7 @@ export default function Challenges() {
         <Txt size={14} color={t.mu}>الحلقة على نفس الكتاب، والتبادل بين شخصين كل واحد بكتابه.</Txt>
       </View>
 
-      <Card dashed style={{ gap: 8, paddingVertical: 22 }}>
+      <Card style={{ gap: 8, paddingVertical: 22 }}>
         <Txt size={18} weight={700}>التحديات أحلى مع ربعك</Txt>
         <Txt size={14} color={t.mu}>ما عندك أصدقاء هنا للحين. ادعُ أحد يقرأ معك، أو جرّب حلقة عامة مع قرّاء جدد.</Txt>
         <PrimaryButton label="ادعُ صديق" onPress={invite} style={{ marginTop: 6 }} />
@@ -31,14 +31,7 @@ export default function Challenges() {
 
       <View style={{ gap: 12 }}>
         <Txt size={20} weight={700} lh={1.35}>حلقات عامة</Txt>
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <BookCover book={atomic} width={48} height={72} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt size={16} weight={700}>{atomic.title}</Txt>
-            <Txt size={13} color={t.mu}>حلقة عامة · قريبًا</Txt>
-            <Txt size={13} color={t.dim}>محطة نقاش كل ثلث من الكتاب</Txt>
-          </View>
-        </Card>
+        <BookRow book={atomic} meta="حلقة عامة · قريبًا" />
       </View>
 
       <View style={{ gap: 12 }}>
@@ -46,7 +39,7 @@ export default function Challenges() {
         <Card style={{ gap: 10 }}>
           <Rule dot={t.am} title="الحلقة" body="5 قرّاء على نفس الكتاب. الصفحة بنقطة، والفائدة أو الرد في النقاش بـ5 نقاط. الصفحات فوق الحد المعقول ما تنحسب." />
           <Rule dot={t.am} title="محطات النقاش" body="النقاش مقفل لين توصل صفحة المحطة، عشان ما أحد يحرق على أحد." />
-          <Rule dot={t.blt} title="تبادل الفوائد" body="جولة كل 3 أيام. فائدة صاحبك تنكشف أول ما ترسل فائدتك، وكل واحد يقيّم الثاني. الأنفع يكسب، مو الأسرع." />
+          <Rule dot={t.tx} title="تبادل الفوائد" body="جولة كل 3 أيام. فائدة صاحبك تنكشف أول ما ترسل فائدتك، وكل واحد يقيّم الثاني. الأنفع يكسب، مو الأسرع." />
         </Card>
       </View>
     </Screen>

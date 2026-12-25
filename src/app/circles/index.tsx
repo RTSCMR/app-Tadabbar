@@ -1,15 +1,13 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Card, CircleRow, Field, Screen, SecondaryButton, TopBar, Txt } from '@/components';
+import { CircleRow, Field, H3, Meta, Screen, SecondaryButton, TopBar } from '@/components';
 import { loadCircles, useCircles } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { matchesQuery } from '@/domain/arabic';
 import { Circle, groupCircles } from '@/domain/circles';
 import { dayKey } from '@/domain/dates';
-import { useTheme } from '@/theme';
 
 export default function Circles() {
-  const t = useTheme();
   const { circles, failed } = useCircles();
   const books = useStore((s) => s.books);
   const [q, setQ] = useState('');
@@ -21,7 +19,7 @@ export default function Circles() {
 
   const group = (title: string, items: Circle[]) => (items.length ? (
     <View style={{ gap: 14 }}>
-      <Txt size={13} weight={700} color={t.mu}>{title}</Txt>
+      <H3>{title}</H3>
       {items.map((c) => <CircleRow key={c.id} circle={c} />)}
     </View>
   ) : null);
@@ -31,17 +29,17 @@ export default function Circles() {
       <TopBar title="الحلقات العامة" />
       <Field value={q} onChangeText={setQ} placeholder="ابحث باسم الكتاب أو الكاتب" accessibilityLabel="ابحث في الحلقات" returnKeyType="search" />
       {failed ? (
-        <Card style={{ gap: 10 }}>
-          <Txt size={14} color={t.tx2}>{circles ? 'ما قدرنا نحدّث الحلقات. هذي آخر نسخة عندك.' : 'ما قدرنا نجيب الحلقات. تأكد من النت وجرّب مرة ثانية.'}</Txt>
+        <View style={{ gap: 12 }}>
+          <Meta size={15}>{circles ? 'ما قدرنا نحدّث الحلقات. هذي آخر نسخة عندك.' : 'ما قدرنا نجيب الحلقات. تأكد من النت وجرّب مرة ثانية.'}</Meta>
           <SecondaryButton label="جرّب مرة ثانية" onPress={() => void loadCircles(true)} />
-        </Card>
+        </View>
       ) : null}
       {group('على كتبك', groups.mine)}
       {group('شغالة الحين', groups.running)}
       {group('تبدأ قريب', groups.soon)}
-      {!circles && !failed ? <Txt size={14} color={t.mu} center>نجيب الحلقات…</Txt> : null}
+      {!circles && !failed ? <Meta size={15}>نجيب الحلقات…</Meta> : null}
       {circles && empty ? (
-        <Txt size={14} color={t.mu} center>{q.trim() ? `ما فيه حلقة لـ«${q.trim()}» الحين` : 'ما فيه حلقات عامة الحين. ارجع لنا قريب.'}</Txt>
+        <Meta size={15}>{q.trim() ? `ما فيه حلقة لـ«${q.trim()}» الحين` : 'ما فيه حلقات عامة الحين. ارجع لنا قريب.'}</Meta>
       ) : null}
     </Screen>
   );

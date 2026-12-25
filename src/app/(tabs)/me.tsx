@@ -2,14 +2,17 @@ import { useMemo, useState } from 'react';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking, Pressable, Share, View } from 'react-native';
-import { Avatar, Card, Chip, Dialog, Divider, IconChevron, PRESS_SCALE, Screen, Segmented, TextButton, Txt } from '@/components';
+import {
+  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, Num, PRESS_SCALE, Progress, Screen, SecondaryButton, Segmented, TextButton, Txt,
+} from '@/components';
 import { inviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
 import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL } from '@/data/links';
+import { countLabel } from '@/domain/arabic';
 import { dayKey, monthName, parseDay } from '@/domain/dates';
 import { formatMinutes, heatmap, pagesPerWeek } from '@/domain/stats';
 import { computeStreak } from '@/domain/streak';
-import { useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 export default function Me() {
   const t = useTheme();
@@ -38,134 +41,130 @@ export default function Me() {
   }, [sessions, shelf, today, year]);
 
   const joined = parseDay(profile.joinedAt);
-  const level = (m: number) => (m === 0 ? t.tr : m < 15 ? 'rgba(255,178,63,0.35)' : m < 35 ? 'rgba(255,178,63,0.65)' : t.am);
+  const left = profile.yearGoal - d.done.length;
 
   return (
-    <Screen style={{ paddingBottom: 120 }} gap={22}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Avatar letter={profile.name.slice(0, 1) || 'ق'} size={60} ring />
+    <Screen style={{ paddingBottom: space.tabs }} gap={24}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Avatar letter={profile.name.slice(0, 1) || 'ق'} size={64} strong />
         <View style={{ flex: 1 }}>
-          <Txt size={22} weight={700}>{profile.name}</Txt>
-          <Txt size={13} color={t.mu}>يقرأ مع تدبّر من {monthName(joined.getMonth())} {joined.getFullYear()}</Txt>
+          <H1 size={25}>{profile.name}</H1>
+          <Meta>يقرأ مع تدبّر من {monthName(joined.getMonth())} {joined.getFullYear()}</Meta>
         </View>
       </View>
-      <Pressable accessibilityRole="button" onPress={() => Share.share({ message: inviteMessage() }).catch(() => {})}
-        style={{ height: 48, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, alignItems: 'center', justifyContent: 'center' }}>
-        <Txt size={14} weight={700} color={t.amt} center>شارك تدبّر مع صديق</Txt>
-      </Pressable>
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {[
-          { v: d.done.length, l: 'كتب خلّصتها' },
-          { v: d.streak.longest, l: 'أطول سلسلة' },
-          { v: faidas.length, l: 'فائدة' },
-        ].map((m) => (
-          <Card key={m.l} style={{ flex: 1, alignItems: 'center', gap: 0, padding: 12 }}>
-            <Txt size={26} weight={700} center lh={1.2}>{m.v}</Txt>
-            <Txt size={13} color={t.mu} center>{m.l}</Txt>
-          </Card>
-        ))}
-      </View>
-
-      <View style={{ gap: 12 }}>
-        <Txt size={20} weight={700} lh={1.35}>فوائدي</Txt>
-        {faidas.slice(0, 5).map((f) => (
-          <Card key={f.id} style={{ gap: 6 }}>
-            <Txt size={15} lh={1.8}>«{f.text}»</Txt>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Txt size={13} color={t.mu}>{books[f.bookId]?.title} · صفحة {f.page}</Txt>
-              <TextButton onPress={() => Share.share({ message: `«${f.text}»\n— ${books[f.bookId]?.title}، صفحة ${f.page}\n\nمن تدبّر` })}>شارك</TextButton>
-            </View>
-          </Card>
-        ))}
-        {!faidas.length ? <Txt size={14} color={t.mu}>أول فائدة تكتبها بعد جلسة بتطلع هنا.</Txt> : null}
-      </View>
-
-      <Card style={{ gap: 14 }}>
-        <Txt size={20} weight={700} lh={1.35}>قراءتك</Txt>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={13} color={t.mu}>آخر 12 أسبوع</Txt>
-          <Txt size={13} weight={700}>{d.heatDays} يوم قراءة</Txt>
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+          <Num size={56}>{d.streak.current}</Num>
+          <H3 style={{ marginBottom: 2 }}>يوم ورا بعض · الأطول {d.streak.longest}</H3>
         </View>
-        <View style={{ flexDirection: 'row', gap: 4 }} accessibilityRole="image" accessibilityLabel={`قرأت ${d.heatDays} يوم في آخر 12 أسبوع`}>
+        <Txt size={16} lh={1.75} color={t.tx2}>
+          {d.done.length ? `خلّصت ${countLabel(d.done.length, 'كتاب واحد', 'كتابين', 'كتب', 'كتاب')} في ${year}` : `ما خلّصت كتاب في ${year} للحين`}
+          {faidas.length ? ` · كتبت ${countLabel(faidas.length, 'فائدة وحدة', 'فائدتين', 'فوائد', 'فائدة')}` : ''}
+        </Txt>
+      </View>
+      <SecondaryButton label="شارك تدبّر مع صديق" onPress={() => { Share.share({ message: inviteMessage() }).catch(() => {}); }} />
+
+      <View style={{ gap: 14 }}>
+        <H2>فوائدي</H2>
+        {faidas.slice(0, 5).map((f) => {
+          const b = books[f.bookId];
+          if (!b) return null;
+          return (
+            <BookPanel key={f.id} book={b} spine={10} style={{ paddingTop: 20, paddingBottom: 8, gap: 10 }}>
+              <Txt head size={18} weight={600} lh={1.8} color={b.ink}>«{f.text}»</Txt>
+              <Between>
+                <Txt size={14} weight={600} color={b.ink} style={{ flex: 1 }}>{b.title} · صفحة {f.page}</Txt>
+                <LinkButton label="شارك" color={b.ink} onPress={() => { Share.share({ message: `«${f.text}»\n— ${b.title}، صفحة ${f.page}\n\nمن تدبّر` }).catch(() => {}); }} />
+              </Between>
+            </BookPanel>
+          );
+        })}
+        {!faidas.length ? <Meta size={15}>أول فائدة تكتبها بعد جلسة بتطلع هنا.</Meta> : null}
+      </View>
+
+      <H2 style={{ marginTop: 10 }}>قراءتك</H2>
+      <View style={{ gap: 14 }}>
+        <Between><H3>آخر 12 أسبوع</H3><Meta>{d.heatDays} يوم قراءة</Meta></Between>
+        <View style={{ flexDirection: 'row', gap: 5 }} accessible accessibilityRole="image" accessibilityLabel={`قرأت ${d.heatDays} يوم في آخر 12 أسبوع`}>
           {d.heat.map((wk, i) => (
-            <View key={i} style={{ flex: 1, gap: 4 }}>
-              {wk.map((c) => <View key={c.day} style={{ aspectRatio: 1, borderRadius: 3, backgroundColor: c.future ? 'transparent' : level(c.minutes) }} />)}
+            <View key={i} style={{ flex: 1, gap: 5 }}>
+              {wk.map((c) => <Heat key={c.day} level={c.future ? -1 : c.minutes === 0 ? 0 : c.minutes < 15 ? 1 : c.minutes < 35 ? 2 : 3} />)}
             </View>
           ))}
         </View>
-        <Divider />
-        <Txt size={13} color={t.mu}>صفحاتك بالأسبوع</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 70 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Meta size={13}>أقل</Meta>
+          {[0, 1, 2, 3].map((l) => <View key={l} style={{ width: 22 }}><Heat level={l} /></View>)}
+          <Meta size={13}>أكثر</Meta>
+        </View>
+      </View>
+
+      <View style={{ gap: 14 }}>
+        <Between><H3>صفحاتك بالأسبوع</H3><Meta>هالأسبوع {d.bars[d.bars.length - 1]} صفحة</Meta></Between>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, height: 120 }} accessible accessibilityRole="image" accessibilityLabel={`صفحاتك آخر 8 أسابيع: ${d.bars.join('، ')}`}>
           {d.bars.map((b, i) => (
-            <View key={i} style={{ flex: 1, height: Math.max(3, (b / d.maxBar) * 70), borderRadius: 3, backgroundColor: i === d.bars.length - 1 ? t.am : t.ln2 }} />
+            <View key={i} style={{ flex: 1, height: Math.max(4, (b / d.maxBar) * 120), borderTopLeftRadius: 2, borderTopRightRadius: 2, backgroundColor: t.tx, opacity: i === d.bars.length - 1 ? 1 : 0.32 }} />
           ))}
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={13} color={t.dim}>قبل 8 أسابيع</Txt>
-          <Txt size={13} color={t.dim}>هالأسبوع</Txt>
-        </View>
-        <Divider />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={14} color={t.tx2}>إجمالي وقت القراءة</Txt>
-          <Txt size={14} weight={800}>{formatMinutes(d.totalMin)}</Txt>
-        </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={14} color={t.tx2}>هدف {year}</Txt>
-          <Txt size={14} weight={800}>{d.done.length} من {profile.yearGoal} كتاب</Txt>
-        </View>
-      </Card>
+        <Between><Meta size={13}>قبل 8 أسابيع</Meta><Meta size={13}>هالأسبوع</Meta></Between>
+        <Between><Txt size={15}>إجمالي وقت القراءة</Txt><H3>{formatMinutes(d.totalMin)}</H3></Between>
+      </View>
+
+      <View style={{ gap: 14 }}>
+        <Between><H3>هدف {year}</H3><Meta>{d.done.length} من {profile.yearGoal} كتاب</Meta></Between>
+        <Progress value={(d.done.length / Math.max(1, profile.yearGoal)) * 100} />
+        <Meta>{left > 0 ? `باقي ${countLabel(left, 'كتاب واحد', 'كتابين', 'كتب', 'كتاب')} على هدفك.` : 'وصلت هدفك لهالسنة.'}</Meta>
+      </View>
 
       {d.done.length ? (
-        <View style={{ gap: 10 }}>
-          <Txt size={15} weight={700}>أنهيتها في {year}</Txt>
+        <View style={{ gap: 14 }}>
+          <H2 style={{ marginTop: 10 }}>أنهيتها في {year}</H2>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {d.done.map((e) => books[e.bookId] && (
-              <View key={e.bookId} style={{ width: 52, height: 76, borderRadius: 4, backgroundColor: books[e.bookId].cover, padding: 5 }}>
-                <Txt size={9} weight={700} color={books[e.bookId].ink} lh={1.3} numberOfLines={4}>{books[e.bookId].title}</Txt>
-              </View>
-            ))}
+            {d.done.map((e) => books[e.bookId] && <BookCover key={e.bookId} book={books[e.bookId]} style={{ width: '31.5%', height: 124 }} />)}
           </View>
         </View>
       ) : null}
 
-      <Card style={{ gap: 16 }}>
-        <Pressable onPress={() => setEditGoal((v) => !v)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Txt size={15} weight={700}>الهدف</Txt>
-          <Txt size={14} color={t.amt} weight={700}>{profile.weeklyDays} أيام · {profile.sessionMinutes} دقيقة</Txt>
+      <View style={{ gap: 14, marginTop: 10 }}>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: editGoal }} onPress={() => setEditGoal((v) => !v)}
+          style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <H3 size={16}>الهدف</H3>
+          <Meta>{profile.weeklyDays} أيام · {profile.sessionMinutes} دقيقة</Meta>
         </Pressable>
         {editGoal ? (
-          <View style={{ gap: 10 }}>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {[2, 3, 4, 5, 7].map((n) => <Chip key={n} label={`${n} أيام`} selected={profile.weeklyDays === n} onPress={() => setProfile({ weeklyDays: n })} />)}
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {[10, 20, 30, 45].map((n) => <Chip key={n} label={`${n} د`} selected={profile.sessionMinutes === n} onPress={() => setProfile({ sessionMinutes: n })} />)}
-            </View>
+          <View style={{ gap: 8 }}>
+            <Meta>أيام بالأسبوع</Meta>
+            <Segmented label="أيام بالأسبوع" options={[2, 3, 4, 5, 7].map((n) => [n, String(n)])} value={profile.weeklyDays} onChange={(weeklyDays) => setProfile({ weeklyDays })} />
+            <Meta>دقائق بالجلسة</Meta>
+            <Segmented label="دقائق بالجلسة" options={[10, 20, 30, 45].map((n) => [n, String(n)])} value={profile.sessionMinutes} onChange={(sessionMinutes) => setProfile({ sessionMinutes })} />
           </View>
         ) : null}
-        <Divider />
-        <View style={{ gap: 8 }}>
-          <Txt size={15} weight={700}>المظهر</Txt>
-          <Segmented options={[['night', 'ليلي'], ['day', 'نهاري'], ['system', 'حسب الجهاز']]} value={profile.theme} onChange={(theme) => setProfile({ theme })} />
-        </View>
-      </Card>
+        <H3 size={16}>المظهر</H3>
+        <Segmented label="المظهر" options={[['night', 'ليلي'], ['day', 'نهاري'], ['system', 'حسب الجهاز']]} value={profile.theme} onChange={(theme) => setProfile({ theme })} />
+      </View>
 
-      <Card style={{ gap: 0, paddingVertical: 6 }}>
-        <Txt size={13} color={t.mu} style={{ paddingTop: 8, paddingBottom: 4 }}>بياناتك كلها على جهازك. ما فيه حسابات، ولا نرفع كتبك وفوائدك وصورك لأي مكان.</Txt>
+      <View>
+        <Meta style={{ marginBottom: 6 }}>بياناتك كلها على جهازك. ما فيه حسابات، ولا نرفع كتبك وفوائدك وصورك لأي مكان.</Meta>
         <LinkRow label="سياسة الخصوصية" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {})} />
-        <Divider />
         <LinkRow label="الدعم والأسئلة" onPress={() => WebBrowser.openBrowserAsync(SUPPORT_URL).catch(() => {})} />
-        <Divider />
         <LinkRow label="راسلنا" hint={SUPPORT_EMAIL} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} />
-      </Card>
+      </View>
 
-      <TextButton onPress={() => setAskReset(true)} style={{ alignSelf: 'center' }}><Txt size={13} color={t.dim}>مسح بياناتي من هالجهاز</Txt></TextButton>
+      <View>
+        <TextButton size={14} onPress={() => setAskReset(true)}>مسح بياناتي من هالجهاز</TextButton>
+        <Meta size={13} center>تدبّر {Constants.expoConfig?.version ?? ''}</Meta>
+      </View>
       <Dialog visible={askReset} title="تمسح كل شي؟" body="كتبك وجلساتك وفوائدك على هالجهاز بتنمسح، وترجع لشاشة البداية."
         confirm="امسح" cancel="لا" onCancel={() => setAskReset(false)} onConfirm={() => { setAskReset(false); reset(); }} />
-      <Txt size={13} color={t.dim} center>تدبّر {Constants.expoConfig?.version ?? ''}</Txt>
     </Screen>
   );
+}
+
+/** One day of the reading map: empty, then three strengths of ink. -1 is a day that hasn't come yet. */
+function Heat({ level }: { level: number }) {
+  const t = useTheme();
+  return <View style={{ height: 14, borderRadius: 4, backgroundColor: level < 0 ? 'transparent' : level ? t.tx : t.tr, opacity: level === 1 ? 0.3 : level === 2 ? 0.6 : 1 }} />;
 }
 
 function LinkRow({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) {
@@ -174,8 +173,8 @@ function LinkRow({ label, hint, onPress }: { label: string; hint?: string; onPre
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
       <View style={{ flex: 1 }}>
-        <Txt size={15} weight={700}>{label}</Txt>
-        {hint ? <Txt size={13} color={t.mu}>{hint}</Txt> : null}
+        <H3 size={16}>{label}</H3>
+        {hint ? <Meta>{hint}</Meta> : null}
       </View>
       <IconChevron color={t.mu} />
     </Pressable>

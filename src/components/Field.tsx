@@ -1,25 +1,25 @@
 import { TextInput, TextInputProps, View } from 'react-native';
 import { fonts, radius, useTheme } from '@/theme';
-import { START, Txt } from './Txt';
+import { H3, START } from './Txt';
 
-interface Props extends TextInputProps { label?: string; hint?: string; multiline?: boolean }
+interface Props extends TextInputProps { label?: string }
 
-export function Field({ label, hint, style, multiline, ...rest }: Props) {
+export function Field({ label, style, multiline, ...rest }: Props) {
   const t = useTheme();
   return (
-    <View style={{ gap: 6 }}>
-      {label ? <Txt size={13} weight={700} color={t.mu}>{label}</Txt> : null}
+    <View style={{ gap: 8 }}>
+      {label ? <H3>{label}</H3> : null}
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor={t.dim}
         multiline={multiline}
         {...rest}
         style={[{
-          minHeight: multiline ? 96 : 48, borderRadius: radius.field, backgroundColor: t.s1, borderWidth: 1, borderColor: t.ln,
-          paddingHorizontal: 16, paddingVertical: multiline ? 12 : 0, color: t.tx, fontFamily: fonts[500], fontSize: 15,
+          minHeight: multiline ? 100 : 56, borderRadius: radius.control, backgroundColor: t.s2,
+          paddingHorizontal: 18, paddingVertical: multiline ? 14 : 0, color: t.tx, fontFamily: fonts.body[400], fontSize: 16,
           textAlign: START, writingDirection: 'rtl', textAlignVertical: multiline ? 'top' : 'center',
         }, style]}
       />
-      {hint ? <Txt size={13} color={t.mu}>{hint}</Txt> : null}
     </View>
   );
 }

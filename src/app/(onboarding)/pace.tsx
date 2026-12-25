@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Card, Chip, Field, PrimaryButton, Screen, Steps, Txt } from '@/components';
+import { Field, H1, H3, Meta, PrimaryButton, Screen, Segmented, Steps, Txt } from '@/components';
 import { useOnboarding } from '@/data/onboarding';
 import { useStore } from '@/data/store';
 import { useTheme } from '@/theme';
@@ -24,29 +24,22 @@ export default function Pace() {
   };
 
   return (
-    <Screen edges={['top', 'bottom']} footer={<PrimaryButton label="ابدأ أول جلسة" onPress={start} />}>
+    <Screen edges={['top', 'bottom']} gap={28} footer={<PrimaryButton label="ابدأ أول جلسة" onPress={start} />}>
       <Steps count={2} at={1} />
-      <View style={{ gap: 6 }}>
-        <Txt size={30} weight={700} lh={1.35}>كم تقدر تقرأ بالأسبوع؟</Txt>
-        <Txt size={15} color={t.mu}>خلّه شي تقدر عليه حتى في الأسبوع الزحمة.</Txt>
+      <View>
+        <H1>كم تقدر تقرأ بالأسبوع؟</H1>
+        <Meta size={15}>خلّه شي تقدر عليه حتى في الأسبوع الزحمة.</Meta>
       </View>
-      <View style={{ gap: 10 }}>
-        <Txt size={14} weight={700} color={t.mu}>أيام بالأسبوع</Txt>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {DAYS.map((d) => <Chip key={d} label={String(d)} selected={d === days} onPress={() => setDays(d)} />)}
-        </View>
+      <View style={{ gap: 12 }}>
+        <H3>أيام بالأسبوع</H3>
+        <Segmented big label="أيام بالأسبوع" options={DAYS.map((d) => [d, String(d)])} value={days} onChange={setDays} />
       </View>
-      <View style={{ gap: 10 }}>
-        <Txt size={14} weight={700} color={t.mu}>دقائق بالجلسة</Txt>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {MINS.map((m) => <Chip key={m} label={String(m)} selected={m === mins} onPress={() => setMins(m)} />)}
-        </View>
+      <View style={{ gap: 12 }}>
+        <H3>دقائق بالجلسة</H3>
+        <Segmented big label="دقائق بالجلسة" options={MINS.map((m) => [m, String(m)])} value={mins} onChange={setMins} />
       </View>
       <Field label="وش نناديك؟" placeholder="اسمك" value={name} onChangeText={setName} maxLength={24} />
-      <Card tint style={{ gap: 6 }}>
-        <Txt size={14} weight={800}>كيف تنحسب سلسلتك</Txt>
-        <Txt size={13} color={t.tx2}>أي كتاب تقرأ منه في اليوم يحسب. الباقي نعلّمك عليه وقت ما تحتاجه.</Txt>
-      </Card>
+      <Txt size={16} lh={1.75} color={t.tx2}>أي كتاب تقرأ منه في اليوم يحسب في سلسلتك. الباقي نعلّمك عليه وقت ما تحتاجه.</Txt>
     </Screen>
   );
 }

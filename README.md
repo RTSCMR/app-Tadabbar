@@ -26,7 +26,7 @@ npm run test:db   # database access rules, on a local Postgres
 |---|---|
 | `src/app/` | Screens (Expo Router): `(onboarding)`, `(tabs)` (today, challenges, library, me), `session`, `log`, `reward`, `book/[id]`, `add-book`, `finish/[id]` |
 | `src/components/` | Design components: `PrimaryButton` (the button with the bookmark ribbon), `BookCover`, `Progress`, `Card`, `Stepper`, `Dialog`… |
-| `src/theme/` | Colors for night (default) and day, the Cairo font |
+| `src/theme/` | Colors for night (default) and day, the fonts (Alexandria for headings and numbers, IBM Plex Sans Arabic for text) |
 | `src/domain/` | Pure logic with tests: streak (protection days, getting a broken streak back), points, session checks, Arabic search normalization, stats |
 | `src/data/` | Local store (Zustand + AsyncStorage), starter catalog, book search (Google Books) |
 

@@ -1,23 +1,35 @@
 import { router } from 'expo-router';
 import { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 import { IconBack, IconClose } from './Icons';
 import { PRESS_SCALE } from './Motion';
-import { Txt } from './Txt';
+import { H1, Meta } from './Txt';
 
-/** Back (or close) on the start side, an optional title, and an optional action on the end side. */
-export function TopBar({ title, close, right, onBack }: { title?: string; close?: boolean; right?: ReactNode; onBack?: () => void }) {
+/** A square control holding one icon. */
+export function IconButton({ label, onPress, children, fill }: { label: string; onPress: () => void; children: ReactNode; fill?: string }) {
+  const t = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={onPress}
+      style={({ pressed }) => ({
+        width: 46, height: 46, borderRadius: radius.control, backgroundColor: fill ?? t.s2,
+        alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
+      })}>
+      {children}
+    </Pressable>
+  );
+}
+
+/** Back (or close), then the screen's title, or `from`: a quiet note of where you are. */
+export function TopBar({ title, from, close, onBack }: { title?: string; from?: string; close?: boolean; onBack?: () => void }) {
   const t = useTheme();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={close ? 'إغلاق' : 'رجوع'} hitSlop={10} onPress={back}
-        style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: t.s2, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <IconButton label={close ? 'إغلاق' : 'رجوع'} onPress={back}>
         {close ? <IconClose color={t.tx} size={20} /> : <IconBack color={t.tx} size={20} />}
-      </Pressable>
-      {title ? <Txt size={16} weight={700} center style={{ flex: 1 }}>{title}</Txt> : <View style={{ flex: 1 }} />}
-      <View style={{ minWidth: 44, alignItems: 'flex-end' }}>{right}</View>
+      </IconButton>
+      {title ? <H1 size={26} style={{ flex: 1 }}>{title}</H1> : from ? <Meta style={{ flex: 1 }}>{from}</Meta> : null}
     </View>
   );
 }

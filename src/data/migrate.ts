@@ -1,12 +1,14 @@
 import type { DayKey } from '@/domain/dates';
+import { CATALOG, coverFor } from './catalog';
 
 /**
  * Saved-data version. Bump it whenever the saved shape changes and add a step below,
  * so readers who update the app keep every book, page, session and note.
  *
  * v1 → v2: timestamps for a later account sync (session.createdAt, shelf.updatedAt, profile.updatedAt).
+ * v2 → v3: books take the cover colours of the new design.
  */
-export const STORE_VERSION = 2;
+export const STORE_VERSION = 3;
 
 type Saved = Record<string, any>;
 
@@ -36,6 +38,14 @@ export function migrateStore(persisted: unknown, version: number): Saved {
     s.sessions = sessions;
     s.shelf = shelf;
     if (s.profile) s.profile = { ...s.profile, updatedAt: s.profile.updatedAt ?? Date.now() };
+  }
+
+  if (version < 3 && s.books) {
+    s.books = Object.fromEntries(Object.entries<Saved>(s.books).map(([id, b]) => {
+      const known = CATALOG.find((c) => c.id === id);
+      const [cover, ink] = known ? [known.cover, known.ink] : coverFor(b.title);
+      return [id, { ...b, cover, ink }];
+    }));
   }
 
   return s;

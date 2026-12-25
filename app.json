@@ -13,7 +13,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "tadabbar",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#0A1024",
+    "backgroundColor": "#0B1230",
     "ios": {
       "bundleIdentifier": "store.tadabbar.app",
       "supportsTablet": false,
@@ -94,7 +94,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0A1024",
+          "backgroundColor": "#0B1230",
           "image": "./assets/images/logo-light.png",
           "imageWidth": 200
         }
