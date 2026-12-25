@@ -1,24 +1,29 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { BookPanel, Dialog, H2, H3, Meta, Num, PrimaryButton, Screen, TextButton, TopBar, Txt } from '@/components';
+import { Pressable, View } from 'react-native';
+import { BookPanel, CircleTrack, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, TextButton, TopBar, Txt } from '@/components';
 import { joinCircle, JoinError, leaveCircle, sync, useAccount } from '@/data/account';
 import { fetchStations, useCircles } from '@/data/circles';
 import { useStore } from '@/data/store';
-import { Circle, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
+import { Circle, endsLabel, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
+import { countLabel } from '@/domain/arabic';
 import { dayKey, shortDate } from '@/domain/dates';
+import { useRanking } from '@/hooks/useRanking';
+import { radius, useTheme } from '@/theme';
 
 export default function CircleDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { circles, failed } = useCircles();
   const circle = circles?.find((c) => c.id === id);
   const [stations, setStations] = useState<Station[] | null | 'loading'>('loading');
+  const { ranking, failed: noRanking } = useRanking(id, !!circle?.joined);
 
   useEffect(() => {
     let open = true;
+    // Again when the ranking changes: a new page may have opened a station.
     fetchStations(id).then((s) => { if (open) setStations(s); });
     return () => { open = false; };
-  }, [id, circle?.joined]);
+  }, [id, circle?.joined, ranking]);
 
   if (!circle) {
     return (
@@ -31,6 +36,8 @@ export default function CircleDetail() {
     );
   }
 
+  const today = dayKey();
+  const started = circle.starts_on <= today;
   return (
     <Screen edges={['top', 'bottom']} gap={18}>
       <TopBar from="حلقة عامة" />
@@ -38,26 +45,54 @@ export default function CircleDetail() {
         <Txt accessibilityRole="header" head size={36} weight={800} lh={1.45} color={circle.ink}>{circle.title}</Txt>
         <Txt size={16} color={circle.ink}>{circle.author}</Txt>
         <Txt head size={17} weight={700} color={circle.ink} style={{ marginTop: 34 }}>{readersLabel(circle.readers)}</Txt>
-        <Txt size={15} lh={1.7} color={circle.ink}>{whenLabel(circle.starts_on, dayKey())} · تنتهي {shortDate(circle.ends_on)}</Txt>
+        <Txt size={15} lh={1.7} color={circle.ink}>{whenLabel(circle.starts_on, today)} · {started ? endsLabel(circle.ends_on, today) : `تنتهي ${shortDate(circle.ends_on)}`}</Txt>
         {circle.typical_page ? <Txt size={15} lh={1.7} color={circle.ink}>أغلب القرّاء حول صفحة {circle.typical_page}</Txt> : null}
+        {ranking?.length ? <View style={{ marginTop: 16 }}><CircleTrack circle={circle} list={ranking} stations={Array.isArray(stations) ? stations : []} /></View> : null}
       </BookPanel>
 
       <Membership circle={circle} />
+
+      {ranking?.length ? (
+        <View style={{ gap: 10, marginTop: 10 }}>
+          <View>
+            <H2>الترتيب</H2>
+            <Meta>{started ? 'الصفحة بنقطة، وأول رد في كل محطة بـ5. الصفحات فوق الحد المعقول ما تنحسب.' : `صفحاتك تبدأ تنحسب نقاط من ${shortDate(circle.starts_on)}.`}</Meta>
+          </View>
+          <RankingList list={ranking} />
+        </View>
+      ) : noRanking ? <Meta size={15}>ما قدرنا نجيب الترتيب. تأكد من النت.</Meta> : null}
 
       <H2 style={{ marginTop: 10 }}>محطات النقاش</H2>
       {stations === 'loading' ? <Meta size={15}>نجيب المحطات…</Meta>
         : !stations ? <Meta size={15}>ما قدرنا نجيب المحطات. تأكد من النت.</Meta>
           : !stations.length ? <Meta size={15}>ما فيه محطات لهالحلقة.</Meta>
-            : stations.map((s) => (
-              <View key={s.id} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-                <Num size={22} style={{ minWidth: 58 }}>{s.page}</Num>
-                <View style={{ flex: 1 }}>
-                  <H3 size={16}>{s.title}</H3>
-                  <Meta>{s.question ?? `تنفتح لما توصل صفحة ${s.page}`}</Meta>
-                </View>
-              </View>
-            ))}
+            : <View style={{ gap: 4 }}>{stations.map((s) => <StationRow key={s.id} station={s} circle={circle} />)}</View>}
     </Screen>
+  );
+}
+
+function StationRow({ station: s, circle }: { station: Station; circle: Circle }) {
+  const t = useTheme();
+  const sub = !s.unlocked ? `تنفتح لما توصل صفحة ${s.page}`
+    : s.replies ? `مفتوحة · ${countLabel(s.replies, 'رد واحد', 'ردين', 'ردود', 'رد')}` : 'مفتوحة · ابدأ النقاش';
+  const row = (
+    <>
+      <Num size={22} style={{ minWidth: 58 }}>{s.page}</Num>
+      <View style={{ flex: 1 }}>
+        <H3 size={16}>{s.title}</H3>
+        <Meta color={s.unlocked ? t.tx2 : t.mu}>{sub}{s.reached ? ` · وصلها ${s.reached}` : ''}</Meta>
+      </View>
+    </>
+  );
+  const box = { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 10 } as const;
+  if (!circle.joined) return <View style={box}>{row}</View>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`صفحة ${s.page}، ${s.title}، ${sub}`}
+      onPress={() => router.push({ pathname: '/stations/[id]', params: { id: s.id, circle: circle.id } })}
+      style={({ pressed }) => ({ ...box, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: radius.control, backgroundColor: s.unlocked ? t.amS : 'transparent', transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+      {row}
+      <IconChevron color={t.mu} />
+    </Pressable>
   );
 }
 
@@ -105,7 +140,7 @@ function Membership({ circle }: { circle: Circle }) {
       {!circle.joined ? (
         <>
           <PrimaryButton label={busy ? 'لحظة…' : 'انضم للحلقة'} disabled={busy} onPress={() => void join()} />
-          {!user ? <Meta center>تحتاج حساب عشان تنضم.</Meta> : !mine ? <Meta center>ونضيف الكتاب لمكتبتك.</Meta> : null}
+          {!user ? <Meta center>تحتاج حساب عشان تنضم.</Meta> : <Meta center>{mine ? '' : 'ونضيف الكتاب لمكتبتك. '}أعضاء الحلقة يشوفون اسمك وصفحتك في هالكتاب.</Meta>}
         </>
       ) : (
         <>

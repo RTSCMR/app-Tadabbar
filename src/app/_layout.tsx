@@ -78,6 +78,7 @@ export default function RootLayout() {
             <Stack.Protected guard={onboarded && online}>
               <Stack.Screen name="circles/index" />
               <Stack.Screen name="circles/[id]" />
+              <Stack.Screen name="stations/[id]" />
               <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
             </Stack.Protected>
           </Stack>

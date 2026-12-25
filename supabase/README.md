@@ -21,11 +21,21 @@
 
 بدون SMTP خاص، Supabase ما يرسل إلا لإيميلات فريق المشروع.
 
+## راجع البلاغات
+
+الرد اللي يبلّغ عنه 3 قرّاء يختفي عن الكل لين تراجعه. آبل تطلب التصرف خلال 24 ساعة.
+
+1. **البلاغات:** جدول `reply_reports`، و`reply_id` يوصلك للرد في `circle_replies`.
+2. **القرار:** الرد سليم؟ رجّع `hidden` إلى `false`. مخالف؟ احذف الصف أو خلّ `hidden` على `true`.
+3. **قارئ يكرر المخالفة:** Authentication ثم Users، واحظره (Ban user).
+4. **كلمة نبي نمنعها:** أضفها في `banned_words` داخل schema اسمه `private`، بدون تشكيل، والهمزات ألف، والتاء المربوطة هاء.
+
 ## For developers
 
 - `migrations/` is the source of truth. File names carry the versions recorded in the live project. Never edit an applied one, add a new file.
 - `npm run test:db` runs the access rules on a throwaway local Postgres. No Docker or Supabase account needed.
-- `circle_stations` has no read policy on purpose. `list_circles`, `circle_stations_for`, `join_circle`, `leave_circle` and `delete_my_account` are `security definer` on purpose: they expose counts without names and keep locked questions on the server. The Supabase security advisor lists them as warnings.
+- `circle_stations` has no read policy on purpose. `list_circles`, `circle_stations_for`, `join_circle`, `leave_circle`, `delete_my_account` and everything in `circle_life` are `security definer` on purpose: they expose counts without names and keep locked questions on the server. The Supabase security advisor lists them as warnings.
 - `circle_members.page` is written by the server only. It follows the reader's page in `shelf`, scaled to the circle's edition.
+- `circle_ranking` works points out from synced sessions and replies, and checks the page limits again. Phones never send points.
 - `reader_settings`, `shelf`, `sessions` and `notes` are each reader's own copy of what is on their phone. Merging is in `src/domain/sync.ts`. Page photos are not uploaded.
 - The URL and publishable key are in the `preview` profile of `eas.json`. `production` has none, so store builds show no circles or accounts until 1.1. For local work, put both in `.env.local`.

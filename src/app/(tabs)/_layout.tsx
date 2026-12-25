@@ -2,11 +2,14 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Tabs } from 'expo-router/tabs';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconLibrary, IconMe, IconToday, PRESS_SCALE, Txt } from '@/components';
+import { IconChallenges, IconLibrary, IconMe, IconToday, PRESS_SCALE, Txt } from '@/components';
+import { online } from '@/data/supabase';
 import { useTheme } from '@/theme';
 
 const ITEMS = [
   { name: 'index', label: 'اليوم', Icon: IconToday },
+  // Circles need the server, so a build without it has no such tab.
+  ...(online ? [{ name: 'challenges', label: 'التحديات', Icon: IconChallenges }] : []),
   { name: 'library', label: 'مكتبتي', Icon: IconLibrary },
   { name: 'me', label: 'أنا', Icon: IconMe },
 ];

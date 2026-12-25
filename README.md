@@ -47,6 +47,7 @@ npm run test:db   # database access rules, on a local Postgres
 - [x] 4. Onboarding and library (search, barcode, manual add, pause, finish)
 - [x] 5. Today and session (timer, logging, faidas, photos, results screen)
 - [x] 6. Me: stats, goal, privacy, appearance
-- [ ] 7. Social: friends, the circle, discussion stations, faida exchange
+- [x] 7a. Social: the circle's ranking, discussion stations, report and block (preview builds only)
+- [ ] 7b. Social: friends, faida exchange
 - [ ] 8. Notifications, share card, year-in-review
 - [ ] 9. Polish and EAS Build

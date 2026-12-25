@@ -9,9 +9,10 @@ interface Props {
   visible: boolean;
   title: string;
   body?: ReactNode;
-  confirm: string;
+  /** Leave out when the answers are in the body. */
+  confirm?: string;
   cancel: string;
-  onConfirm: () => void;
+  onConfirm?: () => void;
   onCancel: () => void;
 }
 
@@ -56,7 +57,7 @@ export function Dialog({ visible, title, body, confirm, cancel, onConfirm, onCan
           <H1 size={25}>{title}</H1>
           {typeof body === 'string' ? <Txt size={16} color={t.tx2} lh={1.75}>{body}</Txt> : body}
           <View style={{ gap: 6 }}>
-            <PrimaryButton label={confirm} onPress={onConfirm} />
+            {confirm && onConfirm ? <PrimaryButton label={confirm} onPress={onConfirm} /> : null}
             <TextButton onPress={onCancel} color={t.tx}>{cancel}</TextButton>
           </View>
         </Animated.View>

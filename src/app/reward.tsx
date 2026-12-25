@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { Share, View } from 'react-native';
 import { Between, BookPanel, Card, H3, LinkButton, Num, PrimaryButton, Rise, Screen, TextButton, Txt } from '@/components';
+import { useCirclesStore } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { ltr } from '@/domain/arabic';
+import { isCircleFor } from '@/domain/circles';
 import { dayKey } from '@/domain/dates';
 import { computeStreak } from '@/domain/streak';
 import { useTheme } from '@/theme';
@@ -14,6 +16,7 @@ export default function Reward() {
   const faidas = useStore((s) => s.faidas);
   const book = useStore((s) => (r ? s.books[r.bookId] : undefined));
   const entry = useStore((s) => (r ? s.shelf[r.bookId] : undefined));
+  const circle = useCirclesStore((s) => s.circles?.find((c) => c.joined && book && isCircleFor(c, book)));
   if (!r || !book || !entry) return null;
 
   const streak = computeStreak(sessions.map((x) => x.day), dayKey());
@@ -26,7 +29,9 @@ export default function Reward() {
       footer={
         <View style={{ gap: 6 }}>
           <PrimaryButton label="رجوع لليوم" onPress={() => router.dismissTo('/')} />
-          <TextButton color={t.tx} onPress={() => router.replace('/library')}>مكتبتي</TextButton>
+          {circle
+            ? <TextButton color={t.tx} onPress={() => router.replace({ pathname: '/circles/[id]', params: { id: circle.id } })}>شف ترتيبك في الحلقة</TextButton>
+            : <TextButton color={t.tx} onPress={() => router.replace('/library')}>مكتبتي</TextButton>}
         </View>
       }>
       <Rise>

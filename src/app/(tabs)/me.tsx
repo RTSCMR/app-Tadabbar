@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Linking, Pressable, Share, View } from 'react-native';
 import {
-  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, Num, PRESS_SCALE, Progress, Screen, SecondaryButton, Segmented, TextButton, Txt,
+  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, Num, PRESS_SCALE, Progress, RowButton, Screen, SecondaryButton, Segmented, TextButton, Txt,
 } from '@/components';
 import { deleteAccount, erasePhone, signOut, useAccount } from '@/data/account';
+import { fetchBlocks, unblockReader } from '@/data/discussion';
 import { inviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
 import { online } from '@/data/supabase';
@@ -172,6 +173,25 @@ function Heat({ level }: { level: number }) {
   return <View style={{ height: 14, borderRadius: 4, backgroundColor: level < 0 ? 'transparent' : level ? t.tx : t.tr, opacity: level === 1 ? 0.3 : level === 2 ? 0.6 : 1 }} />;
 }
 
+/** Readers you blocked in circles. Shows nothing until there is one. */
+function Blocked() {
+  const [blocks, setBlocks] = useState<{ user_id: string; name: string }[] | null>(null);
+  const load = useCallback(() => { void fetchBlocks().then(setBlocks); }, []);
+  useFocusEffect(load);
+  if (!blocks?.length) return null;
+  return (
+    <View style={{ gap: 6, marginTop: 8 }}>
+      <H3>المحظورين</H3>
+      {blocks.map((b) => (
+        <Between key={b.user_id}>
+          <Txt size={15} numberOfLines={1} style={{ flex: 1 }}>{b.name || 'قارئ'}</Txt>
+          <RowButton label="ألغِ الحظر" accessibilityLabel={`ألغِ حظر ${b.name || 'قارئ'}`} onPress={() => { void unblockReader(b.user_id).then(load); }} />
+        </Between>
+      ))}
+    </View>
+  );
+}
+
 function AccountSection() {
   const t = useTheme();
   const { user, syncing, failed } = useAccount();
@@ -198,6 +218,7 @@ function AccountSection() {
         <TextButton size={14} color={t.tx} onPress={() => void signOut()}>سجّل خروج</TextButton>
         <TextButton size={14} color={t.danger} onPress={() => { setProblem(false); setAsk(true); }}>احذف حسابي</TextButton>
       </View>
+      <Blocked />
       {problem ? <Txt size={14} color={t.danger}>ما قدرنا نحذف الحساب. تأكد من النت وجرّب مرة ثانية.</Txt> : null}
       <Dialog visible={ask} title="تحذف حسابك؟" body="ينحذف حسابك وكل اللي محفوظ فيه على طول، وتطلع من حلقاتك. ما نقدر نرجّعه. قراءتك على هالجوال تبقى."
         confirm="احذف حسابي" cancel="لا، خلّه" onCancel={() => setAsk(false)}
