@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useStore } from '@/data/store';
+import { circlesEnabled } from '@/data/supabase';
 import { useTheme, useThemeName } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -59,6 +60,10 @@ export default function RootLayout() {
             <Stack.Screen name="book/[id]" />
             <Stack.Screen name="add-book" options={{ presentation: 'modal' }} />
             <Stack.Screen name="finish/[id]" />
+          </Stack.Protected>
+          <Stack.Protected guard={onboarded && circlesEnabled}>
+            <Stack.Screen name="circles/index" />
+            <Stack.Screen name="circles/[id]" />
           </Stack.Protected>
         </Stack>
       </SafeAreaProvider>

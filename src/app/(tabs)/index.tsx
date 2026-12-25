@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import {
-  Avatar, BookCover, Card, END, IconPlus, Logo, PrimaryButton, Progress, Screen, SectionTitle, TextButton, Txt,
+  Avatar, BookCover, Card, CircleRow, END, IconPlus, Logo, PrimaryButton, Progress, Screen, SectionTitle, TextButton, Txt,
 } from '@/components';
+import { useCircles } from '@/data/circles';
 import { pct, useStore } from '@/data/store';
-import { dayName, WEEK_DAYS } from '@/domain/dates';
+import { groupCircles } from '@/domain/circles';
+import { dayKey, dayName, WEEK_DAYS } from '@/domain/dates';
 import { useToday } from '@/hooks/useToday';
 import { useTheme } from '@/theme';
 
@@ -173,7 +175,26 @@ export default function Today() {
         ) : null}
       </Card>
 
+      <PublicCircles />
+
       <Txt size={13} color={t.dim} center>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Txt>
     </Screen>
+  );
+}
+
+/** Up to three public circles, the ones on your books first. Shows nothing until there is one. */
+function PublicCircles() {
+  const t = useTheme();
+  const { circles } = useCircles();
+  const books = useStore((s) => s.books);
+  const today = dayKey();
+  if (!circles?.length) return null;
+  const g = groupCircles(circles, Object.values(books), today);
+  return (
+    <View style={{ gap: 14 }}>
+      <SectionTitle title="حلقات عامة" action={<TextButton onPress={() => router.push('/circles')}>الكل</TextButton>} />
+      <Txt size={13} color={t.mu} style={{ marginTop: -10 }}>قرّاء على نفس الكتاب، بنفس الوقت.</Txt>
+      {[...g.mine, ...g.running, ...g.soon].slice(0, 3).map((c) => <CircleRow key={c.id} circle={c} />)}
+    </View>
   );
 }

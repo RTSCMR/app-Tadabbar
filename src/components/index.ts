@@ -10,3 +10,4 @@ export * from './Icons';
 export * from './TopBar';
 export * from './Stepper';
 export * from './Motion';
+export * from './CircleRow';

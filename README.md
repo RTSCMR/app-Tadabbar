@@ -2,7 +2,7 @@
 
 > كمّل كتابك، ولو انقطعت.
 
-A reading companion app (iOS and Android) that is forgiving when you miss days and works for reading with friends. Built with **Expo (React Native) + TypeScript + Expo Router**. The backend will be Supabase.
+A reading companion app (iOS and Android) that is forgiving when you miss days and works for reading with friends. Built with **Expo (React Native) + TypeScript + Expo Router**. The backend is Supabase, see [supabase/README.md](supabase/README.md).
 
 ## Run it
 
@@ -17,6 +17,7 @@ npx expo start --web  # in the browser
 ```bash
 npm run typecheck
 npm test
+npm run test:db   # database access rules, on a local Postgres
 ```
 
 ## Structure
@@ -40,7 +41,8 @@ npm test
 
 - [x] 1. Foundation: Expo, theme, font, RTL, components, tabs
 - [x] 2. Pure logic + tests
-- [ ] 3. Supabase: tables, RLS, sign-in
+- [x] 3a. Supabase: books, circles, stations, membership, RLS (circles show in preview builds only)
+- [ ] 3b. Sign-in and data sync
 - [x] 4. Onboarding and library (search, barcode, manual add, pause, finish)
 - [x] 5. Today and session (timer, logging, faidas, photos, results screen)
 - [x] 6. Me: stats, goal, privacy, appearance
