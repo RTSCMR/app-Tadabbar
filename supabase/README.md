@@ -36,7 +36,7 @@ Apple تطلب إننا نلغي الربط لما القارئ يحذف حسا�
    - `APPLE_PRIVATE_KEY`: محتوى ملف `.p8` كامل.
    - `APPLE_KEY_ID`: رقم المفتاح.
    - `APPLE_TEAM_ID`: رقم الفريق، من صفحة Membership.
-3. انشر الدالة: `npx supabase functions deploy revoke-apple --project-ref puatwhuehewtptymngzb`
+3. الدالة منشورة. بعد أي تعديل عليها: `npx supabase functions deploy revoke-apple --project-ref puatwhuehewtptymngzb`
 
 المفتاح سري، لا تحطه في الريبو ولا ترسله في محادثة. بدونه الحساب ينحذف عادي، والتطبيق يشرح للقارئ كيف يلغي الربط بنفسه من إعدادات الآيفون.
 

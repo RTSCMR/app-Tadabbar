@@ -6,9 +6,9 @@
 
 ## 1. قبل ما ترسل (بالترتيب)
 
-- [ ] **مفتاح Apple** لإلغاء الربط عند حذف الحساب، ونشر الدالة `revoke-apple`. الخطوات في `supabase/README.md`.
+- [ ] **مفتاح Apple** لإلغاء الربط عند حذف الحساب. الخطوات في `supabase/README.md`.
 - [ ] **احذف `host.exp.Exponent`** من Client IDs حق Apple في Supabase، بعد ما تخلص التجربة في Expo Go.
-- [ ] **اقرأ الشروط والخصوصية** في `site/terms.html` و`site/privacy.html` وتأكد إنك موافق على كل اللي فيها.
+- [x] **اقرأ الشروط والخصوصية** في `site/terms.html` و`site/privacy.html` وتأكد إنك موافق على كل اللي فيها.
 - [ ] **انشر الموقع** (القسم 9)، وافتح هالروابط من جوالك وأنت مو مسجّل دخول في Vercel:
   - https://tadabbar-app.vercel.app/terms
   - https://tadabbar-app.vercel.app/privacy
