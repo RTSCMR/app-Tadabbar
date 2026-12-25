@@ -11,7 +11,7 @@ import { fetchBlocks, unblockReader } from '@/data/discussion';
 import { inviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
 import { online } from '@/data/supabase';
-import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL, TERMS_URL } from '@/data/links';
+import { PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL, SUPPORT_URL } from '@/data/links';
 import { countLabel } from '@/domain/arabic';
 import { dayKey, monthName, parseDay } from '@/domain/dates';
 import { formatMinutes, heatmap, pagesPerWeek } from '@/domain/stats';
@@ -155,7 +155,7 @@ export default function Me() {
       <View>
         {online ? null : <Meta style={{ marginBottom: 6 }}>بياناتك كلها على جهازك. ما فيه حسابات، ولا نرفع كتبك وفوائدك وصورك لأي مكان.</Meta>}
         <LinkRow label="سياسة الخصوصية" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {})} />
-        <LinkRow label="شروط الاستخدام" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {})} />
+        {online ? <LinkRow label="شروط الاستخدام" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {})} /> : null}
         <LinkRow label="الدعم والأسئلة" onPress={() => WebBrowser.openBrowserAsync(SUPPORT_URL).catch(() => {})} />
         <LinkRow label="راسلنا" hint={SUPPORT_EMAIL} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} />
       </View>
@@ -215,8 +215,14 @@ function AccountSection() {
   const { user, syncing, failed } = useAccount();
   const [ask, setAsk] = useState(false);
   const [problem, setProblem] = useState(false);
+  const [linked, setLinked] = useState(false);
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <Dialog visible={linked} title="انحذف حسابك" cancel="تمام" onCancel={() => setLinked(false)}
+        body="باقي تدبّر في قائمة التطبيقات المربوطة بـ Apple. تشيله من إعدادات الآيفون: اضغط اسمك، ثم «تسجيل الدخول باستخدام Apple»، ثم تدبّر، وأوقف استخدامه." />
+    );
+  }
   return (
     <View>
       <H2>حسابك</H2>
@@ -228,9 +234,9 @@ function AccountSection() {
       </View>
       <Blocked />
       {problem ? <Txt size={14} color={t.danger}>ما قدرنا نحذف الحساب. تأكد من النت وجرّب مرة ثانية.</Txt> : null}
-      <Dialog visible={ask} title="تحذف حسابك؟" body="ينحذف حسابك وكل اللي محفوظ فيه على طول، وتطلع من حلقاتك. ما نقدر نرجّعه. قراءتك على هالجوال تبقى."
+      <Dialog visible={ask} title="تحذف حسابك؟" body={`ينحذف حسابك وكل اللي محفوظ فيه على طول، وتطلع من حلقاتك. ما نقدر نرجّعه. قراءتك على هالجوال تبقى.${user.apple ? ' بيطلب منك Apple تأكيد أخير.' : ''}`}
         confirm="احذف حسابي" cancel="لا، خلّه" onCancel={() => setAsk(false)}
-        onConfirm={() => { setAsk(false); void deleteAccount().then((ok) => setProblem(!ok)); }} />
+        onConfirm={() => { setAsk(false); void deleteAccount().then((r) => { setProblem(r === 'failed'); setLinked(r === 'stillLinked'); }); }} />
     </View>
   );
 }

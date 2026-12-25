@@ -41,13 +41,14 @@ npm run test:db   # database access rules, on a local Postgres
 
 - [x] 1. Foundation: Expo, theme, font, RTL, components, tabs
 - [x] 2. Pure logic + tests
-- [x] 3a. Supabase: books, circles, stations, membership, RLS (circles show in preview builds only)
-- [x] 3b. Sign-in by email code, data sync, account deletion, joining circles (preview builds only)
-- [ ] 3c. Sign in with Apple, own SMTP, page photos in the account
+- [x] 3a. Supabase: books, circles, stations, membership, RLS
+- [x] 3b. Sign-in by email code, data sync, account deletion, joining circles
+- [x] 3c. Sign in with Apple, own SMTP, release 1.1 prepared (steps left: `store/app-store.md`)
+- [ ] 3d. Page photos in the account
 - [x] 4. Onboarding and library (search, barcode, manual add, pause, finish)
 - [x] 5. Today and session (timer, logging, faidas, photos, results screen)
 - [x] 6. Me: stats, goal, privacy, appearance
-- [x] 7a. Social: the circle's ranking, discussion stations, report and block (preview builds only)
+- [x] 7a. Social: the circle's ranking, discussion stations, report and block
 - [ ] 7b. Social: friends, faida exchange
 - [ ] 8. Notifications, share card, year-in-review
 - [ ] 9. Polish and EAS Build

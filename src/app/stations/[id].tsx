@@ -174,7 +174,7 @@ function Discussion({ head, circle, station }: { head: React.ReactNode; circle: 
           <View style={{ gap: 10 }}>
             <Meta size={15}>الردود يشوفها غيرك، فاتفقنا على هالشي:</Meta>
             <Meta size={15}>ما فيه إساءة ولا سب ولا تحرش ولا محتوى خادش أو كراهية، ولا إعلانات ولا روابط مزعجة.</Meta>
-            <Meta size={15}>أي رد يخالف ينحذف، وصاحبه ممكن ينمنع من الحلقات. نراجع البلاغات خلال ٢٤ ساعة.</Meta>
+            <Meta size={15}>أي رد يخالف ينحذف، وصاحبه ممكن ينمنع من الحلقات. نراجع البلاغات خلال 24 ساعة.</Meta>
             <TextButton color={t.tx} onPress={() => { WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {}); }}>اقرأ شروط الاستخدام كاملة</TextButton>
           </View>
         )} />

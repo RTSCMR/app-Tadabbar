@@ -140,14 +140,14 @@ export function SignIn({ why, onSkip, onBack, onDone }: {
         {onSkip ? <TextButton color={t.tx} onPress={onSkip}>أكمّل بدون حساب</TextButton> : null}
       </View>
       {note}
-      <Meta size={13} center>
-        بالمتابعة توافق على{' '}
-        <Txt size={13} weight={700} accessibilityRole="link" onPress={() => { WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {}); }}>شروط الاستخدام</Txt>
-        {' '}و<Txt size={13} weight={700} accessibilityRole="link" onPress={() => { WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {}); }}>سياسة الخصوصية</Txt>
-      </Meta>
+      <Meta size={13} center>بالمتابعة توافق على <Page url={TERMS_URL}>شروط الاستخدام</Page> و<Page url={PRIVACY_URL}>سياسة الخصوصية</Page></Meta>
     </Screen>
   );
 }
+
+const Page = ({ url, children }: { url: string; children: string }) => (
+  <Txt size={13} weight={700} accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => { WebBrowser.openBrowserAsync(url).catch(() => {}); }}>{children}</Txt>
+);
 
 const SHELF = [['atomic', 50, 172, 17], ['granada', 58, 198, 19], ['ibn', 54, 184, 17], ['alchemist', 38, 150, 15], ['subtle', 44, 164, 15], ['bamboo', 48, 186, 17]] as const;
 
