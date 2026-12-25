@@ -4,6 +4,7 @@ import {
   Avatar, Between, BookPanel, BookProgress, Card, CircleRow, END, H1, H2, H3, IconPlus, LinkButton, Logo, Meta, Num, PrimaryButton, Screen, SectionTitle, Txt,
 } from '@/components';
 import { useCircles } from '@/data/circles';
+import { featuredFirst, useHome } from '@/data/home';
 import { pct, useStore } from '@/data/store';
 import { ltr } from '@/domain/arabic';
 import { groupCircles } from '@/domain/circles';
@@ -170,6 +171,7 @@ export default function Today() {
         <Meta>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Meta>
       </View>
 
+      <Announcement />
       <PublicCircles />
     </Screen>
   );
@@ -177,13 +179,33 @@ export default function Today() {
 
 const tab: ViewStyle = { maxWidth: 200, paddingHorizontal: 16, borderTopLeftRadius: 10, borderTopRightRadius: 10, alignItems: 'center', justifyContent: 'center' };
 
+/** One short message from the owner. Gone for good once the reader closes it. */
+function Announcement() {
+  const { announcement: a } = useHome();
+  const dismissed = useStore((s) => s.dismissed);
+  const dismiss = useStore((s) => s.dismiss);
+  if (!a || dismissed.includes(`news-${a.id}`)) return null;
+  const circle = a.circle_id;
+  return (
+    <Card tint style={{ marginHorizontal: 12, gap: 4, paddingBottom: 8 }}>
+      <H3 size={15}>{a.title}</H3>
+      {a.body ? <Meta>{a.body}</Meta> : null}
+      <Between>
+        {circle ? <LinkButton label="شوف الحلقة" onPress={() => router.push({ pathname: '/circles/[id]', params: { id: circle } })} /> : <View />}
+        <LinkButton label="إخفاء" onPress={() => dismiss(`news-${a.id}`)} />
+      </Between>
+    </Card>
+  );
+}
+
 /** Up to three public circles, the ones on your books first. Shows nothing until there is one. */
 function PublicCircles() {
   const { circles } = useCircles();
+  const { featured } = useHome();
   const books = useStore((s) => s.books);
   const today = dayKey();
   if (!circles?.length) return null;
-  const g = groupCircles(circles, Object.values(books), today);
+  const g = groupCircles(featuredFirst(circles, featured), Object.values(books), today);
   return (
     <View style={{ paddingHorizontal: 22, gap: 14 }}>
       <View>
