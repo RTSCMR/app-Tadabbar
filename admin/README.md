@@ -6,5 +6,6 @@
 - **الحماية:** في السيرفر، مو في الصفحة. كل دالة `admin_*` في `supabase/migrations` تبدأ بـ `private.require_admin()`، و`supabase/tests/admin.sql` يتأكد إن أي قارئ عادي ينرفض منها كلها.
 - **الخصوصية:** نص الفوائد وأسماء كتب القارئ ما توصل للوحة. لو تغيّر هذا، تتغير صفحة الخصوصية معه.
 - **في التطبيق:** الإعلان والحلقات المميزة يوصلون عن طريق `app_home()`.
+- **تنبيه البلاغات:** إيميل للمدير لما يجي بلاغ جديد، وبحد أقصى واحد كل ساعة. يشتغل إذا كان في Vault في Supabase سر اسمه `resend_api_key`، فيه مفتاح Resend للإرسال فقط. لإيقافه احذف السر. للتجربة من SQL Editor: ‏`select private.send_report_alert(true);`.
 
 For developers: no build step and no dependencies. `api.js` holds the project URL and publishable key, both public by design, and the CSP in `vercel.json` only allows that host.
