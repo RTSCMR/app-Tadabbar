@@ -293,8 +293,8 @@ export function startAccount() {
   if (Platform.OS === 'ios') Apple.addRevokeListener(() => { if (!deleting && useAccount.getState().user?.apple) void signOut(); });
 
   AppState.addEventListener('change', (state) => {
-    if (state !== 'active') { client.auth.stopAutoRefresh(); return; }
-    client.auth.startAutoRefresh();
+    if (state !== 'active') { void client.auth.stopAutoRefresh(); return; }
+    void client.auth.startAutoRefresh();
     void sync();
   });
 

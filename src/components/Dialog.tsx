@@ -32,6 +32,7 @@ export function Dialog({ visible, title, body, confirm, cancel, onConfirm, onCan
 
   useEffect(() => {
     if (visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- stays mounted until the closing motion ends
       setMounted(true);
       Animated.timing(p, { toValue: 1, duration: reduced ? 200 : 340, easing: drawer, useNativeDriver: true }).start();
     } else if (mounted) {
@@ -75,6 +76,7 @@ export function Toast({ text }: { text: string }) {
 
   useEffect(() => {
     if (text) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the old text stays up while it fades out
       setShown(text);
       v.setValue(0);
       Animated.timing(v, { toValue: 1, duration: 400, easing: out, useNativeDriver: true }).start();

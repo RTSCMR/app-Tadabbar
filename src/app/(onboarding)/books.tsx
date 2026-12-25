@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { BookCover, Field, H1, H3, IconCheck, LinkButton, Meta, PrimaryButton, Screen, Steps } from '@/components';
-import { FoundBook, LookupError, searchBooks } from '@/data/booksApi';
+import type { FoundBook } from '@/data/booksApi';
 import { CATALOG, coverFor, STARTER_IDS } from '@/data/catalog';
 import { useOnboarding } from '@/data/onboarding';
 import type { Book } from '@/data/types';
 import { matchesQuery } from '@/domain/arabic';
+import { useBookSearch } from '@/hooks/useBookSearch';
 import { useTheme } from '@/theme';
 
 const asBook = (f: FoundBook): Book => {
@@ -18,9 +19,6 @@ export default function PickBooks() {
   const t = useTheme();
   const { books, extra, toggleBook } = useOnboarding();
   const [q, setQ] = useState('');
-  const [remote, setRemote] = useState<Book[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [netError, setNetError] = useState<LookupError | undefined>();
 
   const query = q.trim();
   const local = useMemo(
@@ -28,18 +26,9 @@ export default function PickBooks() {
     [query],
   );
 
-  // Not in the built-in list? Look it up online (debounced).
-  useEffect(() => {
-    if (query.length < 2) { setRemote([]); setNetError(undefined); setLoading(false); return; }
-    setLoading(true);
-    const id = setTimeout(async () => {
-      const found = await searchBooks(query);
-      setRemote(found.books.filter((f) => f.pages > 0 && !local.some((l) => l.title === f.title)).slice(0, 9).map(asBook));
-      setNetError(found.error);
-      setLoading(false);
-    }, 450);
-    return () => clearTimeout(id);
-  }, [query, local]);
+  // Not in the built-in list? Look it up online.
+  const { books: found, loading, error: netError } = useBookSearch(q);
+  const remote = found.filter((f) => !local.some((l) => l.title === f.title)).slice(0, 9).map(asBook);
 
   // Keep every picked book visible after the search text changes, even ones not in the current results.
   const shown = [...local, ...remote];

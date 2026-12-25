@@ -1,15 +1,16 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   BookPanel, BookRow, Field, H2, H3, IconButton, IconClose, Meta, PrimaryButton, RowButton, Screen, SecondaryButton, Stepper, TopBar, Txt,
 } from '@/components';
-import { findByIsbn, FoundBook, LookupError, searchBooks } from '@/data/booksApi';
+import { findByIsbn, FoundBook, LookupError } from '@/data/booksApi';
 import { CATALOG, coverFor } from '@/data/catalog';
 import { useStore } from '@/data/store';
 import { matchesQuery, parseIntInput } from '@/domain/arabic';
+import { useBookSearch } from '@/hooks/useBookSearch';
 import { night, radius, SESSION_BG, useTheme } from '@/theme';
 
 type Step = 'search' | 'manual' | 'confirm' | 'scan';
@@ -20,9 +21,6 @@ export default function AddBook() {
   const shelf = useStore((s) => s.shelf);
   const [step, setStep] = useState<Step>('search');
   const [q, setQ] = useState('');
-  const [remote, setRemote] = useState<FoundBook[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [netError, setNetError] = useState<LookupError | undefined>();
   const [manualNote, setManualNote] = useState('');
   const [pick, setPick] = useState<FoundBook | null>(null);
   const [pages, setPages] = useState(200);
@@ -30,18 +28,8 @@ export default function AddBook() {
 
   const local = useMemo(() => (q.trim() ? CATALOG.filter((b) => matchesQuery(q, b.title, b.author)) : CATALOG.slice(0, 6)), [q]);
 
-  // Online search, debounced.
-  useEffect(() => {
-    if (q.trim().length < 2) { setRemote([]); setNetError(undefined); return; }
-    setLoading(true);
-    const id = setTimeout(async () => {
-      const found = await searchBooks(q.trim());
-      setRemote(found.books.filter((f) => f.pages > 0 && !local.some((l) => l.title === f.title)));
-      setNetError(found.error);
-      setLoading(false);
-    }, 450);
-    return () => clearTimeout(id);
-  }, [q, local]);
+  const { books: found, loading, error: netError } = useBookSearch(q);
+  const remote = found.filter((f) => !local.some((l) => l.title === f.title));
 
   const choose = (b: FoundBook) => { setPick(b); setPages(b.pages || 200); setStep('confirm'); };
   const confirm = () => {
@@ -129,9 +117,11 @@ function Scanner({ onClose, onFound, onManual }: {
 }) {
   const [perm, request] = useCameraPermissions();
   const busy = useRef(false);
+  const open = useRef(true);
   const [status, setStatus] = useState('نلقى الكتاب لحاله أول ما يبان الرقم');
   const t = night;
-  useEffect(() => { if (perm && !perm.granted && perm.canAskAgain) request(); }, [perm, request]);
+  useEffect(() => { if (perm && !perm.granted && perm.canAskAgain) void request(); }, [perm, request]);
+  useEffect(() => { open.current = true; return () => { open.current = false; }; }, []);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: SESSION_BG }}>
@@ -141,7 +131,9 @@ function Scanner({ onClose, onFound, onManual }: {
             if (busy.current) return;
             busy.current = true;
             setStatus('لقينا الرقم، ندوّر الكتاب…');
-            onFound(await findByIsbn(data));
+            const found = await findByIsbn(data);
+            // Closed while looking it up: the reader has moved on.
+            if (open.current) onFound(found);
           }} />
       ) : <View style={{ flex: 1 }} />}
       <View style={{ position: 'absolute', top: 60, left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

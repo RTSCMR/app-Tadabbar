@@ -103,6 +103,7 @@ function Discussion({ head, circle, station }: { head: React.ReactNode; circle: 
     if (r) setReplies(r);
     setFailed(!r);
   }, [station.id]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- load sets state only after the request
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     if (!toast) return;

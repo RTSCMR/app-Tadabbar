@@ -21,7 +21,7 @@ export default function CircleDetail() {
   useEffect(() => {
     let open = true;
     // Again when the ranking changes: a new page may have opened a station.
-    fetchStations(id).then((s) => { if (open) setStations(s); });
+    void fetchStations(id).then((s) => { if (open) setStations(s); });
     return () => { open = false; };
   }, [id, circle?.joined, ranking]);
 
