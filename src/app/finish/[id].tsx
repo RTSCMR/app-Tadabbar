@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { BookCover, Card, Field, Glow, PrimaryButton, Screen, Txt, Rise } from '@/components';
+import { BookPanel, BookRow, Field, H2, H3, IconStar, Meta, Num, PrimaryButton, Rise, RowButton, Screen, Txt } from '@/components';
 import { useStore } from '@/data/store';
+import { countLabel } from '@/domain/arabic';
 import { useTheme } from '@/theme';
 
 const RATE = ['', 'ما عجبني', 'عادي', 'حلو', 'عجبني كثير', 'من أفضل اللي قريت'];
@@ -23,11 +24,11 @@ export default function FinishBook() {
 
   const stats = useMemo(() => {
     const ss = allSessions.filter((s) => s.bookId === id);
-    return [
-      { v: String(new Set(ss.map((s) => s.day)).size), l: 'يوم قراءة' },
-      { v: String(ss.length), l: 'جلسة' },
-      { v: String(allNotes.filter((f) => f.bookId === id).length), l: 'فائدة' },
-    ];
+    return {
+      days: new Set(ss.map((s) => s.day)).size,
+      sessions: ss.length,
+      notes: allNotes.filter((f) => f.bookId === id).length,
+    };
   }, [allSessions, allNotes, id]);
   const others = Object.values(shelf).filter((e) => e.bookId !== id && e.status !== 'done' && books[e.bookId]);
 
@@ -39,51 +40,47 @@ export default function FinishBook() {
   };
 
   return (
-    <Screen edges={['top', 'bottom']} gap={20} footer={<PrimaryButton label="احفظ وارجع لليوم" onPress={save} />}>
-      <Glow size={480} top={-40} opacity={0.22} />
-      <Rise lead style={{ alignItems: 'center', gap: 12, paddingTop: 30 }}>
-        <Txt size={14} weight={800} color={t.amt} center>خلّصت الكتاب</Txt>
-        <BookCover book={book} width={100} height={148} showAuthor glow />
-        <Txt size={24} weight={700} center>{book.title}</Txt>
-        <Txt size={14} color={t.mu} center>من أول صفحة لآخرها. هذا إنجاز.</Txt>
+    <Screen edges={['top', 'bottom']} gap={16} footer={<PrimaryButton label="احفظ وارجع لليوم" onPress={save} />}>
+      <Rise>
+        <BookPanel book={book} style={{ minHeight: 300, paddingTop: 30, paddingBottom: 28 }}>
+          <Txt size={17} weight={700} color={book.ink}>خلّصت الكتاب</Txt>
+          <View style={{ flex: 1, minHeight: 40 }} />
+          <Txt accessibilityRole="header" head size={42} weight={800} lh={1.45} color={book.ink}>{book.title}</Txt>
+          <Txt size={16} color={book.ink} style={{ marginTop: 6 }}>من أول صفحة لآخرها. هذا إنجاز.</Txt>
+        </BookPanel>
       </Rise>
-      <Rise delay={70} style={{ flexDirection: 'row', gap: 10 }}>
-        {stats.map((m) => (
-          <Card key={m.l} style={{ flex: 1, alignItems: 'center', gap: 0, padding: 12 }}>
-            <Txt size={24} weight={700} center lh={1.2}>{m.v}</Txt>
-            <Txt size={13} color={t.mu} center>{m.l}</Txt>
-          </Card>
-        ))}
+      <Rise delay={70} style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+          <Num size={44}>{stats.days}</Num>
+          <H3>{stats.days > 2 && stats.days < 11 ? 'أيام قراءة' : 'يوم قراءة'}</H3>
+        </View>
+        <Txt size={16} lh={1.75} color={t.tx2}>
+          {countLabel(stats.sessions, 'جلسة وحدة', 'جلستين', 'جلسات', 'جلسة')} · {countLabel(stats.notes, 'فائدة وحدة', 'فائدتين', 'فوائد', 'فائدة')}
+        </Txt>
       </Rise>
-      <View style={{ gap: 10 }}>
-        <Txt size={20} weight={700} lh={1.35}>وش رأيك فيه؟</Txt>
-        <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }} accessibilityRole="radiogroup" accessibilityLabel="تقييم الكتاب">
+      <View style={{ gap: 12, marginTop: 16 }}>
+        <H2>وش رأيك فيه؟</H2>
+        <View style={{ flexDirection: 'row', gap: 4, marginHorizontal: -7 }} accessibilityRole="radiogroup" accessibilityLabel="تقييم الكتاب">
           {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} onPress={() => setRating(n)} accessibilityLabel={`${n} من 5`} accessibilityState={{ selected: rating === n }} hitSlop={4}>
-              <Txt size={36} color={n <= rating ? t.am : t.tr} center lh={1.2}>★</Txt>
+            <Pressable key={n} onPress={() => setRating(n)} accessibilityRole="radio" accessibilityLabel={`${n} من 5`} accessibilityState={{ checked: rating === n }}
+              style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
+              <IconStar size={38} color={n <= rating ? t.tx : t.mu} filled={n <= rating} />
             </Pressable>
           ))}
         </View>
-        <Txt size={13} color={t.mu} center>{RATE[rating] || 'اختر من 1 إلى 5'}</Txt>
+        <Meta>{RATE[rating] || 'اختر من 1 إلى 5'}</Meta>
         <Field label="سطر عن الكتاب (اختياري)" multiline value={review} onChangeText={setReview} placeholder="لو بتنصح فيه أحد، وش تقول؟" />
       </View>
       {others.length ? (
-        <View style={{ gap: 12 }}>
-          <Txt size={20} weight={700} lh={1.35}>وش تقرأ بعده؟</Txt>
+        <View style={{ gap: 14, marginTop: 8 }}>
+          <H2>وش تقرأ بعده؟</H2>
           {others.map((e) => {
-            const b = books[e.bookId];
             const on = next === e.bookId;
+            const toggle = () => setNext(on ? null : e.bookId);
             return (
-              <Pressable key={e.bookId} onPress={() => setNext(on ? null : e.bookId)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <BookCover book={b} width={40} height={60} />
-                <View style={{ flex: 1 }}>
-                  <Txt size={15} weight={700}>{b.title}</Txt>
-                  <Txt size={13} color={t.mu}>{e.status === 'paused' ? `موقوف عند صفحة ${e.page}` : `صفحة ${e.page} من ${e.pages}`}</Txt>
-                </View>
-                <View style={{ height: 34, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', backgroundColor: on ? t.am : t.s2 }}>
-                  <Txt size={13} weight={800} color={on ? t.onam : t.tx} lh={1.2}>{on ? 'التالي ✓' : 'اختره'}</Txt>
-                </View>
-              </Pressable>
+              <BookRow key={e.bookId} book={books[e.bookId]} onPress={toggle}
+                meta={e.status === 'paused' ? `موقوف عند صفحة ${e.page}` : `صفحة ${e.page} من ${e.pages}`}
+                action={<RowButton label={on ? 'التالي ✓' : 'اختره'} on={on} onPress={toggle} />} />
             );
           })}
         </View>

@@ -1,3 +1,4 @@
+import { coverFor } from '../catalog';
 import { migrateStore, STORE_VERSION } from '../migrate';
 
 const v1 = {
@@ -22,7 +23,7 @@ describe('migrateStore v1 → v2', () => {
     expect(out.shelf.shams.page).toBe(12);
     expect(out.sessions.map((x: any) => x.id)).toEqual(['s1', 's2']);
     expect(out.faidas).toEqual(v1.faidas);
-    expect(out.books).toEqual(v1.books);
+    expect(out.books.atomic).toMatchObject(v1.books.atomic);
     expect(out.profile.name).toBe('ريان');
   });
 
@@ -41,5 +42,29 @@ describe('migrateStore v1 → v2', () => {
   it('leaves current data alone and survives empty storage', () => {
     expect(migrateStore(structuredClone(out), STORE_VERSION)).toEqual(out);
     expect(migrateStore(undefined, 1)).toEqual({ sessions: [], shelf: {} });
+  });
+});
+
+describe('migrateStore v2 → v3', () => {
+  const v2 = {
+    books: {
+      atomic: { id: 'atomic', title: 'العادات الذرية', author: 'جيمس كلير', pages: 300, cover: '#E3D5B8', ink: '#2A1F10' },
+      'u-1': { id: 'u-1', title: 'كتابي', author: '', pages: 90, isbn: '978', cover: '#B8613A', ink: '#FFF4E6' },
+    },
+    sessions: [{ id: 's1', createdAt: 5 }],
+    shelf: { atomic: { bookId: 'atomic', page: 50, updatedAt: 7 } },
+    profile: { name: 'ريان', updatedAt: 9 },
+  };
+  const out = migrateStore(structuredClone(v2), 2);
+
+  it('gives each book its new cover', () => {
+    expect([out.books.atomic.cover, out.books.atomic.ink]).toEqual(['#A9D3F5', '#0B1D4D']);
+    expect([out.books['u-1'].cover, out.books['u-1'].ink]).toEqual(coverFor('كتابي'));
+  });
+
+  it('changes nothing else', () => {
+    expect(out.books.atomic.pages).toBe(300);
+    expect(out.books['u-1'].isbn).toBe('978');
+    expect({ ...out, books: null }).toEqual({ ...v2, books: null });
   });
 });

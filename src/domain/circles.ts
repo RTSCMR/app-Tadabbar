@@ -1,5 +1,5 @@
 import { countLabel, normalizeArabic } from './arabic';
-import { DayKey, dayName, daysBetween, shortDate } from './dates';
+import { dayKey, DayKey, dayName, daysBetween, shortDate } from './dates';
 
 /** A public circle as the server lists it (list_circles in supabase/migrations). */
 export interface Circle {
@@ -25,6 +25,66 @@ export interface Station {
   title: string;
   question: string | null;
   unlocked: boolean;
+  /** Members who got here, and what they wrote. Null for people outside the circle. */
+  reached: number | null;
+  replies: number | null;
+}
+
+/** One line of a circle's ranking (circle_ranking on the server, which works the points out). */
+export interface Standing {
+  user_id: string;
+  /** Empty for a reader without a name, or one you blocked. */
+  name: string;
+  page: number;
+  replies: number;
+  points: number;
+  rank: number;
+  is_me: boolean;
+}
+
+export interface Reply {
+  id: string;
+  user_id: string;
+  name: string;
+  text: string;
+  created_at: string;
+  agrees: number;
+  agreed: boolean;
+  is_me: boolean;
+}
+
+export const readerName = (r: { name: string; is_me: boolean }) => (r.is_me ? 'أنت' : r.name || 'قارئ');
+
+export const pointsLabel = (n: number) => (n ? countLabel(n, 'نقطة', 'نقطتين', 'نقاط', 'نقطة') : '0 نقطة');
+export const pagesLabel = (n: number) => countLabel(n, 'صفحة', 'صفحتين', 'صفحات', 'صفحة');
+
+/** What to aim for next: the reader just above you. */
+export function chaseLabel(list: Standing[]): string {
+  const me = list.find((s) => s.is_me);
+  if (!me || list.length < 2) return '';
+  const ahead = list.filter((s) => s.points > me.points).at(-1);
+  if (ahead) return `${ahead.name || 'قارئ'} قدّامك بـ${pointsLabel(ahead.points - me.points)}`;
+  return list.some((s) => !s.is_me && s.points === me.points) ? 'متعادلين في الصدارة' : 'أنت في الصدارة';
+}
+
+/** The top of the ranking, and always you. */
+export function shortRanking(list: Standing[], top: number): Standing[] {
+  return list.filter((s, i) => i < top || s.is_me);
+}
+
+export function agoLabel(iso: string, now: Date = new Date()): string {
+  const at = new Date(iso);
+  const mins = Math.floor((now.getTime() - at.getTime()) / 60_000);
+  if (mins < 1) return 'الآن';
+  if (mins < 60) return `قبل ${countLabel(mins, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة')}`;
+  const days = daysBetween(dayKey(at), dayKey(now));
+  if (days === 0) return `قبل ${countLabel(Math.floor(mins / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة')}`;
+  return days === 1 ? 'أمس' : shortDate(dayKey(at));
+}
+
+export function endsLabel(endsOn: DayKey, today: DayKey): string {
+  const left = daysBetween(today, endsOn);
+  return left <= 0 ? 'آخر يوم' : `باقي ${countLabel(left, 'يوم', 'يومين', 'أيام', 'يوم')}`;
 }
 
 export const readersLabel = (n: number) => (n ? countLabel(n, 'قارئ واحد', 'قارئين', 'قرّاء', 'قارئ') : 'كن أول قارئ');

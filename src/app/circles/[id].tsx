@@ -1,68 +1,151 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { BookCover, Card, Screen, TopBar, Txt } from '@/components';
+import { Pressable, View } from 'react-native';
+import { BookPanel, CircleTrack, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, TextButton, TopBar, Txt } from '@/components';
+import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
 import { fetchStations, useCircles } from '@/data/circles';
-import { readersLabel, Station, whenLabel } from '@/domain/circles';
+import { useStore } from '@/data/store';
+import { Circle, endsLabel, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
+import { countLabel } from '@/domain/arabic';
 import { dayKey, shortDate } from '@/domain/dates';
-import { useTheme } from '@/theme';
+import { useRanking } from '@/hooks/useRanking';
+import { radius, useTheme } from '@/theme';
 
 export default function CircleDetail() {
-  const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { circles, failed } = useCircles();
   const circle = circles?.find((c) => c.id === id);
   const [stations, setStations] = useState<Station[] | null | 'loading'>('loading');
+  const { ranking, failed: noRanking } = useRanking(id, !!circle?.joined);
 
   useEffect(() => {
     let open = true;
+    // Again when the ranking changes: a new page may have opened a station.
     fetchStations(id).then((s) => { if (open) setStations(s); });
     return () => { open = false; };
-  }, [id]);
+  }, [id, circle?.joined, ranking]);
 
   if (!circle) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <TopBar title="حلقة عامة" />
-        <Txt size={14} color={t.mu} center>
+        <TopBar from="حلقة عامة" />
+        <Meta size={15}>
           {circles ? 'هالحلقة انتهت أو ما عادت موجودة.' : failed ? 'ما قدرنا نجيب الحلقة. تأكد من النت.' : 'نجيب الحلقة…'}
-        </Txt>
+        </Meta>
       </Screen>
     );
   }
 
+  const today = dayKey();
+  const started = circle.starts_on <= today;
   return (
-    <Screen edges={['top', 'bottom']} gap={22}>
-      <TopBar title="حلقة عامة" />
-      <View style={{ alignItems: 'center', gap: 14 }}>
-        <BookCover book={circle} width={118} height={174} showAuthor />
-        <View style={{ alignItems: 'center' }}>
-          <Txt size={24} weight={700} center>{circle.title}</Txt>
-          <Txt size={14} color={t.mu} center>{circle.author}</Txt>
+    <Screen edges={['top', 'bottom']} gap={18}>
+      <TopBar from="حلقة عامة" />
+      <BookPanel book={circle}>
+        <Txt accessibilityRole="header" head size={36} weight={800} lh={1.45} color={circle.ink}>{circle.title}</Txt>
+        <Txt size={16} color={circle.ink}>{circle.author}</Txt>
+        <Txt head size={17} weight={700} color={circle.ink} style={{ marginTop: 34 }}>{readersLabel(circle.readers)}</Txt>
+        <Txt size={15} lh={1.7} color={circle.ink}>{whenLabel(circle.starts_on, today)} · {started ? endsLabel(circle.ends_on, today) : `تنتهي ${shortDate(circle.ends_on)}`}</Txt>
+        {circle.typical_page ? <Txt size={15} lh={1.7} color={circle.ink}>أغلب القرّاء حول صفحة {circle.typical_page}</Txt> : null}
+        {ranking?.length ? <View style={{ marginTop: 16 }}><CircleTrack circle={circle} list={ranking} stations={Array.isArray(stations) ? stations : []} /></View> : null}
+      </BookPanel>
+
+      <Membership circle={circle} />
+
+      {ranking?.length ? (
+        <View style={{ gap: 10, marginTop: 10 }}>
+          <View>
+            <H2>الترتيب</H2>
+            <Meta>{started ? 'الصفحة بنقطة، وأول رد في كل محطة بـ5. الصفحات فوق الحد المعقول ما تنحسب.' : `صفحاتك تبدأ تنحسب نقاط من ${shortDate(circle.starts_on)}.`}</Meta>
+          </View>
+          <RankingList list={ranking} />
         </View>
-      </View>
+      ) : noRanking ? <Meta size={15}>ما قدرنا نجيب الترتيب. تأكد من النت.</Meta> : null}
 
-      <Card style={{ gap: 4 }}>
-        <Txt size={16} weight={700}>{readersLabel(circle.readers)}</Txt>
-        <Txt size={14} color={t.tx2}>{whenLabel(circle.starts_on, dayKey())} · تنتهي {shortDate(circle.ends_on)}</Txt>
-        {circle.typical_page ? <Txt size={14} color={t.tx2}>أغلب القرّاء حول صفحة {circle.typical_page}</Txt> : null}
-      </Card>
-
-      <View style={{ gap: 14 }}>
-        <Txt size={20} weight={700} lh={1.35}>محطات النقاش</Txt>
-        {stations === 'loading' ? <Txt size={14} color={t.mu}>نجيب المحطات…</Txt>
-          : !stations ? <Txt size={14} color={t.mu}>ما قدرنا نجيب المحطات. تأكد من النت.</Txt>
-            : !stations.length ? <Txt size={14} color={t.mu}>ما فيه محطات لهالحلقة.</Txt>
-              : stations.map((s) => (
-                <View key={s.id} style={{ flexDirection: 'row', gap: 14, alignItems: 'baseline' }}>
-                  <Txt size={18} weight={700} style={{ minWidth: 44 }}>{s.page}</Txt>
-                  <View style={{ flex: 1 }}>
-                    <Txt size={15} weight={700}>{s.title}</Txt>
-                    <Txt size={13} color={t.mu}>{s.question ?? `تنفتح لما توصل صفحة ${s.page}`}</Txt>
-                  </View>
-                </View>
-              ))}
-      </View>
+      <H2 style={{ marginTop: 10 }}>محطات النقاش</H2>
+      {stations === 'loading' ? <Meta size={15}>نجيب المحطات…</Meta>
+        : !stations ? <Meta size={15}>ما قدرنا نجيب المحطات. تأكد من النت.</Meta>
+          : !stations.length ? <Meta size={15}>ما فيه محطات لهالحلقة.</Meta>
+            : <View style={{ gap: 4 }}>{stations.map((s) => <StationRow key={s.id} station={s} circle={circle} />)}</View>}
     </Screen>
+  );
+}
+
+function StationRow({ station: s, circle }: { station: Station; circle: Circle }) {
+  const t = useTheme();
+  const sub = !s.unlocked ? `تنفتح لما توصل صفحة ${s.page}`
+    : s.replies ? `مفتوحة · ${countLabel(s.replies, 'رد واحد', 'ردين', 'ردود', 'رد')}` : 'مفتوحة · ابدأ النقاش';
+  const row = (
+    <>
+      <Num size={22} style={{ minWidth: 58 }}>{s.page}</Num>
+      <View style={{ flex: 1 }}>
+        <H3 size={16}>{s.title}</H3>
+        <Meta color={s.unlocked ? t.tx2 : t.mu}>{sub}{s.reached ? ` · وصلها ${s.reached}` : ''}</Meta>
+      </View>
+    </>
+  );
+  const box = { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 10 } as const;
+  if (!circle.joined) return <View style={box}>{row}</View>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`صفحة ${s.page}، ${s.title}، ${sub}`}
+      onPress={() => router.push({ pathname: '/stations/[id]', params: { id: s.id, circle: circle.id } })}
+      style={({ pressed }) => ({ ...box, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: radius.control, backgroundColor: s.unlocked ? t.amS : 'transparent', transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+      {row}
+      <IconChevron color={t.mu} />
+    </Pressable>
+  );
+}
+
+const PROBLEM: Record<JoinError, string> = {
+  full: 'الحلقة امتلت.',
+  closed: 'هالحلقة ما عادت مفتوحة.',
+  failed: 'ما ضبطت هالمرة. تأكد من النت وجرّب مرة ثانية.',
+};
+
+/** Join, or keep reading with the circle and leave it. */
+function Membership({ circle }: { circle: Circle }) {
+  const user = useAccount((s) => s.user);
+  const shelf = useStore((s) => s.shelf);
+  const books = useStore((s) => s.books);
+  const { resumeBook, setCurrent } = useStore.getState();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<JoinError | null>(null);
+  const [askLeave, setAskLeave] = useState(false);
+  const mine = Object.values(shelf).find((e) => books[e.bookId] && isCircleFor(circle, books[e.bookId]));
+
+  const join = async () => {
+    if (!user) { router.push({ pathname: '/sign-in', params: { circle: circle.id } }); return; }
+    setBusy(true);
+    setProblem(null);
+    setProblem(await joinWithBook(circle));
+    setBusy(false);
+  };
+  const leave = async () => {
+    setAskLeave(false);
+    setProblem((await leaveCircle(circle.id)) ? null : 'failed');
+  };
+  const read = () => {
+    if (!mine) return;
+    if (mine.status === 'paused') resumeBook(mine.bookId); else setCurrent(mine.bookId);
+    router.push('/session');
+  };
+
+  return (
+    <View style={{ gap: 6 }}>
+      {!circle.joined ? (
+        <>
+          <PrimaryButton label={busy ? 'لحظة…' : 'انضم للحلقة'} disabled={busy} onPress={() => void join()} />
+          {!user ? <Meta center>تحتاج حساب عشان تنضم.</Meta> : <Meta center>{mine ? '' : 'ونضيف الكتاب لمكتبتك. '}أعضاء الحلقة يشوفون اسمك وصفحتك في هالكتاب.</Meta>}
+        </>
+      ) : (
+        <>
+          {mine && mine.status !== 'done' ? <PrimaryButton label={mine.page ? `كمّل من صفحة ${mine.page}` : 'ابدأ القراءة'} onPress={read} /> : null}
+          <TextButton onPress={() => setAskLeave(true)}>اطلع من الحلقة</TextButton>
+        </>
+      )}
+      {problem ? <Meta center>{PROBLEM[problem]}</Meta> : null}
+      <Dialog visible={askLeave} title="تطلع من الحلقة؟" body="كتابك وجلساتك تبقى عندك، وتقدر ترجع تنضم لو باقي فيها مكان."
+        confirm="اطلع" cancel="لا، ببقى" onCancel={() => setAskLeave(false)} onConfirm={() => void leave()} />
+    </View>
   );
 }

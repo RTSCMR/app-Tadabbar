@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { BookCover, Card, Field, IconCheck, PrimaryButton, Screen, Steps, TextButton, Txt } from '@/components';
+import { BookCover, Field, H1, H3, IconCheck, LinkButton, Meta, PrimaryButton, Screen, Steps } from '@/components';
 import { FoundBook, LookupError, searchBooks } from '@/data/booksApi';
 import { CATALOG, coverFor, STARTER_IDS } from '@/data/catalog';
 import { useOnboarding } from '@/data/onboarding';
@@ -55,28 +55,29 @@ export default function PickBooks() {
       footer={<PrimaryButton label={count ? `التالي · ${count === 1 ? 'كتاب' : count === 2 ? 'كتابين' : `${count} كتب`}` : 'اختر كتاب'} disabled={!count} onPress={() => router.push('/pace')} />}
     >
       <Steps count={2} at={0} />
-      <View style={{ gap: 6 }}>
-        <Txt size={30} weight={700} lh={1.35}>وش تقرأ هالأيام؟</Txt>
-        <Txt size={15} color={t.mu}>اختر كتاب أو أكثر. تقدر تقرأ أكثر من كتاب بنفس الوقت.</Txt>
+      <View>
+        <H1>وش تقرأ هالأيام؟</H1>
+        <Meta size={15}>اختر كتاب أو أكثر. تقدر تقرأ أكثر من كتاب بنفس الوقت.</Meta>
       </View>
       <Field placeholder="ابحث باسم الكتاب أو الكاتب" value={q} onChangeText={setQ} returnKeyType="search" />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 16 }}>
         {list.map((b) => {
           const on = books.includes(b.id);
           return (
             <Pressable key={b.id} onPress={() => toggleBook(b.id, CATALOG.some((c) => c.id === b.id) ? undefined : b)}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${b.title}، ${b.author}`}
               style={{ width: '30.5%', gap: 6 }}>
-              <View style={{ borderRadius: 9, borderWidth: 2, borderColor: on ? t.am : 'transparent', padding: 2 }}>
-                <BookCover book={b} width={96} style={{ width: '100%', height: undefined, aspectRatio: 2 / 3 }} />
-                <View style={{
-                  position: 'absolute', bottom: 8, left: 8, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
-                  backgroundColor: on ? t.am : 'rgba(0,0,0,0.25)', borderWidth: on ? 0 : 1.5, borderColor: 'rgba(255,255,255,0.6)',
-                }}>
-                  {on ? <IconCheck color="#0A1024" size={15} /> : null}
-                </View>
+              <View style={{ borderTopStartRadius: 9, borderBottomStartRadius: 9, borderTopEndRadius: 16, borderBottomEndRadius: 16, borderWidth: 2.5, borderColor: on ? t.tx : 'transparent', padding: 3, margin: -5.5 }}>
+                <BookCover book={b} style={{ aspectRatio: 3 / 4 }}>
+                  <View style={{
+                    position: 'absolute', bottom: 8, end: 8, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
+                    backgroundColor: on ? '#F6F3EA' : 'rgba(255,255,255,0.35)',
+                  }}>
+                    {on ? <IconCheck color="#0B1230" size={16} /> : null}
+                  </View>
+                </BookCover>
               </View>
-              <Txt size={13} color={t.mu} numberOfLines={1}>{b.author || ' '}</Txt>
+              <Meta size={13} numberOfLines={1} style={{ marginTop: 4 }}>{b.author || ' '}</Meta>
             </Pressable>
           );
         })}
@@ -85,17 +86,17 @@ export default function PickBooks() {
       {loading ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <ActivityIndicator color={t.mu} />
-          <Txt size={14} color={t.mu}>ندوّر عليه…</Txt>
+          <Meta>ندوّر عليه…</Meta>
         </View>
       ) : null}
 
-      <Card dashed style={{ gap: 6 }}>
-        <Txt size={16} weight={700}>
+      <View style={{ marginTop: 8 }}>
+        <H3 size={16}>
           {netError === 'offline' ? 'ما فيه اتصال بالإنترنت'
             : netError === 'failed' ? 'البحث ما ضبط هالمرة'
               : query && !loading && !list.length ? `ما لقينا «${query}»` : 'كتابك مو هنا؟'}
-        </Txt>
-        <Txt size={14} color={t.mu}>
+        </H3>
+        <Meta>
           {netError === 'offline'
             ? 'البحث يحتاج إنترنت. تقدر تكمّل الحين وتضيف كتابك بعدين من مكتبتك بمسح الباركود أو يدوي.'
             : netError === 'failed'
@@ -103,11 +104,9 @@ export default function PickBooks() {
               : query
                 ? 'تقدر تكمّل الحين وتضيفه بعدين من مكتبتك بمسح الباركود أو يدوي.'
               : 'اكتب اسمه فوق وندوّر عليه. أو كمّل الحين وأضفه بعدين من مكتبتك بمسح الباركود أو يدوي.'}
-        </Txt>
-        <TextButton onPress={() => router.push('/pace')} style={{ alignSelf: 'flex-start', marginTop: 2 }}>
-          <Txt size={14} weight={700} color={t.amt}>{count ? 'كمّل، والباقي أضيفه بعدين' : 'كمّل، وأضيف كتابي بعدين'}</Txt>
-        </TextButton>
-      </Card>
+        </Meta>
+        <LinkButton label={count ? 'كمّل، والباقي أضيفه بعدين' : 'كمّل، وأضيف كتابي بعدين'} onPress={() => router.push('/pace')} />
+      </View>
     </Screen>
   );
 }

@@ -1,6 +1,10 @@
-import {
-  Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold, useFonts,
-} from '@expo-google-fonts/cairo';
+import { Alexandria_600SemiBold } from '@expo-google-fonts/alexandria/600SemiBold';
+import { Alexandria_700Bold } from '@expo-google-fonts/alexandria/700Bold';
+import { Alexandria_800ExtraBold } from '@expo-google-fonts/alexandria/800ExtraBold';
+import { IBMPlexSansArabic_400Regular } from '@expo-google-fonts/ibm-plex-sans-arabic/400Regular';
+import { IBMPlexSansArabic_600SemiBold } from '@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold';
+import { IBMPlexSansArabic_700Bold } from '@expo-google-fonts/ibm-plex-sans-arabic/700Bold';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -9,9 +13,13 @@ import { I18nManager, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { startAccount } from '@/data/account';
 import { useStore } from '@/data/store';
-import { circlesEnabled } from '@/data/supabase';
-import { useTheme, useThemeName } from '@/theme';
+import { online } from '@/data/supabase';
+import { night, useTheme, useThemeName } from '@/theme';
+
+/** react-native-web resolves start/end from this prop, not from the document. React Native has no such prop. */
+const webDir = Platform.OS === 'web' ? ({ dir: 'rtl' } as object) : null;
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -34,38 +42,47 @@ function useHydrated() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
+  const [fontsLoaded] = useFonts({
+    Alexandria_600SemiBold, Alexandria_700Bold, Alexandria_800ExtraBold,
+    IBMPlexSansArabic_400Regular, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold,
+  });
   const hydrated = useHydrated();
   const ready = fontsLoaded && hydrated;
   const onboarded = useStore((s) => s.profile.onboarded);
   const t = useTheme();
   const name = useThemeName();
 
+  // After the phone's own reading has loaded, so a sync never runs against an empty phone.
+  useEffect(() => { if (hydrated) startAccount(); }, [hydrated]);
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: '#0A1024' }} />;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: night.bg }} />;
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <SafeAreaProvider>
-        <StatusBar style={name === 'night' ? 'light' : 'dark'} />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg }, animation: 'slide_from_left' }}>
-          <Stack.Protected guard={!onboarded}>
-            <Stack.Screen name="(onboarding)" />
-          </Stack.Protected>
-          <Stack.Protected guard={onboarded}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-            <Stack.Screen name="log" />
-            <Stack.Screen name="reward" options={{ animation: 'fade' }} />
-            <Stack.Screen name="book/[id]" />
-            <Stack.Screen name="add-book" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="finish/[id]" />
-          </Stack.Protected>
-          <Stack.Protected guard={onboarded && circlesEnabled}>
-            <Stack.Screen name="circles/index" />
-            <Stack.Screen name="circles/[id]" />
-          </Stack.Protected>
-        </Stack>
+        <View {...webDir} style={{ flex: 1 }}>
+          <StatusBar style={name === 'night' ? 'light' : 'dark'} />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg }, animation: 'slide_from_left' }}>
+            <Stack.Protected guard={!onboarded}>
+              <Stack.Screen name="(onboarding)" />
+            </Stack.Protected>
+            <Stack.Protected guard={onboarded}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+              <Stack.Screen name="log" />
+              <Stack.Screen name="reward" options={{ animation: 'fade' }} />
+              <Stack.Screen name="book/[id]" />
+              <Stack.Screen name="add-book" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="finish/[id]" />
+            </Stack.Protected>
+            <Stack.Protected guard={onboarded && online}>
+              <Stack.Screen name="circles/index" />
+              <Stack.Screen name="circles/[id]" />
+              <Stack.Screen name="stations/[id]" />
+              <Stack.Screen name="sign-in" />
+            </Stack.Protected>
+          </Stack>
+        </View>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

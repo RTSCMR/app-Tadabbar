@@ -23,6 +23,8 @@ export function loadCircles(force = false): Promise<void> {
   const client = supabase;
   if (!client) return Promise.resolve();
   if (!force && Date.now() - useCirclesStore.getState().loadedAt < FRESH_MS) return Promise.resolve();
+  // Joining or signing in changes the answer, so a request already on its way is not enough.
+  if (force && running) return running.then(() => loadCircles(true));
   running ??= (async () => {
     if (!useCirclesStore.getState().circles) {
       const saved = await AsyncStorage.getItem(CACHE).catch(() => null);

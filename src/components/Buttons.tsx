@@ -1,8 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { ReactNode } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
-import Svg, { Polygon } from 'react-native-svg';
-import { Palette, radius, useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 import { PRESS_SCALE } from './Motion';
 import { Txt } from './Txt';
 
@@ -13,79 +12,91 @@ interface BtnProps {
   onPress: () => void;
   disabled?: boolean;
   style?: ViewStyle;
-  palette?: Palette;
+  /** Colours of a button that sits on a book or on the session screen. */
+  fill?: string;
+  ink?: string;
 }
 
-/**
- * The signature button: an amber book cover with page edges underneath
- * and a bookmark ribbon hanging off the end.
- */
-export function PrimaryButton({ label, onPress, disabled, style, palette }: BtnProps) {
-  const theme = useTheme();
-  const t = palette ?? theme;
+/** The one main action of a screen: amber, or the book's own ink when it sits on a book. */
+export function PrimaryButton({ label, onPress, disabled, style, fill, ink }: BtnProps) {
+  const t = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => [{ height: 64, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? PRESS_SCALE : 1 }] }, style]}
+      style={({ pressed }) => [{
+        minHeight: 56, borderRadius: radius.control, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: disabled ? t.s2 : fill ?? t.am, transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
+      }, style]}
     >
-      <View style={{ position: 'absolute', left: 2, right: 2, top: 8, height: 56, borderRadius: radius.button, backgroundColor: t.pg }} />
-      <View style={{ position: 'absolute', left: 1, right: 1, top: 4, height: 55, borderRadius: radius.button, backgroundColor: t.bg }} />
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 3, height: 54, borderRadius: radius.button, backgroundColor: t.pg }} />
-      <View style={{ height: 56, borderRadius: radius.button, backgroundColor: t.am, alignItems: 'center', justifyContent: 'center' }}>
-        <Txt size={16} weight={800} color={t.onam} center>{label}</Txt>
-      </View>
-      <Svg width={13} height={68} style={{ position: 'absolute', left: 22, top: -2 }} pointerEvents="none">
-        <Polygon points="0,0 13,0 13,68 6.5,54 0,68" fill={t.rib} />
-      </Svg>
+      <Txt head size={17} weight={700} color={disabled ? t.mu : ink ?? t.onam} center lh={1.4}>{label}</Txt>
     </Pressable>
   );
 }
 
-export function SecondaryButton({ label, onPress, disabled, style, palette }: BtnProps) {
-  const theme = useTheme();
-  const t = palette ?? theme;
+export function SecondaryButton({ label, onPress, disabled, style, fill, ink }: BtnProps) {
+  const t = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => [{
-        height: 56, borderRadius: radius.button, borderWidth: 1.5, borderColor: t.ln2,
-        alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.6 : 1,
-        transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
+        minHeight: 52, borderRadius: radius.control, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: fill ?? t.s2, opacity: disabled ? 0.6 : 1, transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
       }, style]}
     >
-      <Txt size={15} weight={700} color={t.tx} center>{label}</Txt>
+      <Txt head size={15} weight={600} color={ink ?? t.tx} center lh={1.4}>{label}</Txt>
     </Pressable>
   );
 }
 
-export function TextButton({ children, onPress, color, size = 14, style }: { children: ReactNode; onPress: () => void; color?: string; size?: number; style?: ViewStyle }) {
-  const t = useTheme();
-  return (
-    <Pressable accessibilityRole="button" hitSlop={10} onPress={onPress} style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 }, style]}>
-      {typeof children === 'string' ? <Txt size={size} weight={700} color={color ?? t.amt}>{children}</Txt> : children}
-    </Pressable>
-  );
-}
-
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+/** A small button at the end of a row: outlined, or filled once chosen. */
+export function RowButton({ label, onPress, on, disabled, accessibilityLabel }: {
+  label: string; onPress: () => void; on?: boolean; disabled?: boolean; accessibilityLabel?: string;
+}) {
   const t = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected }}
+      accessibilityState={{ disabled, selected: on }}
+      accessibilityLabel={accessibilityLabel ?? label}
+      disabled={disabled}
       onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => ({
-        minWidth: 48, height: 48, paddingHorizontal: 14, borderRadius: radius.small, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: selected ? t.am : t.s1, borderWidth: 1, borderColor: selected ? t.am : t.ln,
+        minWidth: 76, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center',
+        borderWidth: 2, borderColor: disabled ? 'transparent' : on ? t.inv : t.ln2, backgroundColor: on ? t.inv : 'transparent',
         transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
       })}
     >
-      <Txt size={15} weight={800} color={selected ? t.onam : t.tx} center>{label}</Txt>
+      <Txt size={14} weight={700} color={disabled ? t.mu : on ? t.invt : t.tx} center lh={1.4}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+/** A quiet text button, under a main action. */
+export function TextButton({ children, onPress, color, size = 15, style }: { children: ReactNode; onPress: () => void; color?: string; size?: number; style?: ViewStyle }) {
+  const t = useTheme();
+  return (
+    <Pressable accessibilityRole="button" hitSlop={6} onPress={onPress} style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 }, style]}>
+      {typeof children === 'string' ? <Txt size={size} weight={600} color={color ?? t.mu} center>{children}</Txt> : children}
+    </Pressable>
+  );
+}
+
+/** An underlined link. The line is a border: an Arabic underline would cut through the letter tails. */
+export function LinkButton({ label, onPress, color, style }: { label: string; onPress: () => void; color?: string; style?: ViewStyle }) {
+  const t = useTheme();
+  const c = color ?? t.tx;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={onPress}
+      style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', alignItems: 'flex-start', opacity: pressed ? 0.6 : 1 }, style]}>
+      <View style={{ borderBottomWidth: 1.5, borderColor: c }}>
+        <Txt size={14} weight={700} color={c} lh={1.7}>{label}</Txt>
+      </View>
     </Pressable>
   );
 }

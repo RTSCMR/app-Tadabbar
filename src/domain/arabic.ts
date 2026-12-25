@@ -37,3 +37,6 @@ export function countLabel(n: number, one: string, two: string, few: string, man
   if (n >= 3 && n <= 10) return `${n} ${few}`;
   return `${n} ${many}`;
 }
+
+/** Keeps "+10", "×1.5" and "1/3" in reading order inside Arabic text, where the sign would jump to the other side. */
+export const ltr = (s: string) => `\u2066${s}\u2069`;

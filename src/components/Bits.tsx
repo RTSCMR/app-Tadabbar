@@ -1,80 +1,51 @@
 import { ReactNode } from 'react';
 import { Image, View, ViewStyle } from 'react-native';
 import { radius, useTheme, useThemeName } from '@/theme';
-import { Txt } from './Txt';
+import { H2, Txt } from './Txt';
 
-export function Progress({ value, height = 6, color }: { value: number; height?: number; color?: string }) {
+export function Progress({ value, color, track }: { value: number; color?: string; track?: string }) {
   const t = useTheme();
-  const c = color ?? t.am;
   return (
-    <View style={{ flex: 1, height, borderRadius: height / 2, backgroundColor: t.tr }}>
-      <View style={{
-        width: `${Math.max(0, Math.min(100, value))}%`, height: '100%', borderRadius: height / 2, backgroundColor: c,
-        boxShadow: value > 0 ? `0 0 6px ${c}38` : undefined,
-      }} />
+    <View style={{ height: 8, borderRadius: 4, backgroundColor: track ?? t.tr }}>
+      <View style={{ width: `${Math.max(0, Math.min(100, value))}%`, height: '100%', borderRadius: 4, backgroundColor: color ?? t.tx }} />
     </View>
   );
 }
 
-export function Card({ children, style, dashed, tint }: { children: ReactNode; style?: ViewStyle; dashed?: boolean; tint?: boolean }) {
+/** A plain box. Used sparingly: most content sits straight on the page. */
+export function Card({ children, style, tint }: { children: ReactNode; style?: ViewStyle; tint?: boolean }) {
   const t = useTheme();
   return (
-    <View style={[{
-      backgroundColor: tint ? t.amS : t.s1, borderWidth: tint ? 0 : dashed ? 1.5 : 1, borderStyle: dashed ? 'dashed' : 'solid',
-      borderColor: dashed ? t.ln2 : t.ln, borderRadius: radius.card, paddingVertical: 16, paddingHorizontal: 18, gap: 12,
-      boxShadow: tint || dashed ? undefined : `inset 0 1px 0 ${t.hl}`,
-    }, style]}>
+    <View style={[{ backgroundColor: tint ? t.amS : t.s1, borderRadius: radius.control, padding: 18, gap: 12 }, style]}>
       {children}
     </View>
   );
 }
 
+/** Two things at the two ends of a line. */
+export function Between({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }, style]}>{children}</View>;
+}
+
 export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Txt size={20} weight={700} lh={1.35}>{title}</Txt>
-      {action}
-    </View>
-  );
+  return <Between><H2 style={{ flexShrink: 1 }}>{title}</H2>{action}</Between>;
 }
 
-export function Divider() {
-  const t = useTheme();
-  return <View style={{ height: 1, backgroundColor: t.ln }} />;
-}
-
-export function Dot({ color, glow }: { color: string; glow?: boolean }) {
-  return <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color, boxShadow: glow ? `0 0 8px ${color}99` : undefined }} />;
-}
-
-export function Logo({ height = 30, light }: { height?: number; light?: boolean }) {
-  const name = useThemeName();
-  const src = light || name === 'night' ? require('@/assets/images/logo-light.png') : require('@/assets/images/logo-dark.png');
+export function Logo({ height = 44 }: { height?: number }) {
+  const src = useThemeName() === 'night' ? require('@/assets/images/logo-light.png') : require('@/assets/images/logo-dark.png');
   return <Image source={src} accessibilityLabel="تدبّر" style={{ height, width: (height * 600) / 290 }} resizeMode="contain" />;
 }
 
-export function Avatar({ letter, size = 40, color, ring }: { letter: string; size?: number; color?: string; ring?: boolean }) {
+export function Avatar({ letter, size = 44, strong }: { letter: string; size?: number; strong?: boolean }) {
   const t = useTheme();
   return (
-    <View style={{
-      width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
-      backgroundColor: color ?? t.s2, borderWidth: ring ? 1.5 : 0, borderColor: t.am,
-    }}>
-      <Txt size={size * 0.38} weight={800} color={color ? '#fff' : t.amt} center lh={1.2}>{letter}</Txt>
+    <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: strong ? t.inv : t.s2 }}>
+      <Txt head size={Math.round(size * 0.41)} weight={700} color={strong ? t.invt : t.tx} center lh={1.4}>{letter}</Txt>
     </View>
   );
 }
 
-/** Top progress dashes for multi-step flows. */
+/** How far along a multi-step flow is. */
 export function Steps({ count, at }: { count: number; at: number }) {
-  const t = useTheme();
-  return (
-    <View style={{ flexDirection: 'row', gap: 6 }} accessibilityElementsHidden>
-      {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={{
-          flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= at ? t.am : t.tr,
-        }} />
-      ))}
-    </View>
-  );
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Progress value={((at + 1) / count) * 100} /></View>;
 }

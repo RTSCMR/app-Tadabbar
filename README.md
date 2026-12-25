@@ -26,7 +26,7 @@ npm run test:db   # database access rules, on a local Postgres
 |---|---|
 | `src/app/` | Screens (Expo Router): `(onboarding)`, `(tabs)` (today, challenges, library, me), `session`, `log`, `reward`, `book/[id]`, `add-book`, `finish/[id]` |
 | `src/components/` | Design components: `PrimaryButton` (the button with the bookmark ribbon), `BookCover`, `Progress`, `Card`, `Stepper`, `Dialog`… |
-| `src/theme/` | Colors for night (default) and day, the Cairo font |
+| `src/theme/` | Colors for night (default) and day, the fonts (Alexandria for headings and numbers, IBM Plex Sans Arabic for text) |
 | `src/domain/` | Pure logic with tests: streak (protection days, getting a broken streak back), points, session checks, Arabic search normalization, stats |
 | `src/data/` | Local store (Zustand + AsyncStorage), starter catalog, book search (Google Books) |
 
@@ -42,10 +42,12 @@ npm run test:db   # database access rules, on a local Postgres
 - [x] 1. Foundation: Expo, theme, font, RTL, components, tabs
 - [x] 2. Pure logic + tests
 - [x] 3a. Supabase: books, circles, stations, membership, RLS (circles show in preview builds only)
-- [ ] 3b. Sign-in and data sync
+- [x] 3b. Sign-in by email code, data sync, account deletion, joining circles (preview builds only)
+- [ ] 3c. Sign in with Apple, own SMTP, page photos in the account
 - [x] 4. Onboarding and library (search, barcode, manual add, pause, finish)
 - [x] 5. Today and session (timer, logging, faidas, photos, results screen)
 - [x] 6. Me: stats, goal, privacy, appearance
-- [ ] 7. Social: friends, the circle, discussion stations, faida exchange
+- [x] 7a. Social: the circle's ranking, discussion stations, report and block (preview builds only)
+- [ ] 7b. Social: friends, faida exchange
 - [ ] 8. Notifications, share card, year-in-review
 - [ ] 9. Polish and EAS Build

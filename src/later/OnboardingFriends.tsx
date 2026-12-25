@@ -32,7 +32,7 @@ export default function ReadWithFriends() {
       </View>
       <Card style={{ alignItems: 'center', gap: 16, paddingVertical: 26 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Avatar letter="ر" size={48} ring />
+          <Avatar letter="ر" size={48} strong />
           {[0, 1, 2, 3].map((i) => (
             <View key={i} style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ln2, alignItems: 'center', justifyContent: 'center' }}>
               <IconPlus color={t.mu} />

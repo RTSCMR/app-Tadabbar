@@ -2,7 +2,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { digitsOnly } from '@/domain/arabic';
 import { fonts, radius, useTheme } from '@/theme';
 import { IconMinus, IconPlus } from './Icons';
-import { PRESS_SCALE } from './Motion';
+import { IconButton } from './TopBar';
 import { Txt } from './Txt';
 
 interface Props {
@@ -12,21 +12,24 @@ interface Props {
   min?: number;
   max?: number;
   label: string;
-  big?: boolean;
+  /** `big` is the one number a screen is about; `inline` sits inside a line of text. */
+  kind?: 'big' | 'normal' | 'inline';
 }
 
+const SIZE = { big: 78, normal: 60, inline: 18 } as const;
+
 /** − [number] + : tap the number to type it (Arabic or Latin digits). */
-export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label, big }: Props) {
+export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label, kind = 'normal' }: Props) {
   const t = useTheme();
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
+  const inline = kind === 'inline';
   const btn = (sign: 1 | -1) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={sign > 0 ? `${label} أكثر` : `${label} أقل`} onPress={() => onChange(clamp(value + sign * step))}
-      style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, borderColor: t.ln2, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+    <IconButton label={sign > 0 ? `${label} أكثر` : `${label} أقل`} fill={inline ? 'transparent' : undefined} onPress={() => onChange(clamp(value + sign * step))}>
       {sign > 0 ? <IconPlus color={t.tx} /> : <IconMinus color={t.tx} />}
-    </Pressable>
+    </IconButton>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: inline ? 0 : 12, ...(inline ? { backgroundColor: t.s2, borderRadius: radius.control } : null) }}>
       {btn(-1)}
       <TextInput
         accessibilityLabel={label}
@@ -35,8 +38,8 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label,
         keyboardType="number-pad"
         selectTextOnFocus
         style={{
-          flex: 1, minWidth: 0, width: 0, height: big ? 64 : 52, borderRadius: radius.field, backgroundColor: t.bg, borderWidth: 1, borderColor: t.ln,
-          color: t.tx, fontFamily: fonts[800], fontSize: big ? 36 : 22, textAlign: 'center',
+          ...(inline ? { width: 58 } : { flex: 1, minWidth: 0, width: 0 }), height: inline ? 46 : Math.round(SIZE[kind] * 1.35), padding: 0,
+          color: t.tx, fontFamily: fonts.head[inline ? 700 : 800], fontSize: SIZE[kind], textAlign: 'center', includeFontPadding: false,
         }}
       />
       {btn(1)}
@@ -44,17 +47,19 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, label,
   );
 }
 
-/** Segmented choice, used for note visibility. */
-export function Segmented<K extends string>({ options, value, onChange }: { options: [K, string][]; value: K; onChange: (k: K) => void }) {
+/** One choice out of a few, in a single strip. `big` is for short numbers. */
+export function Segmented<K extends string | number>({ options, value, onChange, big, label }: {
+  options: [K, string][]; value: K; onChange: (k: K) => void; big?: boolean; label?: string;
+}) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 6, backgroundColor: t.bg }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.control, backgroundColor: t.s2 }}>
       {options.map(([k, l]) => {
         const on = k === value;
         return (
-          <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="button" accessibilityState={{ selected: on }}
-            style={{ flex: 1, borderRadius: 4, paddingVertical: 8, alignItems: 'center', backgroundColor: on ? t.am : 'transparent' }}>
-            <Txt size={13} weight={700} color={on ? t.onam : t.tx} center lh={1.3}>{l}</Txt>
+          <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={l}
+            style={{ flex: 1, minHeight: big ? 64 : 44, borderRadius: radius.inner, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.inv : 'transparent' }}>
+            <Txt head={big} size={big ? 26 : 15} weight={700} color={on ? t.invt : t.tx} center lh={1.4}>{l}</Txt>
           </Pressable>
         );
       })}

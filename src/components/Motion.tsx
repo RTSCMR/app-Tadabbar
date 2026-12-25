@@ -17,16 +17,16 @@ export function useReducedMotion() {
 
 /**
  * Fades its children in while lifting them a few points, as the design's
- * `rise` motion does. `lead` is the larger first element of a screen;
- * `delay` staggers the ones after it. With reduced motion it only fades.
+ * `rise` motion does. `delay` staggers
+ * the ones after the first. With reduced motion it only fades.
  */
-export function Rise({ children, delay = 0, lead, style }: { children: ReactNode; delay?: number; lead?: boolean; style?: ViewStyle }) {
+export function Rise({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: ViewStyle }) {
   const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: reduced ? 200 : lead ? 380 : 300, delay, easing: out, useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: 1, duration: reduced ? 200 : 340, delay, easing: out, useNativeDriver: true }).start();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const lift = reduced ? 0 : lead ? 14 : 8;
+  const lift = reduced ? 0 : 12;
   return (
     <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [lift, 0] }) }] }]}>
       {children}

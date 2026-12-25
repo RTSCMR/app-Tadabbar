@@ -46,6 +46,10 @@ interface State {
   active: ActiveSession | null;
   returnerBoostLeft: number;
   dismissed: string[];
+  /** Notes deleted here, so a sync deletes them from the account too. */
+  deletedFaidas: string[];
+  /** The account this phone's reading belongs to. Stays after signing out, so two accounts never mix. */
+  ownerId: string | null;
   lastResult: LogResult | null;
 
   setProfile: (p: Partial<Profile>) => void;
@@ -77,6 +81,8 @@ const initial = () => ({
   active: null as ActiveSession | null,
   returnerBoostLeft: 0,
   dismissed: [] as string[],
+  deletedFaidas: [] as string[],
+  ownerId: null as string | null,
   lastResult: null as LogResult | null,
 });
 
@@ -195,7 +201,7 @@ export const useStore = create<State>()(
 
       removeFaida: (id) => {
         deletePhoto(get().faidas.find((f) => f.id === id)?.photoUri);
-        set((s) => ({ faidas: s.faidas.filter((f) => f.id !== id) }));
+        set((s) => ({ faidas: s.faidas.filter((f) => f.id !== id), deletedFaidas: [...s.deletedFaidas, id] }));
       },
       dismiss: (key) => set((s) => ({ dismissed: [...s.dismissed, key] })),
       reset: () => { deleteAllPhotos(); set(initial()); },
