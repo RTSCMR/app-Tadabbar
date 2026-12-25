@@ -9,13 +9,14 @@
 - [x] **مفتاح Apple** لإلغاء الربط عند حذف الحساب (انحفظ وقبلته Apple، وباقي نشوف الإلغاء كامل في TestFlight). الخطوات في `supabase/README.md`.
 - [ ] **احذف `host.exp.Exponent`** من Client IDs حق Apple في Supabase، بعد ما تخلص التجربة في Expo Go.
 - [x] **اقرأ الشروط والخصوصية** في `site/terms.html` و`site/privacy.html` وتأكد إنك موافق على كل اللي فيها.
-- [ ] **انشر الموقع** (القسم 9)، وافتح هالروابط من جوالك وأنت مو مسجّل دخول في Vercel:
+- [x] **انشر الموقع** (القسم 9). انتشر في 25 ديسمبر 2026. افتح هالروابط من جوالك وأنت مو مسجّل دخول في Vercel:
   - https://tadabbar-app.vercel.app/terms
   - https://tadabbar-app.vercel.app/privacy
   - https://tadabbar-app.vercel.app/support
 - [ ] **خطة Supabase:** المشروع على الخطة المجانية، وتوقف المشروع إذا قل نشاطه، وما فيها نسخ احتياطي. راجع [الأسعار](https://supabase.com/pricing) قبل الإطلاق.
 - [ ] **جرّب من TestFlight** على آيفون حقيقي:
   - حدّث فوق نسخة 1.0 وفيها كتب وفوائد، وتأكد إنها باقية.
+  - ابحث عن كتاب بالاسم. البحث كان معطّل في أول بناء لـ 1.0 لأن مفتاح Google Books ما كان في EAS.
   - سجّل بـ Apple، وبالإيميل، وبدون حساب.
   - انضم لحلقة، واكتب رد، وبلّغ، واحظر.
   - احذف الحساب. لازم يختفي تدبّر من إعدادات الآيفون ← اسمك ← تسجيل الدخول باستخدام Apple.
@@ -29,7 +30,7 @@
 
 | الحقل | القيمة | ملاحظة |
 |---|---|---|
-| Name | **تدبّر: رفيقك في القراءة** | 23 حرف من 30 |
+| Name | **تدبّر: رفيقك في القراءة** | 23 حرف من 30. محفوظ في App Store Connect، لا تغيّره |
 | Subtitle | **جلسات قراءة وفوائد تبقى لك** | 26 حرف من 30 |
 | Bundle ID | `store.tadabbar.app` | |
 | SKU | `tadabbar-ios-1` | أي نص فريد |
@@ -79,7 +80,7 @@
 بدون حساب، قراءتك تبقى على جهازك. ومعه ترجع لك كتبك وجلساتك وفوائدك على أي جوال. صور الصفحات ما نرفعها أبدًا. وتقدر تحذف حسابك من داخل التطبيق.
 ```
 
-**الوصف الإنجليزي:** بدّل فقرة PRIVATE BY DESIGN في صفحة المتجر بهذي:
+**الوصف الإنجليزي:** صفحة المتجر لها لغتين، العربي وEnglish (U.S.). احذف منها أي كلام يقول إن التطبيق بدون حسابات، وبدّل فقرة PRIVATE BY DESIGN بهذي:
 
 ```
 CIRCLES
@@ -95,6 +96,14 @@ Use Tadabbar without an account and everything stays on your device. Create one 
 شكل جديد: كل كتاب له لونه.
 حسابك: سجّل وترجع لك قراءتك لو غيّرت جوالك. التسجيل اختياري.
 الحلقات: اقرأ كتاب مع غيرك، وناقشه في محطات تنفتح لك لما توصلها.
+```
+
+**What's New بالإنجليزي (English U.S.):**
+
+```
+A new look: every book has its own color.
+Your account: sign up and your reading comes back on a new phone. It is optional.
+Circles: read a book with others and discuss it at stations that open as you reach them.
 ```
 
 ---
@@ -166,6 +175,8 @@ Use Tadabbar without an account and everything stays on your device. Create one 
 | iPhone 6.9″ (إلزامي) | 1320 × 2868، عمودي |
 | iPhone 6.5″ (لو طلبها) | 1284 × 2778 أو 1242 × 2688 |
 
+- في 1.0 (17 ديسمبر 2026) الخانة المطلوبة كانت «iPhone with Dynamic Island (medium display)»، ورفضت 1290 × 2796 وقبلت **1206 × 2622**. امش على المقاس اللي يطلبه App Store Connect وقت الرفع.
+- لقطات iPhone 13 Pro مقاسها 1170 × 2532، فتحتاج تكبير للمقاس المطلوب.
 - العدد: 3 إلى 10. الأفضل 5 أو 6.
 
 **الترتيب المقترح.** صوّرها من الجهاز نفسه بعد أسبوع استخدام حقيقي، عشان تطلع بأرقام واقعية:
@@ -226,7 +237,7 @@ No payments, no ads, no third-party analytics, no AI features.
 
 - المشروع: `tadabbar-app` في فريق Vercel حقك. الرابط: https://tadabbar-app.vercel.app
 - حماية Vercel (تسجيل الدخول) **مطفية** لهالمشروع، عشان المراجع يفتح الصفحات بدون حساب.
-- النسخة المنشورة حاليًا تخص 1.0. انشر الصفحات الجديدة قبل ما ترسل 1.1.
+- النسخة المنشورة حاليًا تخص 1.1.
 - الموقع انرفع كملفات مباشرة، لأن حساب Vercel مو مربوط بـ GitHub. يعني **أي تعديل على مجلد `site/` ما ينشر تلقائيًا**.
 - عشان يصير النشر تلقائي مع كل push:
   1. ثبّت GitHub integration في Vercel: Settings ← Git.
@@ -260,4 +271,4 @@ npx eas-cli@latest submit -p ios --latest
 ## 11. بعد القبول
 
 - راجع البلاغات كل يوم من لوحة التحكم (`admin/`). يوصلك إيميل بالبلاغات الجديدة إذا مفتاح Resend محفوظ في Vault، وإحنا كاتبين إننا نرد خلال 24 ساعة.
-- حط رابط App Store في `site/index.html` مكان التعليق `APP_STORE_LINK`.
+- احذف سطر «الحلقات والحسابات تجيك مع التحديث 1.1» من `site/index.html` وانشر الموقع.

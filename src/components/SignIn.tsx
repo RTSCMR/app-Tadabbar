@@ -11,7 +11,7 @@ import { LinkButton, PrimaryButton, SecondaryButton, TextButton } from './Button
 import { Field } from './Field';
 import { Screen } from './Screen';
 import { TopBar } from './TopBar';
-import { END, H1, Meta, Txt } from './Txt';
+import { H1, Meta, Txt } from './Txt';
 
 const PROBLEM: Record<SignInError, string> = {
   badEmail: 'تأكد من الإيميل، فيه شي ناقص.',
@@ -113,7 +113,7 @@ export function SignIn({ why, onSkip, onBack, onDone }: {
         </View>
         <Field label="الإيميل" value={email} onChangeText={(v) => { setEmail(v); setProblem(null); }} error={!!problem} placeholder="name@example.com"
           keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" autoFocus maxLength={254}
-          returnKeyType="send" onSubmitEditing={() => { if (address) void send(); }} style={{ textAlign: END, writingDirection: 'ltr', fontSize: 18 }} />
+          returnKeyType="send" onSubmitEditing={() => { if (address) void send(); }} style={{ textAlign: 'left', writingDirection: 'ltr', fontSize: 18 }} />
         {note}
       </Screen>,
     );
