@@ -2,19 +2,7 @@
 \set ON_ERROR_STOP on
 begin;
 
-create function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$
-begin
-  perform set_config('request.jwt.claim.sub', coalesce(p_user::text, ''), true);
-  perform set_config('role', case when p_user is null then 'anon' else 'authenticated' end, true);
-end $$;
-create function pg_temp.ok(p boolean, what text) returns void language plpgsql as $$
-begin if p is not true then raise exception 'FAILED: %', what; end if; raise notice 'ok: %', what; end $$;
-create function pg_temp.fails(q text, want text, what text) returns void language plpgsql as $$
-declare got text;
-begin
-  begin execute q; exception when others then got := sqlerrm; end;
-  perform pg_temp.ok(got like '%' || want || '%', what || ' (' || coalesce(got, 'no error') || ')');
-end $$;
+\ir helpers.sql
 
 insert into auth.users (id) select ('00000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(1, 6) n;
 insert into public.circles (id, book_id, status, starts_on, ends_on, capacity) values

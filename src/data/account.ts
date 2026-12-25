@@ -1,0 +1,241 @@
+import type { AuthError, User } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
+import { create } from 'zustand';
+import type { DayKey } from '@/domain/dates';
+import { Account, mergeReading, nothingToPush } from '@/domain/sync';
+import { CATALOG, coverFor } from './catalog';
+import { loadCircles } from './circles';
+import { deletePhoto } from './photos';
+import { useStore } from './store';
+import { supabase } from './supabase';
+import type { ShelfStatus } from './types';
+
+interface AccountState {
+  user: { id: string; email: string } | null;
+  syncing: boolean;
+  /** The last sync did not get through. It is tried again on the next change, or when the app opens. */
+  failed: boolean;
+}
+export const useAccount = create<AccountState>()(() => ({ user: null, syncing: false, failed: false }));
+
+export type SignInError = 'badEmail' | 'badCode' | 'tooMany' | 'notOpen' | 'otherAccount' | 'offline' | 'failed';
+
+const reason = (e: AuthError): SignInError => {
+  if (e.name === 'AuthRetryableFetchError') return 'offline';
+  switch (e.code) {
+    case 'validation_failed': case 'email_address_invalid': return 'badEmail';
+    case 'otp_expired': return 'badCode';
+    case 'over_email_send_rate_limit': case 'over_request_rate_limit': return 'tooMany';
+    // Until the project has its own mail server, codes only reach its team.
+    case 'email_address_not_authorized': case 'signup_disabled': return 'notOpen';
+    default: return 'failed';
+  }
+};
+
+/** Emails a code. The same step signs up a new reader and signs in an old one. */
+export async function sendCode(email: string): Promise<SignInError | null> {
+  if (!supabase) return 'failed';
+  const { error } = await supabase.auth.signInWithOtp({ email });
+  return error ? reason(error) : null;
+}
+
+export async function verifyCode(email: string, token: string): Promise<SignInError | null> {
+  if (!supabase) return 'failed';
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
+  if (error || !data.user) return error ? reason(error) : 'failed';
+  const { ownerId } = useStore.getState();
+  if (ownerId && ownerId !== data.user.id) {
+    await supabase.auth.signOut({ scope: 'local' });
+    return 'otherAccount';
+  }
+  enter(data.user);
+  await sync();
+  return null;
+}
+
+const enter = (u: User) => useAccount.setState({ user: { id: u.id, email: u.email ?? '' }, failed: false });
+
+/** Leaves the reading on the phone. Signing back in picks up where it stopped. */
+export async function signOut() {
+  await supabase?.auth.signOut({ scope: 'local' });
+  useAccount.setState({ user: null, failed: false });
+  void loadCircles(true);
+}
+
+/** Removes the account and everything in it from the server. The reading on this phone stays. */
+export async function deleteAccount(): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) return false;
+  useStore.setState({ ownerId: null, deletedFaidas: [] });
+  await signOut();
+  return true;
+}
+
+/** Erases this phone. Signed in or not, the account itself is untouched. */
+export async function erasePhone() {
+  if (useAccount.getState().user) await signOut();
+  useStore.getState().reset();
+}
+
+export type JoinError = 'full' | 'closed' | 'failed';
+
+export async function joinCircle(id: string, shelfBookId: string): Promise<JoinError | null> {
+  if (!supabase) return 'failed';
+  const { error } = await supabase.rpc('join_circle', { p_circle: id, p_shelf_book: shelfBookId });
+  if (error) return error.message.includes('circle_full') ? 'full' : error.message.includes('circle_closed') ? 'closed' : 'failed';
+  await loadCircles(true);
+  return null;
+}
+
+export async function leaveCircle(id: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.rpc('leave_circle', { p_circle: id });
+  if (error) return false;
+  await loadCircles(true);
+  return true;
+}
+
+// ---------------------------------------------------------------- sync
+
+const PAGE = 1000;
+
+/** Every row of one of the reader's tables. The server hands out at most a thousand at a time. */
+async function all(table: 'shelf' | 'sessions' | 'notes', key: 'book_id' | 'id'): Promise<Record<string, any>[]> {
+  const rows: Record<string, any>[] = [];
+  for (;;) {
+    const { data, error } = await supabase!.from(table).select('*').order(key).range(rows.length, rows.length + PAGE - 1);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < PAGE) return rows;
+  }
+}
+
+async function pull(): Promise<Account> {
+  const [settings, shelf, sessions, notes] = await Promise.all([
+    supabase!.from('reader_settings').select('*').maybeSingle(), all('shelf', 'book_id'), all('sessions', 'id'), all('notes', 'id'),
+  ]);
+  if (settings.error) throw settings.error;
+  const s = settings.data;
+  return {
+    settings: s && {
+      name: s.name, weeklyDays: s.weekly_days, sessionMinutes: s.session_minutes, yearGoal: s.year_goal,
+      joinedAt: s.joined_on as DayKey, updatedAt: s.updated_ms,
+    },
+    shelf: shelf.map((r) => {
+      const known = CATALOG.find((c) => c.id === r.book_id);
+      const [cover, ink] = known ? [known.cover, known.ink] : coverFor(r.title);
+      return {
+        book: { id: r.book_id, title: r.title, author: r.author, pages: r.book_pages, cover, ink, ...(r.isbn ? { isbn: r.isbn } : null) },
+        entry: {
+          bookId: r.book_id, status: r.status as ShelfStatus, page: r.page, pages: r.pages, startedAt: r.started_on,
+          pausedAt: r.paused_on ?? undefined, finishedAt: r.finished_on ?? undefined,
+          rating: r.rating ?? undefined, review: r.review ?? undefined, updatedAt: r.updated_ms,
+        },
+      };
+    }),
+    sessions: sessions.map((r) => ({
+      id: r.id, bookId: r.book_id, day: r.day, minutes: r.minutes, fromPage: r.from_page, toPage: r.to_page,
+      countedPages: r.counted_pages, timed: r.timed, boosted: r.boosted, createdAt: r.created_ms,
+    })),
+    faidas: notes.filter((r) => !r.deleted).map((r) => ({
+      id: r.id, bookId: r.book_id, sessionId: r.session_id ?? undefined, page: r.page, text: r.text,
+      visibility: 'private' as const, createdAt: r.created_ms,
+    })),
+    deletedFaidas: notes.filter((r) => r.deleted).map((r) => r.id),
+  };
+}
+
+async function save(table: string, key: string, rows: object[]) {
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await supabase!.from(table).upsert(rows.slice(i, i + 500), { onConflict: key });
+    if (error) throw error;
+  }
+}
+
+async function push(user_id: string, p: Account) {
+  const s = p.settings;
+  await save('reader_settings', 'user_id', s ? [{
+    user_id, name: s.name.slice(0, 60), weekly_days: s.weeklyDays, session_minutes: s.sessionMinutes, year_goal: s.yearGoal,
+    joined_on: s.joinedAt, updated_ms: s.updatedAt,
+  }] : []);
+  await save('shelf', 'user_id,book_id', p.shelf.map(({ book: b, entry: e }) => ({
+    user_id, book_id: e.bookId, title: b.title.slice(0, 500), author: b.author.slice(0, 500), isbn: b.isbn ?? null, book_pages: b.pages,
+    status: e.status, page: e.page, pages: e.pages, started_on: e.startedAt, paused_on: e.pausedAt ?? null, finished_on: e.finishedAt ?? null,
+    rating: e.rating ?? null, review: e.review?.slice(0, 20000) ?? null, updated_ms: e.updatedAt,
+  })));
+  await save('sessions', 'user_id,id', p.sessions.map((x) => ({
+    user_id, id: x.id, book_id: x.bookId, day: x.day, minutes: Math.min(x.minutes, 10000), from_page: x.fromPage, to_page: x.toPage,
+    counted_pages: x.countedPages, timed: x.timed, boosted: x.boosted, created_ms: x.createdAt,
+  })));
+  await save('notes', 'user_id,id', p.faidas.map((f) => ({
+    user_id, id: f.id, book_id: f.bookId, session_id: f.sessionId ?? null, page: f.page, text: f.text.slice(0, 20000), created_ms: f.createdAt,
+  })));
+  for (let i = 0; i < p.deletedFaidas.length; i += 100) {
+    const { error } = await supabase!.from('notes').update({ deleted: true, text: '' }).in('id', p.deletedFaidas.slice(i, i + 100));
+    if (error) throw error;
+  }
+}
+
+let running: Promise<boolean> | null = null;
+let applying = false;
+
+/** Brings the account and the phone together. Safe to call at any time; false when it did not get through. */
+export function sync(): Promise<boolean> {
+  running ??= (async () => {
+    const user = useAccount.getState().user;
+    if (!supabase || !user) return false;
+    useAccount.setState({ syncing: true });
+    try {
+      const account = await pull();
+      // From here to setState nothing waits, so a session logged during the download is not lost.
+      const before = useStore.getState();
+      if (useAccount.getState().user?.id !== user.id) return false;
+      const { phone, push: changes } = mergeReading(before, account, before.ownerId !== user.id);
+      const kept = new Set(phone.faidas.map((f) => f.id));
+      before.faidas.filter((f) => !kept.has(f.id)).forEach((f) => deletePhoto(f.photoUri));
+      const current = before.currentBookId ?? Object.values(phone.shelf).find((e) => e.status === 'reading')?.bookId ?? null;
+      applying = true;
+      useStore.setState({ ...phone, currentBookId: current, ownerId: user.id });
+      applying = false;
+      if (!nothingToPush(changes)) await push(user.id, changes);
+      useAccount.setState({ failed: false });
+      return true;
+    } catch {
+      useAccount.setState({ failed: true });
+      return false;
+    } finally {
+      applying = false;
+      useAccount.setState({ syncing: false });
+    }
+  })().finally(() => { running = null; });
+  return running;
+}
+
+/** Picks up a saved sign-in, then syncs when the app opens and a moment after each change. Call once. */
+export function startAccount() {
+  const client = supabase;
+  if (!client) return;
+  client.auth.getSession().then(({ data }) => {
+    if (!data.session) return;
+    enter(data.session.user);
+    void sync();
+    void loadCircles(true);
+  }).catch(() => {});
+  client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') useAccount.setState({ user: null }); });
+
+  AppState.addEventListener('change', (state) => {
+    if (state !== 'active') { client.auth.stopAutoRefresh(); return; }
+    client.auth.startAutoRefresh();
+    void sync();
+  });
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  useStore.subscribe((s, old) => {
+    if (applying || !useAccount.getState().user) return;
+    if (s.shelf === old.shelf && s.sessions === old.sessions && s.faidas === old.faidas && s.profile === old.profile) return;
+    clearTimeout(timer);
+    // If a sync is already on its way it may have missed this change, so go again after it.
+    timer = setTimeout(() => { void (running ?? Promise.resolve()).then(() => sync()); }, 2000);
+  });
+}

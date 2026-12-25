@@ -42,7 +42,8 @@ npm run test:db   # database access rules, on a local Postgres
 - [x] 1. Foundation: Expo, theme, font, RTL, components, tabs
 - [x] 2. Pure logic + tests
 - [x] 3a. Supabase: books, circles, stations, membership, RLS (circles show in preview builds only)
-- [ ] 3b. Sign-in and data sync
+- [x] 3b. Sign-in by email code, data sync, account deletion, joining circles (preview builds only)
+- [ ] 3c. Sign in with Apple, own SMTP, page photos in the account
 - [x] 4. Onboarding and library (search, barcode, manual add, pause, finish)
 - [x] 5. Today and session (timer, logging, faidas, photos, results screen)
 - [x] 6. Me: stats, goal, privacy, appearance

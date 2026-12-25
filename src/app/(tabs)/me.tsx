@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
+import { router } from 'expo-router';
 import { Linking, Pressable, Share, View } from 'react-native';
 import {
   Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, Num, PRESS_SCALE, Progress, Screen, SecondaryButton, Segmented, TextButton, Txt,
 } from '@/components';
+import { deleteAccount, erasePhone, signOut, useAccount } from '@/data/account';
 import { inviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
+import { online } from '@/data/supabase';
 import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL } from '@/data/links';
 import { countLabel } from '@/domain/arabic';
 import { dayKey, monthName, parseDay } from '@/domain/dates';
@@ -21,7 +24,7 @@ export default function Me() {
   const faidas = useStore((s) => s.faidas);
   const shelf = useStore((s) => s.shelf);
   const books = useStore((s) => s.books);
-  const { setProfile, reset } = useStore.getState();
+  const { setProfile } = useStore.getState();
   const [editGoal, setEditGoal] = useState(false);
   const [askReset, setAskReset] = useState(false);
   const today = dayKey();
@@ -144,8 +147,10 @@ export default function Me() {
         <Segmented label="المظهر" options={[['night', 'ليلي'], ['day', 'نهاري'], ['system', 'حسب الجهاز']]} value={profile.theme} onChange={(theme) => setProfile({ theme })} />
       </View>
 
+      {online ? <AccountSection /> : null}
+
       <View>
-        <Meta style={{ marginBottom: 6 }}>بياناتك كلها على جهازك. ما فيه حسابات، ولا نرفع كتبك وفوائدك وصورك لأي مكان.</Meta>
+        {online ? null : <Meta style={{ marginBottom: 6 }}>بياناتك كلها على جهازك. ما فيه حسابات، ولا نرفع كتبك وفوائدك وصورك لأي مكان.</Meta>}
         <LinkRow label="سياسة الخصوصية" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {})} />
         <LinkRow label="الدعم والأسئلة" onPress={() => WebBrowser.openBrowserAsync(SUPPORT_URL).catch(() => {})} />
         <LinkRow label="راسلنا" hint={SUPPORT_EMAIL} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} />
@@ -156,7 +161,7 @@ export default function Me() {
         <Meta size={13} center>تدبّر {Constants.expoConfig?.version ?? ''}</Meta>
       </View>
       <Dialog visible={askReset} title="تمسح كل شي؟" body="كتبك وجلساتك وفوائدك على هالجهاز بتنمسح، وترجع لشاشة البداية."
-        confirm="امسح" cancel="لا" onCancel={() => setAskReset(false)} onConfirm={() => { setAskReset(false); reset(); }} />
+        confirm="امسح" cancel="لا" onCancel={() => setAskReset(false)} onConfirm={() => { setAskReset(false); void erasePhone(); }} />
     </Screen>
   );
 }
@@ -165,6 +170,40 @@ export default function Me() {
 function Heat({ level }: { level: number }) {
   const t = useTheme();
   return <View style={{ height: 14, borderRadius: 4, backgroundColor: level < 0 ? 'transparent' : level ? t.tx : t.tr, opacity: level === 1 ? 0.3 : level === 2 ? 0.6 : 1 }} />;
+}
+
+function AccountSection() {
+  const t = useTheme();
+  const { user, syncing, failed } = useAccount();
+  const [ask, setAsk] = useState(false);
+  const [problem, setProblem] = useState(false);
+
+  if (!user) {
+    return (
+      <View style={{ gap: 12 }}>
+        <View>
+          <H2>حسابك</H2>
+          <Meta size={15}>قراءتك على هالجوال بس. سجّل عشان تنحفظ لو غيّرت جوالك، وتقدر تنضم للحلقات.</Meta>
+        </View>
+        <SecondaryButton label="سجّل أو ادخل" onPress={() => router.push('/sign-in')} />
+      </View>
+    );
+  }
+  return (
+    <View>
+      <H2>حسابك</H2>
+      <Txt size={15} lh={1.75}>{user.email}</Txt>
+      <Meta>{syncing ? 'نحفظ قراءتك…' : failed ? 'ما قدرنا نحفظ آخر التغييرات. نجرب مرة ثانية لما يرجع النت.' : 'قراءتك محفوظة في حسابك. صور الصفحات تبقى على جوالك.'}</Meta>
+      <View style={{ flexDirection: 'row', gap: 24 }}>
+        <TextButton size={14} color={t.tx} onPress={() => void signOut()}>سجّل خروج</TextButton>
+        <TextButton size={14} color={t.danger} onPress={() => { setProblem(false); setAsk(true); }}>احذف حسابي</TextButton>
+      </View>
+      {problem ? <Txt size={14} color={t.danger}>ما قدرنا نحذف الحساب. تأكد من النت وجرّب مرة ثانية.</Txt> : null}
+      <Dialog visible={ask} title="تحذف حسابك؟" body="ينحذف حسابك وكل اللي محفوظ فيه على طول، وتطلع من حلقاتك. ما نقدر نرجّعه. قراءتك على هالجوال تبقى."
+        confirm="احذف حسابي" cancel="لا، خلّه" onCancel={() => setAsk(false)}
+        onConfirm={() => { setAsk(false); void deleteAccount().then((ok) => setProblem(!ok)); }} />
+    </View>
+  );
 }
 
 function LinkRow({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) {

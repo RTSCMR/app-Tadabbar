@@ -13,8 +13,9 @@ import { I18nManager, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { startAccount } from '@/data/account';
 import { useStore } from '@/data/store';
-import { circlesEnabled } from '@/data/supabase';
+import { online } from '@/data/supabase';
 import { night, useTheme, useThemeName } from '@/theme';
 
 /** react-native-web resolves start/end from this prop, not from the document. React Native has no such prop. */
@@ -51,6 +52,8 @@ export default function RootLayout() {
   const t = useTheme();
   const name = useThemeName();
 
+  // After the phone's own reading has loaded, so a sync never runs against an empty phone.
+  useEffect(() => { if (hydrated) startAccount(); }, [hydrated]);
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: night.bg }} />;
 
@@ -72,9 +75,10 @@ export default function RootLayout() {
               <Stack.Screen name="add-book" options={{ presentation: 'modal' }} />
               <Stack.Screen name="finish/[id]" />
             </Stack.Protected>
-            <Stack.Protected guard={onboarded && circlesEnabled}>
+            <Stack.Protected guard={onboarded && online}>
               <Stack.Screen name="circles/index" />
               <Stack.Screen name="circles/[id]" />
+              <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
             </Stack.Protected>
           </Stack>
         </View>
