@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 
 /**
- * Set per build profile in eas.json, or in .env.local while developing. Both values are public by
+ * Set per build profile in eas.json, or in .env.development for `expo start`. Both values are public by
  * design: what they can reach is limited by the rules in supabase/migrations. Never put a secret key here.
  * A build without them has no accounts or circles, and never contacts the server.
  */

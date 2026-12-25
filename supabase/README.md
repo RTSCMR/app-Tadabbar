@@ -38,4 +38,4 @@
 - `circle_members.page` is written by the server only. It follows the reader's page in `shelf`, scaled to the circle's edition.
 - `circle_ranking` works points out from synced sessions and replies, and checks the page limits again. Phones never send points.
 - `reader_settings`, `shelf`, `sessions` and `notes` are each reader's own copy of what is on their phone. Merging is in `src/domain/sync.ts`. Page photos are not uploaded.
-- The URL and publishable key are in the `preview` profile of `eas.json`. `production` has none, so store builds show no circles or accounts until 1.1. For local work, put both in `.env.local`.
+- The URL and publishable key are in the `preview` profile of `eas.json`. `production` has none, so store builds show no circles or accounts until 1.1. `.env.development` holds both for `npx expo start`.
