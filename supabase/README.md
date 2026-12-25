@@ -27,6 +27,19 @@
 
 للتجربة في Expo Go أضف `host.exp.Exponent`، و**احذفه قبل النشر**: وجوده يخلي السيرفر يقبل دخول آبل من أي تطبيق يشتغل داخل Expo Go.
 
+## إلغاء ربط Apple عند حذف الحساب
+
+Apple تطلب إننا نلغي الربط لما القارئ يحذف حسابه. الدالة `functions/revoke-apple` تسوي هالشي، وتحتاج مفتاح من حساب المطور (مرة وحدة):
+
+1. في [Apple Developer](https://developer.apple.com/account/resources/authkeys/list): ‏Keys ثم +، وفعّل **Sign in with Apple** واختر `store.tadabbar.app`. نزّل ملف `.p8`. ينزل مرة وحدة بس، فاحفظه في مكان آمن.
+2. في Supabase: ‏Edge Functions ثم Secrets، أضف:
+   - `APPLE_PRIVATE_KEY`: محتوى ملف `.p8` كامل.
+   - `APPLE_KEY_ID`: رقم المفتاح.
+   - `APPLE_TEAM_ID`: رقم الفريق، من صفحة Membership.
+3. انشر الدالة: `npx supabase functions deploy revoke-apple --project-ref puatwhuehewtptymngzb`
+
+المفتاح سري، لا تحطه في الريبو ولا ترسله في محادثة. بدونه الحساب ينحذف عادي، والتطبيق يشرح للقارئ كيف يلغي الربط بنفسه من إعدادات الآيفون.
+
 ## راجع البلاغات
 
 الرد اللي يبلّغ عنه 3 قرّاء يختفي عن الكل لين تراجعه. آبل تطلب التصرف خلال 24 ساعة.
@@ -44,4 +57,4 @@
 - `circle_members.page` is written by the server only. It follows the reader's page in `shelf`, scaled to the circle's edition.
 - `circle_ranking` works points out from synced sessions and replies, and checks the page limits again. Phones never send points.
 - `reader_settings`, `shelf`, `sessions` and `notes` are each reader's own copy of what is on their phone. Merging is in `src/domain/sync.ts`. Page photos are not uploaded.
-- The URL and publishable key are in the `preview` profile of `eas.json`. `production` has none, so store builds show no circles or accounts until 1.1. `.env.development` holds both for `npx expo start`.
+- The URL and publishable key are in the `preview` and `production` profiles of `eas.json`. Store version 1.0 was built without them. `.env.development` holds both for `npx expo start`.

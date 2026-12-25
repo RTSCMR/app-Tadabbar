@@ -1,6 +1,6 @@
 import type { AuthError, User } from '@supabase/supabase-js';
 import * as Apple from 'expo-apple-authentication';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
 import { Circle, isCircleFor } from '@/domain/circles';
 import type { DayKey } from '@/domain/dates';
@@ -13,7 +13,7 @@ import { supabase } from './supabase';
 import type { ShelfStatus } from './types';
 
 interface AccountState {
-  user: { id: string; email: string } | null;
+  user: { id: string; email: string; /** Made with Sign in with Apple. */ apple: boolean } | null;
   syncing: boolean;
   /** The last sync did not get through. It is tried again on the next change, or when the app opens. */
   failed: boolean;
@@ -77,7 +77,7 @@ async function arrive(user: User): Promise<SignInError | null> {
   return null;
 }
 
-const enter = (u: User) => useAccount.setState({ user: { id: u.id, email: u.email ?? '' }, failed: false });
+const enter = (u: User) => useAccount.setState({ user: { id: u.id, email: u.email ?? '', apple: !!u.app_metadata?.providers?.includes('apple') }, failed: false });
 
 /** Leaves the reading on the phone. Signing back in picks up where it stopped. */
 export async function signOut() {
@@ -86,14 +86,39 @@ export async function signOut() {
   void loadCircles(true);
 }
 
-/** Removes the account and everything in it from the server. The reading on this phone stays. */
-export async function deleteAccount(): Promise<boolean> {
-  if (!supabase) return false;
-  const { error } = await supabase.rpc('delete_my_account');
-  if (error) return false;
-  useStore.setState({ ownerId: null, deletedFaidas: [] });
-  await signOut();
-  return true;
+let deleting = false;
+
+/** Asks Apple to forget the app, which it does only with a fresh approval from the reader. */
+async function unlinkApple(): Promise<'cancelled' | boolean> {
+  if (Platform.OS !== 'ios' || !(await Apple.isAvailableAsync())) return false;
+  try {
+    const { authorizationCode: code } = await Apple.signInAsync();
+    const { data } = await supabase!.functions.invoke('revoke-apple', { body: { code } });
+    return !!data?.revoked;
+  } catch (e) {
+    return (e as { code?: string }).code === 'ERR_REQUEST_CANCELED' ? 'cancelled' : false;
+  }
+}
+
+/**
+ * Removes the account and everything in it from the server. The reading on this phone stays.
+ * 'stillLinked': it is gone, but Apple still lists the app and only the reader can remove it from there.
+ */
+export async function deleteAccount(): Promise<'deleted' | 'stillLinked' | 'cancelled' | 'failed'> {
+  const { user } = useAccount.getState();
+  if (!supabase || !user) return 'failed';
+  deleting = true;
+  try {
+    const unlinked = user.apple ? await unlinkApple() : true;
+    if (unlinked === 'cancelled') return 'cancelled';
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) return 'failed';
+    useStore.setState({ ownerId: null, deletedFaidas: [] });
+    await signOut();
+    return unlinked ? 'deleted' : 'stillLinked';
+  } finally {
+    deleting = false;
+  }
 }
 
 /** Erases this phone. Signed in or not, the account itself is untouched. */
@@ -264,6 +289,8 @@ export function startAccount() {
     void loadCircles(true);
   }).catch(() => {});
   client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') useAccount.setState({ user: null }); });
+  // The reader removed the app from their Apple ID settings.
+  if (Platform.OS === 'ios') Apple.addRevokeListener(() => { if (!deleting && useAccount.getState().user?.apple) void signOut(); });
 
   AppState.addEventListener('change', (state) => {
     if (state !== 'active') { client.auth.stopAutoRefresh(); return; }

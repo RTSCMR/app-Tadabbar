@@ -1,10 +1,10 @@
 import * as Apple from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { ReactNode, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { sendCode, SignInError, signInWithApple, verifyCode } from '@/data/account';
 import { CATALOG } from '@/data/catalog';
-import { PRIVACY_URL } from '@/data/links';
+import { PRIVACY_URL, TERMS_URL } from '@/data/links';
 import { digitsOnly } from '@/domain/arabic';
 import { fonts, radius, useTheme, useThemeName } from '@/theme';
 import { LinkButton, PrimaryButton, SecondaryButton, TextButton } from './Buttons';
@@ -140,12 +140,14 @@ export function SignIn({ why, onSkip, onBack, onDone }: {
         {onSkip ? <TextButton color={t.tx} onPress={onSkip}>أكمّل بدون حساب</TextButton> : null}
       </View>
       {note}
-      <Pressable accessibilityRole="link" hitSlop={10} onPress={() => { WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {}); }}>
-        <Meta size={13} center>بالمتابعة توافق على <Txt size={13} weight={700}>سياسة الخصوصية</Txt></Meta>
-      </Pressable>
+      <Meta size={13} center>بالمتابعة توافق على <Page url={TERMS_URL}>شروط الاستخدام</Page> و<Page url={PRIVACY_URL}>سياسة الخصوصية</Page></Meta>
     </Screen>
   );
 }
+
+const Page = ({ url, children }: { url: string; children: string }) => (
+  <Txt size={13} weight={700} accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => { WebBrowser.openBrowserAsync(url).catch(() => {}); }}>{children}</Txt>
+);
 
 const SHELF = [['atomic', 50, 172, 17], ['granada', 58, 198, 19], ['ibn', 54, 184, 17], ['alchemist', 38, 150, 15], ['subtle', 44, 164, 15], ['bamboo', 48, 186, 17]] as const;
 

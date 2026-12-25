@@ -14,7 +14,11 @@
     },
     "production": {
       "autoIncrement": true,
-      "channel": "production"
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://puatwhuehewtptymngzb.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_GRbT_CBEj5xxUBjka55V0g_gka8zll7"
+      }
     }
   },
   "submit": {

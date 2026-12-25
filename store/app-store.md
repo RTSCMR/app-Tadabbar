@@ -1,23 +1,26 @@
-# تدبّر: ملف الإرسال لـ App Store (النسخة 1.0.0)
+# تدبّر: ملف الإرسال لـ App Store (تحديث 1.1.0)
 
-كل اللي تحتاجه في App Store Connect، جاهز للنسخ. القرار الأساسي: النسخة 1.0 كلها على الجهاز، بدون حسابات ولا سيرفر لنا (سيرفر Expo للتحديثات فقط). Supabase والتحديات في 1.1 (آخر الملف).
+كل اللي تحتاجه في App Store Connect لتحديث 1.1، جاهز للنسخ. الجديد فيه: التصميم الجديد، والحسابات، والحلقات. النسخة 1.0 المنشورة ما فيها حسابات.
 
 ---
 
-## 1. قبل ما ترسل (لازم بالترتيب)
+## 1. قبل ما ترسل (بالترتيب)
 
-- [x] **موقع Vercel منشور** (القسم 9). افتح هالروابط من جوالك، **وأنت مو مسجّل دخول في Vercel**، وتأكد إنها تفتح بدون صفحة دخول:
+- [ ] **مفتاح Apple** لإلغاء الربط عند حذف الحساب، ونشر الدالة `revoke-apple`. الخطوات في `supabase/README.md`.
+- [ ] **احذف `host.exp.Exponent`** من Client IDs حق Apple في Supabase، بعد ما تخلص التجربة في Expo Go.
+- [ ] **اقرأ الشروط والخصوصية** في `site/terms.html` و`site/privacy.html` وتأكد إنك موافق على كل اللي فيها.
+- [ ] **انشر الموقع** (القسم 9)، وافتح هالروابط من جوالك وأنت مو مسجّل دخول في Vercel:
+  - https://tadabbar-app.vercel.app/terms
   - https://tadabbar-app.vercel.app/privacy
   - https://tadabbar-app.vercel.app/support
-- [ ] **الإيميل** `customerservice@tadabbar.store` يستقبل رسائل فعلًا. آبل ممكن تراسلك عليه.
-- [ ] **جرّب على آيفون حقيقي** (Expo Go أو TestFlight):
-  - صلاحية الكاميرا: اسمح، ثم ارفض، ثم «افتح الإعدادات».
-  - مسح باركود كتاب حقيقي.
-  - إرفاق صورة صفحة من الكاميرا ومن الصور.
-  - تسكير التطبيق وفتحه: البيانات والصور باقية.
-  - «مسح بياناتي من هالجهاز».
-- [ ] **لقطات الشاشة** من استخدام حقيقي (القسم 6).
-- [ ] **بعد القبول:** حط رابط App Store في `site/index.html` مكان التعليق `APP_STORE_LINK`.
+- [ ] **خطة Supabase:** المشروع على الخطة المجانية، وتوقف المشروع إذا قل نشاطه، وما فيها نسخ احتياطي. راجع [الأسعار](https://supabase.com/pricing) قبل الإطلاق.
+- [ ] **جرّب من TestFlight** على آيفون حقيقي:
+  - حدّث فوق نسخة 1.0 وفيها كتب وفوائد، وتأكد إنها باقية.
+  - سجّل بـ Apple، وبالإيميل، وبدون حساب.
+  - انضم لحلقة، واكتب رد، وبلّغ، واحظر.
+  - احذف الحساب. لازم يختفي تدبّر من إعدادات الآيفون ← اسمك ← تسجيل الدخول باستخدام Apple.
+- [ ] **لقطات شاشة جديدة** (القسم 6)، لأن الشكل تغيّر.
+- [ ] **حلقة منشورة** ومفتوحة للانضمام وقت المراجعة.
 
 ---
 
@@ -68,8 +71,19 @@
 هدفك
 حدد كم دقيقة تقرأ في اليوم، وكم كتاب تبي تخلص هالسنة، وتابع وش أنجزت.
 
-خصوصيتك
-ما فيه حسابات ولا تسجيل دخول. كتبك وفوائدك وصورك تبقى على جهازك، وما نرفعها لأي مكان.
+اقرأ مع غيرك
+انضم لحلقة على كتاب، وشف ترتيبك فيها. في الطريق محطات نقاش، وكل محطة تنفتح لما توصل صفحتها، فما أحد يحرق عليك الكتاب.
+
+حسابك اختياري
+بدون حساب، قراءتك تبقى على جهازك. ومعه ترجع لك كتبك وجلساتك وفوائدك على أي جوال. صور الصفحات ما نرفعها أبدًا. وتقدر تحذف حسابك من داخل التطبيق.
+```
+
+**What's New (وش الجديد في 1.1):**
+
+```
+شكل جديد: كل كتاب له لونه.
+حسابك: سجّل وترجع لك قراءتك لو غيّرت جوالك. التسجيل اختياري.
+الحلقات: اقرأ كتاب مع غيرك، وناقشه في محطات تنفتح لك لما توصلها.
 ```
 
 ---
@@ -85,9 +99,9 @@
 
 ---
 
-## 4. التصنيف العمري (Age Rating): النتيجة 4+
+## 4. التصنيف العمري (Age Rating)
 
-جاوب **None / No** على كل البنود:
+تغيّر عن 1.0 لأن القرّاء يشوفون كلام بعض. غيّر بند User-Generated Content، وApp Store Connect يحسب العمر من إجاباتك. الباقي **None / No**:
 
 | البند | الإجابة | السبب |
 |---|---|---|
@@ -101,37 +115,34 @@
 | Alcohol, Tobacco, or Drug Use | None | |
 | Simulated Gambling | None | |
 | Sexual Content or Nudity | None | |
-| Contests | None | |
+| Contests | None | الترتيب في الحلقة نقاط بس، بدون جوائز |
 | Unrestricted Web Access | **No** | الروابط الوحيدة صفحات الخصوصية والدعم، وتفتح في متصفح داخلي ثابت. ما فيه متصفح حر |
-| User-Generated Content | **No** | الفوائد خاصة على جهاز المستخدم، وما يشوفها أحد غيره |
-| Messaging and Chat | No | |
+| User-Generated Content | **Yes** | ردود محطات النقاش يشوفها أعضاء الحلقة. فيه فلترة وإبلاغ وحظر |
+| Messaging and Chat | No | ما فيه رسائل خاصة ولا محادثة مباشرة |
 | Advertising | No | |
 | Parental Controls / Age Assurance | No | |
 | Made for Kids | **No** | لا تختار Kids Category |
 
 ---
 
-## 5. App Privacy (Nutrition Labels): بيانات EAS Update فقط
+## 5. App Privacy (Nutrition Labels)
 
-التطبيق صار فيه `expo-updates`، وهو يسأل سيرفر Expo عن التحديثات. حسب [توثيق Expo](https://docs.expo.dev/eas-update/store-privacy-declarations/)، جاوب بـ **Yes, we collect data from this app**، واختر نوعين فقط:
+جاوب بـ **Yes, we collect data from this app**، واختر هذي الأنواع:
 
-| النوع | الغرض | مرتبط بالهوية؟ | للتتبع؟ |
-|---|---|---|---|
-| Device ID (رقم عشوائي) | App Functionality، Analytics | لا | لا |
-| Crash Data | App Functionality | لا | لا |
+| النوع في App Store Connect | وش هو عندنا | الغرض | مرتبط بالهوية؟ | للتتبع؟ |
+|---|---|---|---|---|
+| Contact Info: Email Address | إيميل الحساب | App Functionality | **نعم** | لا |
+| Contact Info: Name | الاسم اللي يشوفه أعضاء الحلقة | App Functionality | **نعم** | لا |
+| Identifiers: User ID | رقم الحساب | App Functionality | **نعم** | لا |
+| User Content: Other User Content | الكتب والجلسات والفوائد والردود | App Functionality | **نعم** | لا |
+| Identifiers: Device ID | رقم عشوائي لتحديثات Expo | App Functionality، Analytics | لا | لا |
+| Diagnostics: Crash Data | أخطاء تشغيل التحديثات | App Functionality | لا | لا |
 
-غير كذا ما ينجمع شي.
+آخر نوعين من [توثيق Expo](https://docs.expo.dev/eas-update/store-privacy-declarations/). نفس الجدول مكتوب في `privacyManifests` داخل `app.json`، فلو غيّرت واحد غيّر الثاني.
 
-**التبرير** (تحققت منه في الكود):
-
-- ما فيه حسابات، ولا تحليلات، ولا إعلانات، ولا أي SDK يتتبع. وما فيه ATT، لأنه ما فيه تتبع أصلًا.
-- كل البيانات (الكتب، الجلسات، الفوائد، الصور) محفوظة محليًا: AsyncStorage، والصور في مجلد Documents داخل التطبيق.
-- **البحث عن كتاب:** الاسم أو رقم الـ ISBN يروح مباشرة من الجهاز لـ Google Books API عشان يرجع بيانات الكتاب.
-  - ما يمر على سيرفر لنا، وما نحفظه، وما يرتبط بهوية.
-  - تعريف آبل لـ «Collect» هو نقل البيانات من الجهاز بطريقة تسمح لك أو لشريكك بالوصول لها لفترة أطول من خدمة الطلب لحظيًا. وهذا ما ينطبق هنا.
-- **المشاركة:** تفتح Share Sheet الأصلي، والمستخدم يختار وين يرسل. ما نستقبل شي.
-
-> إذا أضفت Supabase أو أي تحليلات في 1.1، لازم تحدّث هذا القسم وصفحة الخصوصية قبل الإرسال.
+- **صور الصفحات** ما تنرفع، فلا تختار Photos.
+- **البحث عن كتاب** يروح من الجهاز لـ Google Books بدون هوية، وما نحفظه.
+- ما فيه إعلانات ولا أدوات تحليل ولا تتبّع، فما نحتاج ATT.
 
 ---
 
@@ -152,12 +163,13 @@
 2. **الجلسة:** المؤقت شغال.
 3. **سجّل جلستك:** الصفحة وفائدة مكتوبة.
 4. **النتيجة:** الصفحات والسلسلة.
-5. **مكتبتي:** كتب تقرأها وكتب موقوفة.
-6. **أنا:** الإحصائيات والهدف.
+5. **الحلقة:** الترتيب ومحطات النقاش.
+6. **مكتبتي:** كتب تقرأها وكتب موقوفة.
 
 **ممنوع (2.3):**
 
-- شاشات أو مميزات مو موجودة: لا تحديات، ولا ربع، ولا تذكير.
+- شاشات أو مميزات مو موجودة: لا تذكير، ولا تحديات بين الأصدقاء، ولا تبادل فوائد.
+- أسماء أو ردود قرّاء حقيقيين بدون إذنهم.
 - إطار آيفون مرسوم فيه أزرار غير حقيقية.
 - لقطات من الويب.
 
@@ -165,26 +177,28 @@
 
 ## 7. App Review Information
 
-- **Sign-in required:** لا. اترك Demo Account فاضي.
+- **Sign-in required:** لا. التطبيق يشتغل بدون حساب، والمراجع يقدر يسجّل بـ Apple في ثواني.
+- **الحساب التجريبي:** الدخول برمز على الإيميل، يعني ما فيه كلمة سر نعطيها للمراجع. الملاحظات تحت تشرح له يدخل بـ Apple. لو طلبت Apple حساب جاهز، نجهّز واحد وقتها.
 - **Contact:** اسمك، رقمك، و`customerservice@tadabbar.store`.
 - **Notes** (بالإنجليزي، انسخها كما هي):
 
 ```
 Thank you for reviewing Tadabbar (تدبّر), an Arabic reading-habit app.
 
-NO ACCOUNT NEEDED. There is no sign-in, no server and no user accounts. All data (books, reading sessions, notes and page photos) is stored only on the device. "Me > مسح بياناتي من هالجهاز" erases everything.
+NEW IN 1.1: a new design, optional accounts, and public reading circles with moderated discussions.
 
-HOW TO TEST (about 2 minutes):
-1. Tap "ابدأ" (Start), pick any book, tap "التالي" (Next), type a name and tap "ابدأ أول جلسة" (Start first session).
-2. The reading timer starts. Tap "أنهيت الجلسة" (Finished), enter the page you reached (e.g. 10), optionally write a note and attach a page photo, then "احفظ الجلسة" (Save).
-3. You will see the result screen and the streak. The Library tab ("مكتبتي") shows progress; open a book to pause/resume it.
-4. Add a book: Library > "أضف كتاب" (Add book). You can scan the ISBN barcode on the back of any printed book, search by title (e.g. "Atomic Habits" or ISBN 9780735211292), or add it manually.
+ACCOUNTS ARE OPTIONAL. Every personal reading feature works without one: tap "أكمّل بدون حساب" (Continue without an account). An account is needed only to sync to another phone and to join a circle. There is no password: use Sign in with Apple, or "كمّل بالإيميل" (Continue with email) and enter the code we send to that address.
 
-PERMISSIONS: The camera is requested only when the user taps "scan barcode" or "photograph page". Photo library access uses the system picker. If permission is denied, the app explains why and offers Settings or manual entry. No microphone, location, contacts or tracking.
+HOW TO TEST:
+1. Tap "ابدأ" (Start). Use Sign in with Apple, or continue without an account.
+2. Pick a book, tap "التالي" (Next), type a name, tap "ابدأ أول جلسة" (Start first session). Tap "أنهيت الجلسة" (Finished), enter the page you reached, then "احفظ الجلسة" (Save).
+3. Circles: open the "التحديات" (Challenges) tab, choose a circle, tap "انضم للحلقة" (Join). Each discussion opens once you log a session that reaches its page.
 
-NETWORK: Book search uses the public Google Books API directly from the device; nothing is sent to our own servers (we have none). The app also checks Expo's update service (EAS Update) for bug-fix updates, with a random install ID and no personal data. Everything else works offline.
+USER-GENERATED CONTENT (1.2): replies in circle discussions are the only content other users see. The terms, with no tolerance for abusive content, are linked where users sign up. Links and a list of offensive words are refused before posting. The menu on each reply reports it (hidden for that user at once, for everyone after 3 reports) or blocks its author. We act on reports within 24 hours. Contact: customerservice@tadabbar.store
 
-NATIVE FEATURES: native camera barcode scanning, photo capture and picker, on-device file storage, haptics, the system share sheet, and native navigation with right-to-left Arabic layout.
+ACCOUNT DELETION (5.1.1(v)): Me tab "أنا" > "احذف حسابي" (Delete my account). It is immediate, removes all server data, and revokes the Sign in with Apple token.
+
+PERMISSIONS: The camera is requested only when the user taps "scan barcode" or "photograph page". Page photos stay on the device. No microphone, location, contacts or tracking.
 
 No payments, no ads, no third-party analytics, no AI features.
 ```
@@ -197,10 +211,11 @@ No payments, no ads, no third-party analytics, no AI features.
 
 ---
 
-## 9. موقع Vercel (منشور)
+## 9. موقع Vercel
 
 - المشروع: `tadabbar-app` في فريق Vercel حقك. الرابط: https://tadabbar-app.vercel.app
 - حماية Vercel (تسجيل الدخول) **مطفية** لهالمشروع، عشان المراجع يفتح الصفحات بدون حساب.
+- النسخة المنشورة حاليًا تخص 1.0. انشر الصفحات الجديدة قبل ما ترسل 1.1.
 - الموقع انرفع كملفات مباشرة، لأن حساب Vercel مو مربوط بـ GitHub. يعني **أي تعديل على مجلد `site/` ما ينشر تلقائيًا**.
 - عشان يصير النشر تلقائي مع كل push:
   1. ثبّت GitHub integration في Vercel: Settings ← Git.
@@ -210,86 +225,28 @@ No payments, no ads, no third-party analytics, no AI features.
 
 ## 10. البناء والإرسال (EAS)
 
-تحتاج **Apple Developer Program** (99$ سنويًا) بنفس حساب Apple ID.
-
-**1. سجّل الدخول في EAS:**
-
-```bash
-npx eas-cli@latest login
-```
-
-**2. اربط المشروع.** هذي مرة وحدة، وتضيف `projectId` في `app.json`:
-
-```bash
-npx eas-cli@latest init
-```
-
-**3. ابنِ نسخة الإنتاج.** EAS يسألك عن حساب آبل ويسوي الشهادات تلقائيًا:
+من مجلد المشروع:
 
 ```bash
 npx eas-cli@latest build -p ios --profile production
-```
-
-**4. ارفع البناء لـ App Store Connect:**
-
-```bash
 npx eas-cli@latest submit -p ios --latest
 ```
 
-**5. TestFlight وبعدها المراجعة:**
+بعدها في App Store Connect:
 
-- جرّب البناء من TestFlight على جوالك. هذي أول مرة تشتغل فيها نسخة الإنتاج الحقيقية.
-- عبّي الأقسام 2 إلى 8.
-- اختر البناء واضغط **Add for Review**.
+1. سوّ إصدار جديد رقمه **1.1.0**.
+2. جرّب البناء من TestFlight (القسم 1).
+3. عبّي الأقسام 2 إلى 7، واختر البناء، واضغط **Add for Review**.
 
 ملاحظات:
 
-- رقم البناء (Build Number) يزيد تلقائيًا (`autoIncrement`)، ومحفوظ عند EAS (`appVersionSource: remote`).
-- لتحديث لاحق، غيّر `version` في `app.json` (مثلًا `1.0.1`).
+- تسجيل الدخول بـ Apple فيه كود أصلي، فما ينفع يوصل لنسخة 1.0 بتحديث `eas update`. رقم الإصدار الجديد يمنع هالشي، لأن `runtimeVersion` مربوط فيه.
+- رقم البناء (Build Number) يزيد تلقائيًا ومحفوظ عند EAS.
+- لو Apple طلبت تفعيل Sign in with Apple للـ App ID، خلّ EAS يفعّله لما يسألك وقت البناء.
 
 ---
 
-## 11. وش انفحص في هالجولة
+## 11. بعد القبول
 
-**تم:**
-
-- أيقونة خاصة بدل أيقونة Expo.
-- إخفاء المميزات اللي ما تشتغل، وكودها محفوظ في `src/later/`:
-  - تبويب التحديات.
-  - «عندي حساب».
-  - خطوة الربع.
-  - خيارات الظهور.
-  - التذكير.
-- رسائل واضحة لرفض الصلاحيات وانقطاع النت.
-- حفظ الصور داخل التطبيق بدل الكاش.
-- Privacy Manifest.
-- إلغاء صلاحية المايك.
-- روابط الخصوصية والدعم داخل التطبيق.
-
-**ما يقدر ينفحص إلا على جهاز:**
-
-- صلاحيات iOS الحقيقية.
-- الكاميرا والباركود.
-- بقاء الصور بعد إعادة التشغيل.
-- نشر Vercel.
-
----
-
-## 12. لما تجي 1.1 (Supabase + التحديات)
-
-إضافة حسابات ومحتوى مشترك تفرض شروط جديدة من آبل. جهّزها مع الميزة نفسها، مو بعدها:
-
-- **حساب تجريبي** للمراجع في App Review Information (2.1).
-- **حذف الحساب من داخل التطبيق**، مع كل بياناته على السيرفر (5.1.1(v)).
-- **Sign in with Apple** إذا أضفت دخول Google أو غيره (4.8).
-- **التحديات والحلقات** فيها محتوى من المستخدمين يشوفه غيرهم (1.2). تحتاج:
-  - شروط استخدام يوافق عليها المستخدم.
-  - إبلاغ عن محتوى.
-  - حظر مستخدم.
-  - فلترة.
-  - تواصل للرد خلال 24 ساعة.
-- **التذكير:** طلب صلاحية الإشعارات وقت تفعيله بس، مو أول ما يفتح التطبيق.
-- **تحديث App Privacy:** بيانات الحساب (Contact Info، User ID)، وUser Content، وغيرها.
-- **تحديث صفحة الخصوصية** و`PrivacyInfo` لو أضفت SDK جديد.
-
-التفاصيل والملفات المؤجلة في `src/later/README.md`.
+- راجع البلاغات كل يوم (`supabase/README.md`). ما فيه تنبيه تلقائي للحين، وإحنا كاتبين إننا نرد خلال 24 ساعة.
+- حط رابط App Store في `site/index.html` مكان التعليق `APP_STORE_LINK`.
