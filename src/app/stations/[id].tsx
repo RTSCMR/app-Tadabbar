@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import * as WebBrowser from 'expo-web-browser';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import {
-  Avatar, Between, BookPanel, Card, Dialog, Field, H1, H2, IconButton, IconMore, Meta, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, Toast, TopBar, Txt,
+  Avatar, Between, BookPanel, Card, Dialog, Field, H1, H2, IconButton, IconMore, Meta, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, TextButton, Toast, TopBar, Txt,
 } from '@/components';
 import { sync } from '@/data/account';
 import { fetchStations, useCircles } from '@/data/circles';
+import { TERMS_URL } from '@/data/links';
 import { agreeReply, blockReader, deleteReply, fetchReplies, postReply, ReplyError, reportReply, ReportReason } from '@/data/discussion';
 import { useStore } from '@/data/store';
 import { ltr } from '@/domain/arabic';
@@ -85,6 +87,7 @@ function Locked({ circle, station }: { circle: Circle; station: Station }) {
 }
 
 function Discussion({ head, circle, station }: { head: React.ReactNode; circle: Circle; station: Station }) {
+  const t = useTheme();
   const [replies, setReplies] = useState<Reply[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState('');
@@ -93,6 +96,7 @@ function Discussion({ head, circle, station }: { head: React.ReactNode; circle: 
   const [about, setAbout] = useState<Reply | null>(null);
   const [asking, setAsking] = useState(false);
   const [toast, setToast] = useState('');
+  const [terms, setTerms] = useState(false);
 
   const load = useCallback(async () => {
     const r = await fetchReplies(station.id);
@@ -108,6 +112,8 @@ function Discussion({ head, circle, station }: { head: React.ReactNode; circle: 
 
   const first = !!replies && !replies.some((r) => r.is_me);
   const send = async () => {
+    // Apple asks readers to agree to the terms before they post anything others can see.
+    if (!useStore.getState().termsAcceptedAt) { setTerms(true); return; }
     setBusy(true);
     setProblem(null);
     const e = await postReply(station.id, text.trim());
@@ -161,6 +167,17 @@ function Discussion({ head, circle, station }: { head: React.ReactNode; circle: 
           <Meta center>{first ? `أول رد لك هنا بـ${ltr('5')} نقاط. ` : ''}الردود يشوفها أعضاء الحلقة اللي وصلوا. اختلف مع الرأي، مو مع صاحبه.</Meta>
         </View>
       </Screen>
+
+      <Dialog visible={terms} title="قبل أول رد" cancel="رجوع" onCancel={() => setTerms(false)}
+        confirm="أوافق، وأرسل" onConfirm={() => { useStore.getState().acceptTerms(); setTerms(false); void send(); }}
+        body={(
+          <View style={{ gap: 10 }}>
+            <Meta size={15}>الردود يشوفها غيرك، فاتفقنا على هالشي:</Meta>
+            <Meta size={15}>ما فيه إساءة ولا سب ولا تحرش ولا محتوى خادش أو كراهية، ولا إعلانات ولا روابط مزعجة.</Meta>
+            <Meta size={15}>أي رد يخالف ينحذف، وصاحبه ممكن ينمنع من الحلقات. نراجع البلاغات خلال 24 ساعة.</Meta>
+            <TextButton color={t.tx} onPress={() => { WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {}); }}>اقرأ شروط الاستخدام كاملة</TextButton>
+          </View>
+        )} />
 
       <Dialog visible={asking} title={about?.is_me ? 'ردك' : `رد ${about ? readerName(about) : ''}`} cancel="رجوع" onCancel={() => setAsking(false)}
         body={about ? (about.is_me ? (

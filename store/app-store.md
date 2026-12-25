@@ -20,7 +20,8 @@
   - انضم لحلقة، واكتب رد، وبلّغ، واحظر.
   - احذف الحساب. لازم يختفي تدبّر من إعدادات الآيفون ← اسمك ← تسجيل الدخول باستخدام Apple.
 - [ ] **لقطات شاشة جديدة** (القسم 6)، لأن الشكل تغيّر.
-- [ ] **حلقة منشورة** ومفتوحة للانضمام وقت المراجعة.
+- [ ] **حلقة مميّزة منشورة** ومفتوحة للانضمام وقت المراجعة، وفيها محطة قريبة من بداية الكتاب وردود، عشان المراجع يشوف النقاش.
+- [ ] **مفتاح Resend للبلاغات** محفوظ في Vault باسم `resend_api_key`، عشان يوصلك إيميل لما يجي بلاغ.
 
 ---
 
@@ -76,6 +77,16 @@
 
 حسابك اختياري
 بدون حساب، قراءتك تبقى على جهازك. ومعه ترجع لك كتبك وجلساتك وفوائدك على أي جوال. صور الصفحات ما نرفعها أبدًا. وتقدر تحذف حسابك من داخل التطبيق.
+```
+
+**الوصف الإنجليزي:** بدّل فقرة PRIVATE BY DESIGN في صفحة المتجر بهذي:
+
+```
+CIRCLES
+Join a circle reading the same book, follow the ranking, and share your take at each station of the book.
+
+OPTIONAL ACCOUNT
+Use Tadabbar without an account and everything stays on your device. Create one to keep your reading and notes across phones. You can delete it anytime.
 ```
 
 **What's New (وش الجديد في 1.1):**
@@ -194,7 +205,7 @@ HOW TO TEST:
 2. Pick a book, tap "التالي" (Next), type a name, tap "ابدأ أول جلسة" (Start first session). Tap "أنهيت الجلسة" (Finished), enter the page you reached, then "احفظ الجلسة" (Save).
 3. Circles: open the "التحديات" (Challenges) tab, choose a circle, tap "انضم للحلقة" (Join). Each discussion opens once you log a session that reaches its page.
 
-USER-GENERATED CONTENT (1.2): replies in circle discussions are the only content other users see. The terms, with no tolerance for abusive content, are linked where users sign up. Links and a list of offensive words are refused before posting. The menu on each reply reports it (hidden for that user at once, for everyone after 3 reports) or blocks its author. We act on reports within 24 hours. Contact: customerservice@tadabbar.store
+USER-GENERATED CONTENT (1.2): replies in circle discussions are the only content other users see. The terms, with no tolerance for abusive content, are linked where users sign up and must be accepted before the first reply. Links and a list of offensive words are refused before posting. The menu on each reply reports it (hidden for that user at once, for everyone after 3 reports) or blocks its author. New reports email us, and we act on them within 24 hours from an admin panel that can remove replies and ban users. Contact: customerservice@tadabbar.store
 
 ACCOUNT DELETION (5.1.1(v)): Me tab "أنا" > "احذف حسابي" (Delete my account). It is immediate, removes all server data, and revokes the Sign in with Apple token.
 
@@ -248,5 +259,5 @@ npx eas-cli@latest submit -p ios --latest
 
 ## 11. بعد القبول
 
-- راجع البلاغات كل يوم من لوحة التحكم (`admin/`). ما فيه تنبيه تلقائي للحين، وإحنا كاتبين إننا نرد خلال 24 ساعة.
+- راجع البلاغات كل يوم من لوحة التحكم (`admin/`). يوصلك إيميل بالبلاغات الجديدة إذا مفتاح Resend محفوظ في Vault، وإحنا كاتبين إننا نرد خلال 24 ساعة.
 - حط رابط App Store في `site/index.html` مكان التعليق `APP_STORE_LINK`.
