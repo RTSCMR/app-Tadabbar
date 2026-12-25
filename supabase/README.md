@@ -13,9 +13,13 @@
 
 ## التسجيل بالإيميل
 
-التطبيق يطلب رمز، لكن قوالب Supabase ترسل رابط. من Authentication ثم Emails، خلّ `{{ .Token }}` في قالبي **Magic link** و**Confirm sign up**.
+التطبيق يطلب رمز، وقوالب Supabase الجاهزة ترسل رابط. والمشاريع المجانية الجديدة (من 3 يونيو 2026) ما تقدر تعدل القوالب إلا بعد ربط بريد خاص (SMTP). الترتيب:
 
-بريد Supabase الجاهز ما يرسل إلا لإيميلات أعضاء فريق المشروع، وعدد قليل في الساعة. قبل ما نفتح التسجيل للناس لازم SMTP خاص فينا.
+1. وثّق الدومين في Resend وسوّ مفتاح API للإرسال فقط.
+2. في Supabase: ‏Authentication ثم Email ثم SMTP Settings. ‏Host: `smtp.resend.com`، ‏Port: `465`، ‏Username: `resend`، والـPassword هو المفتاح. المفتاح سري، لا تحطه في الريبو.
+3. في قالبي **Magic link or OTP** و**Confirm sign up**، بدّل الرابط بـ `{{ .Token }}`.
+
+بدون SMTP خاص، Supabase ما يرسل إلا لإيميلات فريق المشروع.
 
 ## For developers
 
