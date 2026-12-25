@@ -35,6 +35,7 @@ function useHydrated() {
   const [done, setDone] = useState(useStore.persist.hasHydrated());
   useEffect(() => {
     const unsub = useStore.persist.onFinishHydration(() => setDone(true));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- it may have finished before we subscribed
     setDone(useStore.persist.hasHydrated());
     return unsub;
   }, []);

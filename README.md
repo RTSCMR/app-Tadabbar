@@ -15,10 +15,11 @@ npx expo start --web  # in the browser
 ## Checks
 
 ```bash
-npm run typecheck
-npm test
+npm run check     # types, lint and tests
 npm run test:db   # database access rules, on a local Postgres
 ```
+
+GitHub runs both on every pull request (`.github/workflows/checks.yml`).
 
 ## Structure
 

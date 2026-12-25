@@ -27,7 +27,7 @@ export default function Session() {
   const bookId = active?.bookId ?? currentId;
   const book = useStore((s) => (bookId ? s.books[bookId] : undefined));
   const entry = useStore((s) => (bookId ? s.shelf[bookId] : undefined));
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   // Start (or resume) the session when the screen opens; it survives the app being closed.
   useEffect(() => { if (!active && currentId) start(currentId); }, []); // eslint-disable-line react-hooks/exhaustive-deps
