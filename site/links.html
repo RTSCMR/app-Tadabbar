@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تدبّر: رفيقك في القراءة</title>
+<meta name="description" content="حمّل تطبيق تدبّر مجانًا، أو اطلب إضاءة القراءة من متجر تدبّر.">
+<meta property="og:title" content="تدبّر: رفيقك في القراءة">
+<meta property="og:description" content="كمّل كتابك، ولو انقطعت. حمّل التطبيق مجانًا، أو اطلب إضاءة القراءة.">
+<meta name="theme-color" content="#0A1024">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<style>
+  main.links{max-width:440px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:48px 22px}
+  .links .logo{height:56px;margin:0 auto 18px;display:block}
+  .links h1{font-size:26px;margin:0 0 4px}
+  .links .lead{margin:0 0 28px;font-size:16px}
+  .links a.go{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;border-radius:16px;padding:16px 20px;margin:0 0 14px;font-weight:800;font-size:19px;line-height:1.4;transition:transform .15s cubic-bezier(.23,1,.32,1)}
+  .links a.go:active{transform:scale(.97)}
+  .links a.go small{font-weight:600;font-size:14px;opacity:.8}
+  .links a.app{background:var(--am);color:var(--bg);box-shadow:0 6px 0 #D9CBB0}
+  .links a.store{background:var(--s1);color:var(--tx);border:1px solid var(--ln2,rgba(243,236,221,.16))}
+  .links footer{margin-top:28px}
+  .links footer a{color:var(--mu);text-decoration:none;margin:0 10px}
+  .ia{position:fixed;inset:0;background:rgba(5,8,20,.86);display:none;z-index:9;padding:22px}
+  .ia.on{display:block}
+  .ia .arrow{position:absolute;top:6px;left:22px;font-size:40px;line-height:1;color:var(--am)}
+  .ia .card{margin:64px auto 0;max-width:400px;background:var(--s1);border:1px solid rgba(243,236,221,.16);border-radius:18px;padding:22px;text-align:center}
+  .ia h2{font-size:21px;margin:0 0 10px}
+  .ia ol{text-align:right;margin:0 0 18px;padding:0 22px 0 0;font-size:17px;line-height:1.9}
+  .ia b{color:var(--am)}
+  .ia button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:13px 18px;width:100%;margin:0 0 10px;background:var(--am);color:var(--bg)}
+  .ia button.x{background:transparent;color:var(--mu);font-weight:600;margin:0}
+  .ia .alt{font-size:14px;color:var(--mu);margin:4px 0 12px}
+</style>
+</head>
+<body><main class="links">
+  <img class="logo" src="/logo.png" alt="تدبّر">
+  <h1>كمّل كتابك، ولو انقطعت.</h1>
+  <p class="lead">جلسات قراءة، وتحفظ وين وصلت ووش علق معك.</p>
+
+  <a class="go app" href="https://apps.apple.com/sa/app/%D8%AA%D8%AF%D8%A8-%D8%B1-%D8%B1%D9%81%D9%8A%D9%82%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%A1%D8%A9/id6848780686?l=ar">
+    حمّل تطبيق تدبّر
+    <small>مجانًا على App Store</small>
+  </a>
+
+  <a class="go store" href="https://tadabbar.store?utm_source=tiktok+account&amp;utm_medium=tik+tok+Organic+content&amp;utm_campaign=Organic+content+tiktok">
+    متجر تدبّر: إضاءة القراءة
+    <small>اقرأ بالليل بدون ما تزعج أحد</small>
+  </a>
+
+  <footer><a href="/support">الدعم</a><a href="/privacy">الخصوصية</a></footer>
+</main>
+<div class="ia" id="ia" role="dialog" aria-modal="true" aria-labelledby="iah">
+  <div class="arrow" aria-hidden="true">↖</div>
+  <div class="card">
+    <h2 id="iah">افتح الصفحة في Safari</h2>
+    <ol>
+      <li>اضغط <b>•••</b> فوق</li>
+      <li>اختر <b>افتح في المتصفح</b></li>
+      <li>اضغط «حمّل تطبيق تدبّر» من جديد</li>
+    </ol>
+    <button type="button" id="cp">انسخ الرابط</button>
+    <p class="alt">أو افتح App Store وابحث عن: <b>تدبّر</b></p>
+    <button type="button" class="x" id="cl">رجوع</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'';
+  var inApp=/BytedanceWebview|musical_ly|TikTok|Instagram|FBAN|FBAV|Snapchat|Twitter/i.test(ua);
+  if(!inApp)return;
+  var ia=document.getElementById('ia'),app=document.querySelector('a.app');
+  if(/Instagram|FBAN|FBAV/i.test(ua)){var a=ia.querySelector('.arrow');a.style.left='auto';a.style.right='22px';a.textContent='↗';}
+  app.addEventListener('click',function(e){e.preventDefault();ia.classList.add('on');});
+  document.getElementById('cl').onclick=function(){ia.classList.remove('on');};
+  document.getElementById('cp').onclick=function(){
+    var b=this,u=location.href;
+    function done(){b.textContent='تم النسخ، الصقه في Safari';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,fb);}else fb();
+    function fb(){var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(_){}t.remove();}
+  };
+})();
+</script>
+</body></html>
