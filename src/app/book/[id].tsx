@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
-import { BookCover, Card, Dialog, PrimaryButton, Progress, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
+import { BookCover, Card, CircleRow, Dialog, PrimaryButton, Progress, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
+import { useCircles } from '@/data/circles';
 import { pct, useStore } from '@/data/store';
 import { photoSrc } from '@/data/photos';
+import { isCircleFor } from '@/domain/circles';
 import { shortDate } from '@/domain/dates';
 import { useTheme } from '@/theme';
 
@@ -17,9 +19,11 @@ export default function BookDetail() {
   const sessions = useMemo(() => allSessions.filter((x) => x.bookId === id), [allSessions, id]);
   const notes = useMemo(() => allNotes.filter((f) => f.bookId === id), [allNotes, id]);
   const { setCurrent, pauseBook, resumeBook, removeFaida } = useStore.getState();
+  const { circles } = useCircles();
   const [askPause, setAskPause] = useState(false);
   if (!book || !entry) return null;
 
+  const bookCircles = circles?.filter((c) => isCircleFor(c, book)) ?? [];
   const minutes = sessions.reduce((a, s) => a + s.minutes, 0);
 
   return (
@@ -60,6 +64,13 @@ export default function BookDetail() {
           {entry.review ? <Txt size={14} color={t.tx2}>«{entry.review}»</Txt> : null}
         </Card>
       )}
+
+      {bookCircles.length ? (
+        <View style={{ gap: 12 }}>
+          <Txt size={20} weight={700} lh={1.35}>لهذا الكتاب حلقة عامة</Txt>
+          {bookCircles.map((c) => <CircleRow key={c.id} circle={c} />)}
+        </View>
+      ) : null}
 
       <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

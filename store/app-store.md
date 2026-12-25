@@ -1,6 +1,6 @@
 # تدبّر: ملف الإرسال لـ App Store (النسخة 1.0.0)
 
-كل اللي تحتاجه في App Store Connect، جاهز للنسخ. القرار الأساسي: النسخة 1.0 كلها على الجهاز، بدون حسابات ولا سيرفر. Supabase والتحديات في 1.1 (آخر الملف).
+كل اللي تحتاجه في App Store Connect، جاهز للنسخ. القرار الأساسي: النسخة 1.0 كلها على الجهاز، بدون حسابات ولا سيرفر لنا (سيرفر Expo للتحديثات فقط). Supabase والتحديات في 1.1 (آخر الملف).
 
 ---
 
@@ -111,9 +111,16 @@
 
 ---
 
-## 5. App Privacy (Nutrition Labels): **Data Not Collected**
+## 5. App Privacy (Nutrition Labels): بيانات EAS Update فقط
 
-في App Privacy، جاوب على «Do you or your third-party partners collect data from this app?» بـ **No, we do not collect data from this app**.
+التطبيق صار فيه `expo-updates`، وهو يسأل سيرفر Expo عن التحديثات. حسب [توثيق Expo](https://docs.expo.dev/eas-update/store-privacy-declarations/)، جاوب بـ **Yes, we collect data from this app**، واختر نوعين فقط:
+
+| النوع | الغرض | مرتبط بالهوية؟ | للتتبع؟ |
+|---|---|---|---|
+| Device ID (رقم عشوائي) | App Functionality، Analytics | لا | لا |
+| Crash Data | App Functionality | لا | لا |
+
+غير كذا ما ينجمع شي.
 
 **التبرير** (تحققت منه في الكود):
 
@@ -175,7 +182,7 @@ HOW TO TEST (about 2 minutes):
 
 PERMISSIONS: The camera is requested only when the user taps "scan barcode" or "photograph page". Photo library access uses the system picker. If permission is denied, the app explains why and offers Settings or manual entry. No microphone, location, contacts or tracking.
 
-NETWORK: Book search uses the public Google Books API directly from the device; nothing is sent to our own servers (we have none). Everything else works offline.
+NETWORK: Book search uses the public Google Books API directly from the device; nothing is sent to our own servers (we have none). The app also checks Expo's update service (EAS Update) for bug-fix updates, with a random install ID and no personal data. Everything else works offline.
 
 NATIVE FEATURES: native camera barcode scanning, photo capture and picker, on-device file storage, haptics, the system share sheet, and native navigation with right-to-left Arabic layout.
 
