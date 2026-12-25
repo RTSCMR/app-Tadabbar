@@ -8,5 +8,8 @@ export default function OnboardingAccount() {
   const { existing } = useLocalSearchParams<{ existing?: string }>();
   if (!online) return <Redirect href="/books" />;
   const next = () => { if (!useStore.getState().profile.onboarded) router.replace('/books'); };
-  return <SignIn title={existing ? 'ادخل حسابك' : 'سجّل حسابك'} skip="أكمّل بدون حساب" onSkip={() => router.push('/books')} onDone={next} />;
+  return (
+    <SignIn why={existing ? 'back' : 'new'} onSkip={existing ? undefined : () => router.push('/books')} onDone={next}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+  );
 }

@@ -2,6 +2,7 @@ import type { AuthError, User } from '@supabase/supabase-js';
 import * as Apple from 'expo-apple-authentication';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
+import { Circle, isCircleFor } from '@/domain/circles';
 import type { DayKey } from '@/domain/dates';
 import { Account, mergeReading, nothingToPush } from '@/domain/sync';
 import { CATALOG, coverFor } from './catalog';
@@ -109,6 +110,18 @@ export async function joinCircle(id: string, shelfBookId: string): Promise<JoinE
   if (error) return error.message.includes('circle_full') ? 'full' : error.message.includes('circle_closed') ? 'closed' : 'failed';
   await loadCircles(true);
   return null;
+}
+
+/** Joins with the reader's own copy of the book, or adds the book to the library when they have none. */
+export async function joinWithBook(c: Circle): Promise<JoinError | null> {
+  const { shelf, books, addBook } = useStore.getState();
+  const mine = Object.values(shelf).find((e) => books[e.bookId] && isCircleFor(c, books[e.bookId]));
+  const e = await joinCircle(c.id, mine?.bookId ?? c.book_id);
+  if (!e && !mine) {
+    addBook({ id: c.book_id, title: c.title, author: c.author, pages: c.pages, cover: c.cover, ink: c.ink, isbn: c.isbn ?? undefined });
+    void sync();
+  }
+  return e;
 }
 
 export async function leaveCircle(id: string): Promise<boolean> {

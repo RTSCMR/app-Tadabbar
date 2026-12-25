@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { router, useFocusEffect } from 'expo-router';
 import { Linking, Pressable, Share, View } from 'react-native';
 import {
-  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, Num, PRESS_SCALE, Progress, RowButton, Screen, SecondaryButton, Segmented, TextButton, Txt,
+  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, Num, PRESS_SCALE, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, Segmented, TextButton, Txt,
 } from '@/components';
 import { deleteAccount, erasePhone, signOut, useAccount } from '@/data/account';
 import { fetchBlocks, unblockReader } from '@/data/discussion';
@@ -56,6 +56,8 @@ export default function Me() {
           <Meta>يقرأ مع تدبّر من {monthName(joined.getMonth())} {joined.getFullYear()}</Meta>
         </View>
       </View>
+
+      {online ? <GuestPrompt /> : null}
 
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
@@ -192,23 +194,28 @@ function Blocked() {
   );
 }
 
+/** For a reader without an account: what they would lose with the phone, and the way in. */
+function GuestPrompt() {
+  const { user } = useAccount();
+  if (user) return null;
+  return (
+    <View style={{ gap: 14 }}>
+      <View>
+        <H3>قراءتك محفوظة على هالجوال بس</H3>
+        <Meta size={15}>سجّل عشان ترجع لك لو غيّرته.</Meta>
+      </View>
+      <PrimaryButton label="سجّل أو ادخل" onPress={() => router.push('/sign-in')} />
+    </View>
+  );
+}
+
 function AccountSection() {
   const t = useTheme();
   const { user, syncing, failed } = useAccount();
   const [ask, setAsk] = useState(false);
   const [problem, setProblem] = useState(false);
 
-  if (!user) {
-    return (
-      <View style={{ gap: 12 }}>
-        <View>
-          <H2>حسابك</H2>
-          <Meta size={15}>قراءتك على هالجوال بس. سجّل عشان تنحفظ لو غيّرت جوالك، وتقدر تنضم للحلقات.</Meta>
-        </View>
-        <SecondaryButton label="سجّل أو ادخل" onPress={() => router.push('/sign-in')} />
-      </View>
-    );
-  }
+  if (!user) return null;
   return (
     <View>
       <H2>حسابك</H2>

@@ -5,14 +5,14 @@ export const palettes = {
     tx: '#F6F3EA', tx2: '#D3D8EC', mu: '#A7B0D0', dim: '#97A1C6',
     ln2: 'rgba(246,243,234,0.2)', tr: 'rgba(246,243,234,0.13)',
     am: '#FFB62E', onam: '#0B1230', amS: '#1D2A5C', glow: 'rgba(255,182,46,0.55)',
-    inv: '#F6F3EA', invt: '#0B1230', danger: '#FF9A85',
+    inv: '#F6F3EA', invt: '#0B1230', danger: '#FF9C86',
   },
   day: {
     bg: '#F2F4FA', s1: '#FFFFFF', s2: '#E2E7F4',
     tx: '#0B1D4D', tx2: '#33416E', mu: '#56618A', dim: '#5B668E',
     ln2: 'rgba(11,29,77,0.22)', tr: 'rgba(11,29,77,0.12)',
     am: '#FFB21A', onam: '#0B1D4D', amS: '#E0E7F7', glow: 'rgba(255,178,26,0.5)',
-    inv: '#0B1D4D', invt: '#F2F4FA', danger: '#B3301A',
+    inv: '#0B1D4D', invt: '#F2F4FA', danger: '#A8300F',
   },
 } as const;
 

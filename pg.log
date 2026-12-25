@@ -1,0 +1,9 @@
+25/Dec/2026:03:03:36 +0000: Starting PostgREST 13.0.5...
+25/Dec/2026:03:03:36 +0000: API server listening on 0.0.0.0:3999
+25/Dec/2026:03:03:36 +0000: Successfully connected to PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+25/Dec/2026:03:03:36 +0000: Connection Pool initialized with a maximum size of 10 connections
+25/Dec/2026:03:03:36 +0000: Listening for database notifications on the "pgrst" channel
+25/Dec/2026:03:03:36 +0000: Config reloaded
+25/Dec/2026:03:03:36 +0000: Schema cache queried in 3.2 milliseconds
+25/Dec/2026:03:03:36 +0000: Schema cache loaded 13 Relations, 14 Relationships, 14 Functions, 0 Domain Representations, 4 Media Type Handlers, 499 Timezones
+25/Dec/2026:03:03:36 +0000: Schema cache loaded in 0.3 milliseconds

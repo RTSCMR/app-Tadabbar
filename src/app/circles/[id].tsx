@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { BookPanel, CircleTrack, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, TextButton, TopBar, Txt } from '@/components';
-import { joinCircle, JoinError, leaveCircle, sync, useAccount } from '@/data/account';
+import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
 import { fetchStations, useCircles } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { Circle, endsLabel, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
@@ -107,22 +107,17 @@ function Membership({ circle }: { circle: Circle }) {
   const user = useAccount((s) => s.user);
   const shelf = useStore((s) => s.shelf);
   const books = useStore((s) => s.books);
-  const { addBook, resumeBook, setCurrent } = useStore.getState();
+  const { resumeBook, setCurrent } = useStore.getState();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<JoinError | null>(null);
   const [askLeave, setAskLeave] = useState(false);
   const mine = Object.values(shelf).find((e) => books[e.bookId] && isCircleFor(circle, books[e.bookId]));
 
   const join = async () => {
-    if (!user) { router.push('/sign-in'); return; }
+    if (!user) { router.push({ pathname: '/sign-in', params: { circle: circle.id } }); return; }
     setBusy(true);
     setProblem(null);
-    const e = await joinCircle(circle.id, mine?.bookId ?? circle.book_id);
-    if (!e && !mine) {
-      addBook({ id: circle.book_id, title: circle.title, author: circle.author, pages: circle.pages, cover: circle.cover, ink: circle.ink, isbn: circle.isbn ?? undefined });
-      void sync();
-    }
-    setProblem(e);
+    setProblem(await joinWithBook(circle));
     setBusy(false);
   };
   const leave = async () => {
