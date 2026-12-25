@@ -17,7 +17,10 @@ export default {
     const appleUser = data.user?.identities?.find((i) => i.provider === 'apple')?.identity_data?.sub;
     if (!appleUser) return Response.json({ revoked: false });
 
-    const revoked = await revokeApple(code, appleUser, CLIENT_ID, { teamId, keyId, privateKey }).catch(() => false);
+    const revoked = await revokeApple(code, appleUser, CLIENT_ID, { teamId, keyId, privateKey }).catch((e) => {
+      console.error('Could not reach Apple or read the key:', (e as Error).name);
+      return false;
+    });
     return Response.json({ revoked });
   }),
 };

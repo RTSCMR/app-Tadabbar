@@ -40,5 +40,7 @@ test('leaves another Apple ID alone, and reports a code Apple refuses', async ()
   const other = apple('someone else');
   expect(await revokeApple('c1', 'me', 'app', key, other.send)).toBe(false);
   expect(other.calls).toHaveLength(1);
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
   expect(await revokeApple('old', 'me', 'app', key, apple('me', false).send)).toBe(false);
+  expect(log).toHaveBeenCalledWith(expect.any(String), 'invalid_grant');
 });

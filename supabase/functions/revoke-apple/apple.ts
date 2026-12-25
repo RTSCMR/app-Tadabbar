@@ -26,7 +26,11 @@ export async function clientSecret(key: AppleKey, clientId: string, now = Math.f
 export async function revokeApple(code: string, appleUser: string, clientId: string, key: AppleKey, send: typeof fetch = fetch): Promise<boolean> {
   const client = { client_id: clientId, client_secret: await clientSecret(key, clientId) };
   const swap = await send(`${APPLE}/auth/token`, { method: 'POST', body: new URLSearchParams({ ...client, code, grant_type: 'authorization_code' }) });
-  if (!swap.ok) return false;
+  if (!swap.ok) {
+    // invalid_client means the key in the secrets is wrong. invalid_grant means the code is old or came from another app, such as Expo Go.
+    console.error('Apple refused the code:', (await swap.json().catch(() => null))?.error);
+    return false;
+  }
   const { refresh_token, id_token } = await swap.json();
   // Straight from Apple over TLS, so reading it is enough.
   const claims = JSON.parse(atob(String(id_token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
