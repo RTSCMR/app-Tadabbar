@@ -64,11 +64,20 @@ export interface Reply {
   agrees: number;
   agreed: boolean;
   is_me: boolean;
+  /** Open discussions only: the writer said it gives the book away, and is ahead of you. */
+  covered?: boolean;
+}
+
+/** An open discussion as the circle page lists it (circle_topics on the server). */
+export interface Topic extends Reply {
+  replies: number;
+  last_at: string;
 }
 
 export const readerName = (r: { name: string; is_me: boolean }) => (r.is_me ? 'أنت' : r.name || 'قارئ');
 
 export const pointsLabel = (n: number) => (n ? countLabel(n, 'نقطة', 'نقطتين', 'نقاط', 'نقطة') : '0 نقطة');
+export const repliesLabel = (n: number) => countLabel(n, 'رد واحد', 'ردين', 'ردود', 'رد');
 export const pagesLabel = (n: number) => countLabel(n, 'صفحة', 'صفحتين', 'صفحات', 'صفحة');
 
 /** What to aim for next: the reader just above you. */

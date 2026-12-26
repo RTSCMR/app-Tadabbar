@@ -52,7 +52,7 @@ export default function NewCircle() {
         </View>
       )}>
       <TopBar title="حلقة خاصة" />
-      <Meta size={15}>ما يدخلها إلا اللي توصله دعوتك. تشوفون صفحات بعض وترتيبكم، وتناقشون الكتاب في محطاته.</Meta>
+      <Meta size={15}>ما يدخلها إلا اللي توصله دعوتك. تشوفون صفحات بعض وترتيبكم، وتناقشون الكتاب مع بعض.</Meta>
       <View style={{ gap: 12 }}>
         <H3>كم تستمر؟</H3>
         <Segmented label="مدة الحلقة" options={LENGTHS} value={days} onChange={setDays} />
