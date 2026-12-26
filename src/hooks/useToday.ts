@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
 import { useStore } from '@/data/store';
-import { addDays, dayKey, daysBetween, weekStart } from '@/domain/dates';
+import { addDays, DayKey, dayKey, daysBetween, weekStart } from '@/domain/dates';
 import { RETURNER_GAP } from '@/domain/points';
 import { computeStreak } from '@/domain/streak';
+
+export interface WeekDay { day: DayKey; read: boolean; protected: boolean; isToday: boolean; future: boolean }
 
 /** Everything the Today screen needs, derived from the store. */
 export function useToday() {
@@ -20,7 +22,7 @@ export function useToday() {
     const fresh = daysBetween(joinedAt, today) < 7;
     const returning = !streak.readToday && (streak.daysAway ?? 0) >= RETURNER_GAP || (!!streak.repair && streak.repair.progress > 0);
     const start = weekStart(today);
-    const week = Array.from({ length: 7 }, (_, i) => {
+    const week: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
       const d = addDays(start, i);
       return { day: d, read: readDays.has(d), protected: streak.protectedDays.includes(d), isToday: d === today, future: d > today };
     });
