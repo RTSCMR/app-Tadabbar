@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Share, View } from 'react-native';
-import { Between, BookPanel, Card, H3, LinkButton, Num, PrimaryButton, Rise, Screen, TextButton, Txt } from '@/components';
+import { Between, BookPanel, Card, DeleteNote, H3, LinkButton, Num, PrimaryButton, Rise, Screen, TextButton, Txt } from '@/components';
 import { useCirclesStore } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { ltr } from '@/domain/arabic';
@@ -63,7 +63,8 @@ export default function Reward() {
       {note ? (
         <Rise delay={120}><Card tint style={{ gap: 4 }}>
           <Between>
-            <H3 size={15}>فائدتك · صفحة {note.page}</H3>
+            <H3 size={15} style={{ flex: 1 }}>فائدتك · صفحة {note.page}</H3>
+            <DeleteNote note={note} />
             <LinkButton label="شارك" onPress={() => { Share.share({ message: `«${note.text}»\n— ${book.title}، صفحة ${note.page}\n\nمن تدبّر` }).catch(() => {}); }} />
           </Between>
           <Txt size={16} lh={1.75}>{note.text}</Txt>
