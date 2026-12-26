@@ -10,7 +10,7 @@ import { loadCircles } from './circles';
 import { deletePhoto } from './photos';
 import { useStore } from './store';
 import { supabase } from './supabase';
-import type { ShelfStatus } from './types';
+import type { Book, ShelfStatus } from './types';
 
 interface AccountState {
   user: { id: string; email: string; /** Made with Sign in with Apple. */ apple: boolean } | null;
@@ -129,9 +129,11 @@ export async function erasePhone() {
 
 export type JoinError = 'full' | 'closed' | 'failed';
 
-export async function joinCircle(id: string, shelfBookId: string): Promise<JoinError | null> {
+async function joinCircle(c: Circle, shelfBookId: string): Promise<JoinError | null> {
   if (!supabase) return 'failed';
-  const { error } = await supabase.rpc('join_circle', { p_circle: id, p_shelf_book: shelfBookId });
+  const { error } = c.invite_code
+    ? await supabase.rpc('join_private_circle', { p_code: c.invite_code, p_shelf_book: shelfBookId })
+    : await supabase.rpc('join_circle', { p_circle: c.id, p_shelf_book: shelfBookId });
   if (error) return error.message.includes('circle_full') ? 'full' : error.message.includes('circle_closed') ? 'closed' : 'failed';
   await loadCircles(true);
   return null;
@@ -141,12 +143,25 @@ export async function joinCircle(id: string, shelfBookId: string): Promise<JoinE
 export async function joinWithBook(c: Circle): Promise<JoinError | null> {
   const { shelf, books, addBook } = useStore.getState();
   const mine = Object.values(shelf).find((e) => books[e.bookId] && isCircleFor(c, books[e.bookId]));
-  const e = await joinCircle(c.id, mine?.bookId ?? c.book_id);
+  const e = await joinCircle(c, mine?.bookId ?? c.book_id);
   if (!e && !mine) {
     addBook({ id: c.book_id, title: c.title, author: c.author, pages: c.pages, cover: c.cover, ink: c.ink, isbn: c.isbn ?? undefined });
     void sync();
   }
   return e;
+}
+
+export type CreateError = 'tooMany' | 'failed';
+
+/** Starts a private circle today on a book from the library, at the size of the reader's own copy. */
+export async function createPrivateCircle(book: Book, pages: number, days: number): Promise<{ id: string } | { error: CreateError }> {
+  if (!supabase) return { error: 'failed' };
+  const { data, error } = await supabase.rpc('create_private_circle', {
+    p: { shelf_book: book.id, title: book.title, author: book.author, pages, cover: book.cover, ink: book.ink, isbn: book.isbn ?? null, days },
+  });
+  if (error) return { error: error.message.includes('too_many_circles') ? 'tooMany' : 'failed' };
+  await loadCircles(true);
+  return { id: data as string };
 }
 
 export async function leaveCircle(id: string): Promise<boolean> {

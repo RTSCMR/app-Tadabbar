@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { BookPanel, CircleTrack, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, TextButton, TopBar, Txt } from '@/components';
+import { Pressable, Share, View } from 'react-native';
+import { BookPanel, CircleTrack, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
 import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
 import { fetchStations, useCircles } from '@/data/circles';
+import { circleInviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
 import { Circle, endsLabel, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
-import { countLabel } from '@/domain/arabic';
+import { countLabel, ltr } from '@/domain/arabic';
 import { dayKey, shortDate } from '@/domain/dates';
 import { useRanking } from '@/hooks/useRanking';
 import { radius, useTheme } from '@/theme';
@@ -28,7 +29,7 @@ export default function CircleDetail() {
   if (!circle) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <TopBar from="حلقة عامة" />
+        <TopBar from="حلقة" />
         <Meta size={15}>
           {circles ? 'هالحلقة انتهت أو ما عادت موجودة.' : failed ? 'ما قدرنا نجيب الحلقة. تأكد من النت.' : 'نجيب الحلقة…'}
         </Meta>
@@ -40,7 +41,7 @@ export default function CircleDetail() {
   const started = circle.starts_on <= today;
   return (
     <Screen edges={['top', 'bottom']} gap={18}>
-      <TopBar from="حلقة عامة" />
+      <TopBar from={circle.invite_code ? 'حلقة خاصة' : 'حلقة عامة'} />
       <BookPanel book={circle}>
         <Txt accessibilityRole="header" head size={36} weight={800} lh={1.45} color={circle.ink}>{circle.title}</Txt>
         <Txt size={16} color={circle.ink}>{circle.author}</Txt>
@@ -102,6 +103,17 @@ const PROBLEM: Record<JoinError, string> = {
   failed: 'ما ضبطت هالمرة. تأكد من النت وجرّب مرة ثانية.',
 };
 
+/** Sends the link that lets friends into a private circle. */
+function Invite({ circle, Button }: { circle: Circle & { invite_code: string }; Button: typeof PrimaryButton }) {
+  if (circle.readers >= circle.capacity) return <Meta center>الحلقة اكتملت، {readersLabel(circle.readers)}.</Meta>;
+  return (
+    <View style={{ gap: 6, marginBottom: 6 }}>
+      <Button label="ادعُ ربعك" onPress={() => { Share.share({ message: circleInviteMessage(circle) }).catch(() => {}); }} />
+      <Meta center>رمز الدعوة {ltr(circle.invite_code)} · تكفي {circle.capacity} قرّاء</Meta>
+    </View>
+  );
+}
+
 /** Join, or keep reading with the circle and leave it. */
 function Membership({ circle }: { circle: Circle }) {
   const user = useAccount((s) => s.user);
@@ -122,7 +134,10 @@ function Membership({ circle }: { circle: Circle }) {
   };
   const leave = async () => {
     setAskLeave(false);
-    setProblem((await leaveCircle(circle.id)) ? null : 'failed');
+    const left = await leaveCircle(circle.id);
+    setProblem(left ? null : 'failed');
+    // A private circle is gone from the reader's list, so there is no page to stay on.
+    if (left && circle.invite_code) { if (router.canGoBack()) router.back(); else router.replace('/challenges'); }
   };
   const read = () => {
     if (!mine) return;
@@ -130,8 +145,12 @@ function Membership({ circle }: { circle: Circle }) {
     router.push('/session');
   };
 
+  const alone = circle.readers < 2;
+  const InviteButton = alone ? PrimaryButton : SecondaryButton;
+  const ReadButton = circle.invite_code && alone ? SecondaryButton : PrimaryButton;
   return (
     <View style={{ gap: 6 }}>
+      {circle.invite_code ? <Invite circle={{ ...circle, invite_code: circle.invite_code }} Button={InviteButton} /> : null}
       {!circle.joined ? (
         <>
           <PrimaryButton label={busy ? 'لحظة…' : 'انضم للحلقة'} disabled={busy} onPress={() => void join()} />
@@ -139,12 +158,13 @@ function Membership({ circle }: { circle: Circle }) {
         </>
       ) : (
         <>
-          {mine && mine.status !== 'done' ? <PrimaryButton label={mine.page ? `كمّل من صفحة ${mine.page}` : 'ابدأ القراءة'} onPress={read} /> : null}
+          {mine && mine.status !== 'done' ? <ReadButton label={mine.page ? `كمّل من صفحة ${mine.page}` : 'ابدأ القراءة'} onPress={read} /> : null}
           <TextButton onPress={() => setAskLeave(true)}>اطلع من الحلقة</TextButton>
         </>
       )}
       {problem ? <Meta center>{PROBLEM[problem]}</Meta> : null}
-      <Dialog visible={askLeave} title="تطلع من الحلقة؟" body="كتابك وجلساتك تبقى عندك، وتقدر ترجع تنضم لو باقي فيها مكان."
+      <Dialog visible={askLeave} title="تطلع من الحلقة؟" body={circle.invite_code && alone ? 'أنت آخر واحد فيها، فلو طلعت تنحذف الحلقة. كتابك وجلساتك تبقى عندك.'
+          : `كتابك وجلساتك تبقى عندك، وتقدر ترجع ${circle.invite_code ? 'برابط الدعوة' : 'تنضم'} لو باقي فيها مكان.`}
         confirm="اطلع" cancel="لا، ببقى" onCancel={() => setAskLeave(false)} onConfirm={() => void leave()} />
     </View>
   );

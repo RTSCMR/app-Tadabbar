@@ -52,6 +52,8 @@ interface State {
   ownerId: string | null;
   /** When this phone's reader agreed to the terms of use. Asked before their first reply in a circle. */
   termsAcceptedAt: number | null;
+  /** Code of an invitation opened before the welcome was finished. Waits on Today. */
+  pendingInvite: string | null;
   lastResult: LogResult | null;
 
   setProfile: (p: Partial<Profile>) => void;
@@ -68,6 +70,7 @@ interface State {
   removeFaida: (id: string) => void;
   dismiss: (key: string) => void;
   acceptTerms: () => void;
+  setPendingInvite: (code: string | null) => void;
   reset: () => void;
 }
 
@@ -87,6 +90,7 @@ const initial = () => ({
   deletedFaidas: [] as string[],
   ownerId: null as string | null,
   termsAcceptedAt: null as number | null,
+  pendingInvite: null as string | null,
   lastResult: null as LogResult | null,
 });
 
@@ -96,6 +100,8 @@ export const useStore = create<State>()(
       ...initial(),
 
       acceptTerms: () => set({ termsAcceptedAt: Date.now() }),
+
+      setPendingInvite: (code) => set({ pendingInvite: code }),
 
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p, updatedAt: Date.now() } })),
 

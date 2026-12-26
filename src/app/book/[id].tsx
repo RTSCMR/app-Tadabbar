@@ -2,10 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import {
-  Between, BookPanel, BookProgress, Card, CircleRow, Dialog, H2, H3, Meta, Num, PrimaryButton, Screen, TextButton, TopBar, Txt,
+  Between, BookPanel, BookProgress, Card, CircleRow, Dialog, H2, H3, Meta, Num, PrimaryButton, Screen, SecondaryButton, TextButton, TopBar, Txt,
 } from '@/components';
 import { useCircles } from '@/data/circles';
 import { pct, useStore } from '@/data/store';
+import { online } from '@/data/supabase';
 import { photoSrc } from '@/data/photos';
 import { isCircleFor } from '@/domain/circles';
 import { shortDate } from '@/domain/dates';
@@ -46,6 +47,7 @@ export default function BookDetail() {
       {entry.status === 'reading' ? (
         <View style={{ gap: 8 }}>
           <PrimaryButton label={entry.page ? `كمّل من صفحة ${entry.page}` : 'ابدأ القراءة'} onPress={() => { setCurrent(id); router.push('/session'); }} />
+          {online ? <SecondaryButton label="اقرأه مع ربعك" onPress={() => router.push({ pathname: '/circles/new', params: { book: id } })} /> : null}
           <TextButton onPress={() => setAskPause(true)}>وقّفت هذا الكتاب</TextButton>
         </View>
       ) : entry.status === 'paused' ? (
@@ -62,7 +64,7 @@ export default function BookDetail() {
 
       {bookCircles.length ? (
         <View style={{ gap: 14, marginTop: 8 }}>
-          <H2>لهذا الكتاب حلقة عامة</H2>
+          <H2>حلقات هالكتاب</H2>
           {bookCircles.map((c) => <CircleRow key={c.id} circle={c} />)}
         </View>
       ) : null}

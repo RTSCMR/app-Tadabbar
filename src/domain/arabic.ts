@@ -17,11 +17,13 @@ export function matchesQuery(q: string, ...fields: (string | undefined)[]): bool
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
+/** Arabic-Indic digits as Latin ones, the rest untouched. */
+export const foldDigits = (v: string) => v.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+
 /** Keep only digits (Arabic-Indic or Latin), convert to Latin, cap length. */
 export function digitsOnly(v: string, max = 4): string {
-  return String(v)
-    .replace(/[^0-9٠-٩]/g, '')
-    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+  return foldDigits(String(v))
+    .replace(/[^0-9]/g, '')
     .slice(0, max);
 }
 
