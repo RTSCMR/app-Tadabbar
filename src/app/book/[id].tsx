@@ -22,11 +22,11 @@ export default function BookDetail() {
   const sessions = useMemo(() => allSessions.filter((x) => x.bookId === id), [allSessions, id]);
   const notes = useMemo(() => allNotes.filter((f) => f.bookId === id), [allNotes, id]);
   const { setCurrent, pauseBook, resumeBook, removeFaida } = useStore.getState();
-  const { circles } = useCircles();
+  const { circles, ended } = useCircles();
   const [askPause, setAskPause] = useState(false);
   if (!book || !entry) return null;
 
-  const bookCircles = circles?.filter((c) => isCircleFor(c, book)) ?? [];
+  const bookCircles = [...(circles ?? []), ...ended].filter((c) => isCircleFor(c, book));
   const minutes = sessions.reduce((a, s) => a + s.minutes, 0);
 
   return (

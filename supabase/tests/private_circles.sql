@@ -48,6 +48,28 @@ select join_private_circle((select code from made));
 select pg_temp.ok((select joined and readers = 2 from app_circles()), 'the code brings the friend into the same circle');
 select pg_temp.ok((select count(*) = 2 from circle_ranking((select id from made))), 'both show in one ranking');
 
+-- Finishing the book, then the circle's last day
+insert into shelf (user_id, book_id, title, book_pages, status, page, pages, started_on, updated_ms)
+  values (auth.uid(), (select book_id from app_circles()), 'كتاب كتبته بيدي', 200, 'done', 200, 200, current_date, 1);
+select pg_temp.ok((select joined from app_circles()) and (select bool_and(unlocked) from circle_stations_for((select id from made))), 'a reader who finished the book stays, with every station open');
+update shelf set status = 'reading', page = 0, updated_ms = 2 where user_id = auth.uid();
+select pg_temp.ok((select bool_and(unlocked) from circle_stations_for((select id from made))), 'reading it again does not lock them');
+select post_reply((select s.id from circle_stations_for((select id from made)) s where s.page = 200), 'كتاب جميل');
+select pg_temp.ok((select count(*) = 0 from my_ended_circles()), 'an open circle is not listed as ended');
+reset role;
+update circles set starts_on = current_date - 40, ends_on = current_date - 5 where id = (select id from made);
+select pg_temp.act_as('00000000-0000-0000-0000-000000000002');
+select pg_temp.ok((select count(*) = 0 from app_circles()) and (select id = (select id from made) and joined and readers = 2 from my_ended_circles()), 'an ended circle moves to the ended ones');
+select pg_temp.ok((select count(*) = 2 from circle_ranking((select id from made))), 'its ranking stays');
+select pg_temp.ok((select r.text = 'كتاب جميل' from circle_stations_for((select id from made)) s, station_replies(s.id) r where s.page = 200), 'its discussion can still be read');
+select pg_temp.fails($$select post_reply((select s.id from circle_stations_for((select id from made)) s where s.page = 200), 'رد متأخر')$$, 'circle_closed', 'but not added to');
+select pg_temp.act_as('00000000-0000-0000-0000-000000000003');
+select pg_temp.ok((select count(*) = 0 from my_ended_circles()), 'an outsider does not see it after it ended');
+select pg_temp.act_as(null);
+select pg_temp.ok((select count(*) = 0 from my_ended_circles()), 'nor does a visitor');
+reset role;
+update circles set starts_on = current_date, ends_on = current_date + 30 where id = (select id from made);
+
 -- Ten readers at most
 reset role;
 insert into circle_members (circle_id, user_id) select made.id, u.id from made, auth.users u where u.id::text between '00000000-0000-0000-0000-000000000003' and '00000000-0000-0000-0000-000000000010';

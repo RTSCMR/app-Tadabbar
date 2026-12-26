@@ -1,4 +1,4 @@
-import { agoLabel, chaseLabel, Circle, cleanInviteCode, endsLabel, groupCircles, isCircleFor, readersLabel, shortRanking, Standing, whenLabel } from '../circles';
+import { agoLabel, chaseLabel, Circle, cleanInviteCode, endedLabel, endsLabel, groupCircles, isCircleFor, readersLabel, shortRanking, splitJoined, Standing, whenLabel } from '../circles';
 
 const circle = (p: Partial<Circle>): Circle => ({
   id: 'c', book_id: 'atomic', title: 'العادات الذرية', author: 'جيمس كلير', pages: 320, cover: '#000000', ink: '#ffffff', isbn: null,
@@ -42,6 +42,23 @@ it('groups circles: your books, running, soon', () => {
     circle({ id: 'd', book_id: 'prince', title: 'الأمير الصغير', starts_on: '2026-12-30' }),
   ], [{ id: 'atomic', title: 'العادات الذرية' }], '2026-12-25');
   expect([g.mine, g.running, g.soon].map((x) => x.map((c) => c.id))).toEqual([['a'], ['b'], ['d']]);
+});
+
+it('keeps circles that are over for the reader apart from the ones still going', () => {
+  const running = { joined: true, starts_on: '2026-12-01', ends_on: '2026-12-25' };
+  const split = (today: string, finished: { id: string; title: string }[]) => {
+    const { going, over } = splitJoined([
+      circle({ id: 'a', ...running }),
+      circle({ id: 'b', book_id: 'prince', title: 'الأمير الصغير', ...running, ends_on: '2027-01-20' }),
+      circle({ id: 'soon', ...running, starts_on: '2027-01-10', ends_on: '2027-02-10' }),
+      circle({ id: 'other', ...running, joined: false }),
+    ], finished, today);
+    return [going, over].map((x) => x.map((c) => c.id));
+  };
+  expect(split('2026-12-25', [])).toEqual([['a', 'b', 'soon'], []]);
+  expect(split('2026-12-25', [{ id: 'atomic', title: 'العادات الذرية' }])).toEqual([['b', 'soon'], ['a']]);
+  expect(split('2026-12-26', [])).toEqual([['b', 'soon'], ['a']]);
+  expect(endedLabel('2026-12-25')).toBe('انتهت 25 ديسمبر');
 });
 
 const reader = (name: string, points: number, rank: number, is_me = false): Standing => ({ user_id: name, name, page: 0, replies: 0, points, rank, is_me });
