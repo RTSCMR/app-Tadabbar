@@ -43,6 +43,13 @@ export interface Station {
   replies: number | null;
 }
 
+/** The first station still ahead of the reader, and the pages left to it. Needs their page in the circle's edition. */
+export function nextStation(stations: Station[], page: number | undefined): { id: string; left: number } | null {
+  const next = stations.filter((s) => !s.unlocked).sort((a, b) => a.page - b.page)[0];
+  // A page past a closed station is one the station list has not caught up with yet.
+  return next && page !== undefined && page < next.page ? { id: next.id, left: next.page - page } : null;
+}
+
 /** One line of a circle's ranking (circle_ranking on the server, which works the points out). */
 export interface Standing {
   user_id: string;

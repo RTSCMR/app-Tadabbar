@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import { Avatar, BookPanel, CircleTrack, COVERED, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
+import { Avatar, BookPanel, BookStop, CircleTrack, COVERED, Dialog, H2, H3, IconChevron, Meta, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
 import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
 import { fetchStations, useCircle } from '@/data/circles';
 import { circleInviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
-import { agoLabel, Circle, endedLabel, endsLabel, hasEnded, isCircleFor, readerName, readersLabel, repliesLabel, Station, Topic, whenLabel } from '@/domain/circles';
+import { agoLabel, Circle, endedLabel, endsLabel, hasEnded, isCircleFor, nextStation, pagesLabel, readerName, readersLabel, repliesLabel, Station, Topic, whenLabel } from '@/domain/circles';
 import { ltr } from '@/domain/arabic';
 import { dayKey, shortDate } from '@/domain/dates';
 import { useRanking } from '@/hooks/useRanking';
@@ -40,6 +40,7 @@ export default function CircleDetail() {
   const today = dayKey();
   const started = circle.starts_on <= today;
   const ended = hasEnded(circle, today);
+  const next = circle.joined && started && !ended && Array.isArray(stations) ? nextStation(stations, ranking?.find((s) => s.is_me)?.page) : null;
   return (
     <Screen edges={['top', 'bottom']} gap={18}>
       <TopBar from={`${circle.invite_code ? 'حلقة خاصة' : 'حلقة عامة'}${ended ? ' منتهية' : ''}`} />
@@ -55,45 +56,59 @@ export default function CircleDetail() {
       <Membership circle={circle} ended={ended} />
 
       {ranking?.length ? (
-        <View style={{ gap: 10, marginTop: 10 }}>
+        <View style={{ gap: 10, marginTop: SECTION }}>
           <View>
-            <H2>{ended ? 'الترتيب النهائي' : 'الترتيب'}</H2>
+            <H2 size={24}>{ended ? 'الترتيب النهائي' : 'الترتيب'}</H2>
             <Meta>{started ? 'الصفحة بنقطة، وأول رد في كل محطة بـ5. الصفحات فوق الحد المعقول ما تنحسب.' : `صفحاتك تبدأ تنحسب نقاط من ${shortDate(circle.starts_on)}.`}</Meta>
           </View>
           <RankingList list={ranking} />
         </View>
       ) : noRanking ? <Meta size={15}>ما قدرنا نجيب الترتيب. تأكد من النت.</Meta> : null}
 
-      <H2 style={{ marginTop: 10 }}>محطات النقاش</H2>
-      {stations === 'loading' ? <Meta size={15}>نجيب المحطات…</Meta>
-        : !stations ? <Meta size={15}>ما قدرنا نجيب المحطات. تأكد من النت.</Meta>
-          : !stations.length ? <Meta size={15}>ما فيه محطات لهالحلقة.</Meta>
-            : <View style={{ gap: 4 }}>{stations.map((s) => <StationRow key={s.id} station={s} circle={circle} ended={ended} />)}</View>}
+      <View style={{ gap: 14, marginTop: SECTION }}>
+        <H2 size={24}>محطات النقاش</H2>
+        {stations === 'loading' ? <Meta size={15}>نجيب المحطات…</Meta>
+          : !stations ? <Meta size={15}>ما قدرنا نجيب المحطات. تأكد من النت.</Meta>
+            : !stations.length ? <Meta size={15}>ما فيه محطات لهالحلقة.</Meta>
+              : (
+                <View style={{ gap: 12 }}>
+                  {stations.map((s) => <StationRow key={s.id} station={s} circle={circle} ended={ended} left={s.id === next?.id ? next.left : undefined} />)}
+                </View>
+              )}
+      </View>
 
       <Topics circle={circle} />
+      {circle.joined ? <Leave circle={circle} ended={ended} /> : null}
     </Screen>
   );
 }
 
-function StationRow({ station: s, circle, ended }: { station: Station; circle: Circle; ended: boolean }) {
+/** Added to the page's own gap, so each part of the page reads as its own. */
+const SECTION = 22;
+
+/** A station you reached is a filled box with the book's colour. One still ahead is an outline. `left` is set on the next one: the pages to it. */
+function StationRow({ station: s, circle, ended, left }: { station: Station; circle: Circle; ended: boolean; left?: number }) {
   const t = useTheme();
-  const sub = !s.unlocked ? `تنفتح لما توصل صفحة ${s.page}`
+  const sub = left ? `محطتك الجاية · باقي لك ${pagesLabel(left)}` : !s.unlocked ? `تنفتح لما توصل صفحة ${s.page}`
     : s.replies ? `مفتوحة · ${repliesLabel(s.replies)}` : ended ? 'مفتوحة · ما فيها ردود' : 'مفتوحة · ابدأ النقاش';
   const row = (
     <>
-      <Num size={22} style={{ minWidth: 58 }}>{s.page}</Num>
+      <BookStop book={circle} page={s.page} pages={circle.pages} reached={s.unlocked} />
       <View style={{ flex: 1 }}>
-        <H3 size={16}>{s.title}</H3>
-        <Meta color={s.unlocked ? t.tx2 : t.mu}>{sub}{s.reached ? ` · وصلها ${s.reached}` : ''}</Meta>
+        <H3>{s.title}</H3>
+        <Meta weight={left ? 600 : 400} color={s.unlocked || left ? t.tx2 : t.mu}>{sub}{s.reached && !left ? ` · وصلها ${s.reached}` : ''}</Meta>
       </View>
     </>
   );
-  const box = { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 10 } as const;
+  const box = {
+    flexDirection: 'row', gap: 14, alignItems: 'center', padding: 12, borderRadius: radius.control,
+    borderWidth: 1.5, borderColor: s.unlocked ? t.s1 : left ? t.mu : t.ln2, backgroundColor: s.unlocked ? t.s1 : 'transparent',
+  } as const;
   if (!circle.joined) return <View style={box}>{row}</View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`صفحة ${s.page}، ${s.title}، ${sub}`}
       onPress={() => router.push({ pathname: '/stations/[id]', params: { id: s.id, circle: circle.id } })}
-      style={({ pressed }) => ({ ...box, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: radius.control, backgroundColor: s.unlocked ? t.amS : 'transparent', transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+      style={({ pressed }) => ({ ...box, transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
       {row}
       <IconChevron color={t.mu} />
     </Pressable>
@@ -108,9 +123,9 @@ function Topics({ circle }: { circle: Circle }) {
   const [all, setAll] = useState(false);
   const closed = circle.ends_on < dayKey();
   return (
-    <View style={{ gap: 14, marginTop: 10 }}>
+    <View style={{ gap: 14, marginTop: SECTION }}>
       <View>
-        <H2>نقاشات القرّاء</H2>
+        <H2 size={24}>نقاشات القرّاء</H2>
         <Meta size={15}>{!circle.joined ? 'نقاشات الحلقة لأعضائها.' : closed ? 'كلام القرّاء عن الكتاب خارج المحطات.' : 'تكلّموا عن الكتاب بأي وقت، وين ما وصلتوا.'}</Meta>
       </View>
       {circle.joined && !topics ? <Meta size={15}>{failed ? 'ما قدرنا نجيب النقاشات. تأكد من النت.' : 'نجيب النقاشات…'}</Meta> : null}
@@ -165,7 +180,7 @@ function Invite({ circle, Button }: { circle: Circle & { invite_code: string }; 
   );
 }
 
-/** Join, or keep reading with the circle and leave it. */
+/** Join, or keep reading with the circle. */
 function Membership({ circle, ended }: { circle: Circle; ended: boolean }) {
   const user = useAccount((s) => s.user);
   const shelf = useStore((s) => s.shelf);
@@ -173,7 +188,6 @@ function Membership({ circle, ended }: { circle: Circle; ended: boolean }) {
   const { resumeBook, setCurrent } = useStore.getState();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<JoinError | null>(null);
-  const [askLeave, setAskLeave] = useState(false);
   const mine = Object.values(shelf).find((e) => books[e.bookId] && isCircleFor(circle, books[e.bookId]));
 
   const join = async () => {
@@ -183,13 +197,6 @@ function Membership({ circle, ended }: { circle: Circle; ended: boolean }) {
     setProblem(await joinWithBook(circle));
     setBusy(false);
   };
-  const leave = async () => {
-    setAskLeave(false);
-    const left = await leaveCircle(circle.id);
-    setProblem(left ? null : 'failed');
-    // A private or ended circle is gone from the reader's list, so there is no page to stay on.
-    if (left && (circle.invite_code || ended)) { if (router.canGoBack()) router.back(); else router.replace('/challenges'); }
-  };
   const read = () => {
     if (!mine) return;
     if (mine.status === 'paused') resumeBook(mine.bookId); else setCurrent(mine.bookId);
@@ -198,10 +205,11 @@ function Membership({ circle, ended }: { circle: Circle; ended: boolean }) {
 
   const alone = circle.readers < 2;
   const InviteButton = alone ? PrimaryButton : SecondaryButton;
+  const invite = circle.invite_code && !ended ? <Invite circle={{ ...circle, invite_code: circle.invite_code }} Button={InviteButton} /> : null;
   const ReadButton = circle.invite_code && alone ? SecondaryButton : PrimaryButton;
   return (
-    <View style={{ gap: 6 }}>
-      {circle.invite_code && !ended ? <Invite circle={{ ...circle, invite_code: circle.invite_code }} Button={InviteButton} /> : null}
+    <View style={{ gap: 10 }}>
+      {alone ? invite : null}
       {!circle.joined ? (
         <>
           <PrimaryButton label={busy ? 'لحظة…' : 'انضم للحلقة'} disabled={busy} onPress={() => void join()} />
@@ -212,10 +220,31 @@ function Membership({ circle, ended }: { circle: Circle; ended: boolean }) {
           {mine && mine.status !== 'done' ? <ReadButton label={mine.page ? `كمّل من صفحة ${mine.page}` : 'ابدأ القراءة'} onPress={read} /> : null}
           {ended ? <Meta center>الحلقة انتهت، ونقاشاتها محفوظة لك هنا للقراءة.</Meta>
             : mine?.status === 'done' ? <Meta center>خلّصت كتابها، والنقاش مفتوح لك لين تنتهي وبعدها للقراءة.</Meta> : null}
-          <TextButton onPress={() => setAskLeave(true)}>{ended ? 'احذفها من حلقاتي' : 'اطلع من الحلقة'}</TextButton>
         </>
       )}
+      {alone ? null : invite}
       {problem ? <Meta center>{PROBLEM[problem]}</Meta> : null}
+    </View>
+  );
+}
+
+/** The way out, at the very end of the page: far from the buttons you came for. */
+function Leave({ circle, ended }: { circle: Circle; ended: boolean }) {
+  const [askLeave, setAskLeave] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const alone = circle.readers < 2;
+
+  const leave = async () => {
+    setAskLeave(false);
+    const left = await leaveCircle(circle.id);
+    setFailed(!left);
+    // A private or ended circle is gone from the reader's list, so there is no page to stay on.
+    if (left && (circle.invite_code || ended)) { if (router.canGoBack()) router.back(); else router.replace('/challenges'); }
+  };
+  return (
+    <View style={{ marginTop: SECTION }}>
+      <TextButton onPress={() => setAskLeave(true)}>{ended ? 'احذفها من حلقاتي' : 'اطلع من الحلقة'}</TextButton>
+      {failed ? <Meta center>{PROBLEM.failed}</Meta> : null}
       <Dialog visible={askLeave} title={ended ? 'تحذف الحلقة من عندك؟' : 'تطلع من الحلقة؟'} body={ended ? 'ما تقدر ترجع لها ولا لنقاشاتها بعد كذا. كتابك وجلساتك تبقى عندك.' : circle.invite_code && alone ? 'أنت آخر واحد فيها، فلو طلعت تنحذف الحلقة. كتابك وجلساتك تبقى عندك.'
           : `كتابك وجلساتك تبقى عندك، وتقدر ترجع ${circle.invite_code ? 'برابط الدعوة' : 'تنضم'} لو باقي فيها مكان.`}
         confirm={ended ? 'احذفها' : 'اطلع'} cancel={ended ? 'لا، خلّها' : 'لا، ببقى'} onCancel={() => setAskLeave(false)} onConfirm={() => void leave()} />

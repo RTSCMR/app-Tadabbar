@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
 import { View, ViewStyle } from 'react-native';
 import type { Book } from '@/data/types';
-import { Txt } from './Txt';
+import { useTheme } from '@/theme';
+import { Num, Txt } from './Txt';
 
 type Colours = Pick<Book, 'cover' | 'ink'>;
 
@@ -50,6 +51,22 @@ export function BookProgress({ value, ink }: { value: number; ink: string }) {
   return (
     <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.18)' }}>
       <View style={{ width: `${Math.max(0, Math.min(100, value))}%`, height: '100%', borderRadius: 4, backgroundColor: ink }} />
+    </View>
+  );
+}
+
+/** A page of the book. Once you reach it, it takes the book's colour and shows how deep into the book it is. */
+export function BookStop({ book, page, pages, reached }: { book: Colours; page: number; pages: number; reached: boolean }) {
+  const t = useTheme();
+  return (
+    <View style={[{ width: 62, height: 66, justifyContent: 'center', gap: 10, paddingStart: 12, paddingEnd: 8, backgroundColor: reached ? book.cover : 'transparent' }, corners(10, 4)]}>
+      {reached ? <Spine width={5} /> : null}
+      <Num size={page > 999 ? 16 : 20} center color={reached ? book.ink : t.mu}>{page}</Num>
+      {reached ? (
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(0,0,0,0.18)' }}>
+          <View style={{ width: `${Math.min(100, (page / pages) * 100)}%`, height: '100%', borderRadius: 2, backgroundColor: book.ink }} />
+        </View>
+      ) : null}
     </View>
   );
 }
