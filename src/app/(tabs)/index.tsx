@@ -18,6 +18,7 @@ export default function Today() {
   const t = useTheme();
   const d = useToday();
   const name = useStore((s) => s.profile.name);
+  const openSession = useStore((s) => !!s.active && s.active.bookId === s.currentBookId);
   const goalMins = useStore((s) => s.profile.sessionMinutes);
   const setCurrent = useStore((s) => s.setCurrent);
   const dismissed = useStore((s) => s.dismissed);
@@ -29,10 +30,10 @@ export default function Today() {
   const reduced = useReducedMotion();
 
   const greeting = returning ? `أهلًا بعودتك يا ${name}` : fresh ? `أهلًا ${name}` : new Date().getHours() < 12 ? `صباح الخير، ${name}` : `مساء النور، ${name}`;
-  const sub = streak.readToday ? 'قرأت اليوم · سلسلتك بأمان' : fresh ? 'أسبوعك الأول' : returning ? 'جلسة صغيرة اليوم تكفي' : 'جلسة اليوم ما بدأت';
+  const sub = openSession ? 'جلستك مفتوحة، كمّلها متى ما بغيت' : streak.readToday ? 'قرأت اليوم · سلسلتك بأمان' : fresh ? 'أسبوعك الأول' : returning ? 'جلسة صغيرة اليوم تكفي' : 'جلسة اليوم ما بدأت';
   const cameBack = !streak.readToday && (streak.daysAway ?? 0) >= 7;
   const page = current?.entry.page ?? 0;
-  const cta = !current ? '' : cameBack
+  const cta = !current ? '' : openSession ? 'كمّل جلستك' : cameBack
     ? 'جلسة عودة · 10 دقائق بس'
     : !page ? 'ابدأ من أول صفحة' : streak.readToday ? `جلسة ثانية؟ كمّل من صفحة ${page}` : `كمّل من صفحة ${page}`;
 

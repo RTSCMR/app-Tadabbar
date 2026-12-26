@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Linking, Platform, Pressable, View } from 'react-native';
-import { Between, Card, Dialog, Field, H1, H2, H3, LinkButton, Meta, PrimaryButton, Screen, SecondaryButton, Stepper, TextButton, TopBar, Txt } from '@/components';
+import { Between, Card, Dialog, Field, H1, H2, H3, IconCamera, IconPhoto, LinkButton, Meta, PrimaryButton, Screen, SecondaryButton, Stepper, TextButton, TopBar, Txt } from '@/components';
 import { deletePhoto, keepPhoto, photoSrc } from '@/data/photos';
 import { useStore } from '@/data/store';
 import { useBookCircles } from '@/hooks/useBookCircles';
@@ -17,7 +17,8 @@ export default function LogSession() {
   const t = useTheme();
   const params = useLocalSearchParams<{ minutes?: string; manual?: string }>();
   const manual = params.manual === '1';
-  const bookId = useStore((s) => s.active?.bookId ?? s.currentBookId);
+  // A timed session may still be open on another book while this one is logged by hand.
+  const bookId = useStore((s) => (manual ? s.currentBookId : s.active?.bookId ?? s.currentBookId));
   const book = useStore((s) => (bookId ? s.books[bookId] : undefined));
   const entry = useStore((s) => (bookId ? s.shelf[bookId] : undefined));
   const inCircle = useBookCircles(book).length > 0;
@@ -28,9 +29,8 @@ export default function LogSession() {
   const [minutes, setMinutes] = useState(manual ? 20 : Math.max(1, Number(params.minutes) || 1));
   const [toPage, setToPage] = useState(Math.min(total, from + 10));
   const [notes, setNotes] = useState<Note[]>([{ key: 0, page: 0, text: '' }]);
-  const [choosing, setChoosing] = useState<number | null>(null);
   const [cameraIssue, setCameraIssue] = useState<{ key: number; denied: boolean } | null>(null);
-  const [confirm, setConfirm] = useState<null | 'minutes' | 'pages'>(null);
+  const [confirm, setConfirm] = useState<null | 'photo' | 'minutes' | 'pages'>(null);
 
   if (!book || !entry || !bookId) return null;
   const check = checkSession({ fromPage: from, toPage, minutes, totalPages: total });
@@ -40,7 +40,6 @@ export default function LogSession() {
 
   // The camera permission is asked only now, when the reader taps "take a photo".
   const takePhoto = async (key: number) => {
-    setChoosing(null);
     setCameraIssue(null);
     const perm = await ImagePicker.requestCameraPermissionsAsync().catch(() => null);
     if (!perm?.granted) { setCameraIssue({ key, denied: true }); return; }
@@ -51,16 +50,20 @@ export default function LogSession() {
 
   // The system photo picker needs no permission: the reader picks one photo and we only see that one.
   const choosePhoto = async (key: number) => {
-    setChoosing(null);
     setCameraIssue(null);
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 }).catch(() => null);
     if (r && !r.canceled && r.assets[0]) await attach(key, r.assets[0].uri);
   };
 
-  const save = (force = false) => {
+  // A note is its words: a photo on its own is not saved, so say so before it is gone.
+  const photoOnly = notes.filter((n) => n.photoUri && !n.text.trim());
+
+  const save = (agreed: typeof confirm = null) => {
     if (check.error) return;
-    if (!force && check.confirm) { setConfirm(check.confirm); return; }
+    if (!agreed && photoOnly.length) { setConfirm('photo'); return; }
+    if (check.confirm && agreed !== check.confirm) { setConfirm(check.confirm); return; }
     setConfirm(null);
+    photoOnly.forEach((n) => deletePhoto(n.photoUri));
     const res = logSession({ bookId, minutes, toPage, timed: !manual, notes: notes.map((n) => ({ ...n, visibility: 'private' as const, page: n.page || toPage })) });
     router.replace(res.finished ? { pathname: '/finish/[id]', params: { id: bookId } } : '/reward');
   };
@@ -120,14 +123,11 @@ export default function LogSession() {
               <Txt size={15} weight={600} style={{ flex: 1 }}>صورة صفحة {n.page || toPage}</Txt>
               <TextButton onPress={() => { deletePhoto(n.photoUri); upd(n.key, { photoUri: undefined }); }}>إزالة</TextButton>
             </View>
-          ) : choosing === n.key ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
-              <LinkButton label="صوّر الصفحة" onPress={() => takePhoto(n.key)} />
-              <LinkButton label="من صورك" onPress={() => choosePhoto(n.key)} />
-              <TextButton size={14} onPress={() => setChoosing(null)}>إلغاء</TextButton>
-            </View>
           ) : (
-            <LinkButton label={`+ صورة الصفحة ${n.page || toPage}`} onPress={() => setChoosing(n.key)} />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <SecondaryButton outline label="صوّر الصفحة" icon={<IconCamera color={t.tx} />} onPress={() => takePhoto(n.key)} style={{ flex: 1 }} />
+              <SecondaryButton outline label="من صورك" icon={<IconPhoto color={t.tx} />} onPress={() => choosePhoto(n.key)} style={{ flex: 1 }} />
+            </View>
           )}
           {cameraIssue?.key === n.key ? (
             <View>
@@ -146,11 +146,11 @@ export default function LogSession() {
 
       <Dialog
         visible={!!confirm}
-        title={confirm === 'minutes' ? 'رقم كبير على وقت الجلسة، متأكد؟' : `${check.gain} صفحة في جلسة وحدة، متأكد؟`}
-        body={check.overCap ? `نحفظ صفحاتك كلها، بس اللي فوق الحد المعقول لوقت الجلسة ما تنحسب لك (${check.countable} من ${check.gain}).` : undefined}
-        confirm="إيه، صح"
-        cancel="عدّل"
-        onConfirm={() => save(true)}
+        title={confirm === 'photo' ? 'الصورة بدون كلام ما تنحفظ' : confirm === 'minutes' ? 'رقم كبير على وقت الجلسة، متأكد؟' : `${check.gain} صفحة في جلسة وحدة، متأكد؟`}
+        body={confirm === 'photo' ? 'اكتب معها جملة وحدة، ولو قصيرة، وتنحفظ مع فوايدك.' : check.overCap ? `نحفظ صفحاتك كلها، بس اللي فوق الحد المعقول لوقت الجلسة ما تنحسب لك (${check.countable} من ${check.gain}).` : undefined}
+        confirm={confirm === 'photo' ? 'احفظ بدون الصورة' : 'إيه، صح'}
+        cancel={confirm === 'photo' ? 'أكتب جملة' : 'عدّل'}
+        onConfirm={() => save(confirm)}
         onCancel={() => setConfirm(null)}
       />
     </Screen>

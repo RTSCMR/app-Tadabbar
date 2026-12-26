@@ -1,4 +1,4 @@
-import { checkSession } from '../session';
+import { checkSession, longerGoal, shorterGoal } from '../session';
 import { sessionPoints, rankBy } from '../points';
 import { digitsOnly, normalizeArabic, matchesQuery } from '../arabic';
 
@@ -17,6 +17,21 @@ describe('checkSession', () => {
     expect(checkSession({ fromPage: 1, toPage: 10, minutes: 600, totalPages: 50 }).confirm).toBe('minutes');
     expect(checkSession({ fromPage: 10, toPage: 5, minutes: 10, totalPages: 50 }).error).toBe('backwards');
     expect(checkSession({ fromPage: 10, toPage: 60, minutes: 30, totalPages: 50 }).error).toBe('beyondBook');
+  });
+});
+
+describe('changing the goal mid-session', () => {
+  it('moves by five minutes', () => {
+    expect(longerGoal(30, 4.5)).toBe(35);
+    expect(shorterGoal(30, 4.5)).toBe(25);
+  });
+  it('counts from now once the goal is behind the reader', () => {
+    expect(longerGoal(30, 47.8)).toBe(52);
+  });
+  it('never sets a goal already passed, below five minutes or past the limit', () => {
+    expect(shorterGoal(30, 25)).toBeNull();
+    expect(shorterGoal(5, 0)).toBeNull();
+    expect(longerGoal(240, 10)).toBeNull();
   });
 });
 

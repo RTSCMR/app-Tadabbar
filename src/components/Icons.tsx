@@ -33,6 +33,12 @@ export const IconPlus = ({ color, size = 20 }: P) => (
 export const IconMinus = ({ color, size = 20 }: P) => (
   <Svg {...base(size, color)}><Path d="M5 12h14" /></Svg>
 );
+export const IconCamera = ({ color, size = 20 }: P) => (
+  <Svg {...base(size, color)}><Path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><Circle cx="12" cy="13.5" r="3.5" /></Svg>
+);
+export const IconPhoto = ({ color, size = 20 }: P) => (
+  <Svg {...base(size, color)}><Path d="M4 4.5h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z" /><Circle cx="8.5" cy="9.5" r="1.5" /><Path d="M4 18l5-4.5 3 2.5 4-4.5 5 5" /></Svg>
+);
 /** Points toward the end of the row (left in RTL): "open this". */
 export const IconChevron = ({ color, size = 18 }: P) => (
   <Svg {...base(size, color)}><Path d="M15 6l-6 6 6 6" /></Svg>

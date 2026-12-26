@@ -62,6 +62,10 @@ interface State {
   setCurrent: (bookId: string) => void;
   startSession: (bookId: string) => void;
   togglePause: () => void;
+  /** Unlike togglePause, these two are safe to call twice. */
+  pauseSession: () => void;
+  resumeSession: () => void;
+  setSessionGoal: (minutes: number) => void;
   cancelSession: () => void;
   logSession: (input: LogInput) => LogResult;
   pauseBook: (bookId: string) => void;
@@ -142,15 +146,19 @@ export const useStore = create<State>()(
 
       setCurrent: (bookId) => set({ currentBookId: bookId }),
 
-      startSession: (bookId) => set({ active: { bookId, startedAt: Date.now(), pausedAt: null, pausedMs: 0 }, currentBookId: bookId }),
+      startSession: (bookId) => set((s) => ({
+        active: { bookId, startedAt: Date.now(), pausedAt: null, pausedMs: 0, goalMinutes: s.profile.sessionMinutes }, currentBookId: bookId,
+      })),
 
-      togglePause: () => set((s) => {
-        if (!s.active) return {};
-        const now = Date.now();
-        return s.active.pausedAt
-          ? { active: { ...s.active, pausedAt: null, pausedMs: s.active.pausedMs + (now - s.active.pausedAt) } }
-          : { active: { ...s.active, pausedAt: now } };
-      }),
+      togglePause: () => (get().active?.pausedAt ? get().resumeSession() : get().pauseSession()),
+
+      pauseSession: () => set((s) => (s.active && !s.active.pausedAt ? { active: { ...s.active, pausedAt: Date.now() } } : {})),
+
+      resumeSession: () => set((s) => (s.active?.pausedAt
+        ? { active: { ...s.active, pausedAt: null, pausedMs: s.active.pausedMs + (Date.now() - s.active.pausedAt) } }
+        : {})),
+
+      setSessionGoal: (goalMinutes) => set((s) => (s.active ? { active: { ...s.active, goalMinutes } } : {})),
 
       cancelSession: () => set({ active: null }),
 
@@ -188,7 +196,8 @@ export const useStore = create<State>()(
           sessions: [...s.sessions, session],
           faidas: [...faidas, ...s.faidas],
           shelf: entry ? { ...s.shelf, [bookId]: { ...entry, page: toPage, status: 'reading', updatedAt: now } } : s.shelf,
-          active: null,
+          // Logging by hand leaves an open timed session where it is.
+          active: timed ? null : s.active,
           returnerBoostLeft: boosted ? boostLeft - 1 : 0,
           lastResult: result,
         });
