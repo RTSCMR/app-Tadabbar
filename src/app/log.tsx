@@ -28,7 +28,7 @@ export default function LogSession() {
   const [toPage, setToPage] = useState(Math.min(total, from + 10));
   const [notes, setNotes] = useState<Note[]>([{ key: 0, page: 0, text: '' }]);
   const [cameraIssue, setCameraIssue] = useState<{ key: number; denied: boolean } | null>(null);
-  const [confirm, setConfirm] = useState<null | 'minutes' | 'pages'>(null);
+  const [confirm, setConfirm] = useState<null | 'photo' | 'minutes' | 'pages'>(null);
 
   if (!book || !entry || !bookId) return null;
   const check = checkSession({ fromPage: from, toPage, minutes, totalPages: total });
@@ -53,10 +53,15 @@ export default function LogSession() {
     if (r && !r.canceled && r.assets[0]) await attach(key, r.assets[0].uri);
   };
 
-  const save = (force = false) => {
+  // A note is its words: a photo on its own is not saved, so say so before it is gone.
+  const photoOnly = notes.filter((n) => n.photoUri && !n.text.trim());
+
+  const save = (agreed: typeof confirm = null) => {
     if (check.error) return;
-    if (!force && check.confirm) { setConfirm(check.confirm); return; }
+    if (!agreed && photoOnly.length) { setConfirm('photo'); return; }
+    if (check.confirm && agreed !== check.confirm) { setConfirm(check.confirm); return; }
     setConfirm(null);
+    photoOnly.forEach((n) => deletePhoto(n.photoUri));
     const res = logSession({ bookId, minutes, toPage, timed: !manual, notes: notes.map((n) => ({ ...n, visibility: 'private' as const, page: n.page || toPage })) });
     router.replace(res.finished ? { pathname: '/finish/[id]', params: { id: bookId } } : '/reward');
   };
@@ -138,11 +143,11 @@ export default function LogSession() {
 
       <Dialog
         visible={!!confirm}
-        title={confirm === 'minutes' ? 'رقم كبير على وقت الجلسة، متأكد؟' : `${check.gain} صفحة في جلسة وحدة، متأكد؟`}
-        body={check.overCap ? `نحفظ صفحاتك كلها، بس اللي فوق الحد المعقول لوقت الجلسة ما تنحسب لك (${check.countable} من ${check.gain}).` : undefined}
-        confirm="إيه، صح"
-        cancel="عدّل"
-        onConfirm={() => save(true)}
+        title={confirm === 'photo' ? 'الصورة بدون كلام ما تنحفظ' : confirm === 'minutes' ? 'رقم كبير على وقت الجلسة، متأكد؟' : `${check.gain} صفحة في جلسة وحدة، متأكد؟`}
+        body={confirm === 'photo' ? 'اكتب معها جملة وحدة، ولو قصيرة، وتنحفظ مع فوايدك.' : check.overCap ? `نحفظ صفحاتك كلها، بس اللي فوق الحد المعقول لوقت الجلسة ما تنحسب لك (${check.countable} من ${check.gain}).` : undefined}
+        confirm={confirm === 'photo' ? 'احفظ بدون الصورة' : 'إيه، صح'}
+        cancel={confirm === 'photo' ? 'أكتب جملة' : 'عدّل'}
+        onConfirm={() => save(confirm)}
         onCancel={() => setConfirm(null)}
       />
     </Screen>
