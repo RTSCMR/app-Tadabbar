@@ -1,17 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { SignIn } from '@/components/SignIn';
+import { SignIn, SignInReason } from '@/components/SignIn';
 import { joinWithBook } from '@/data/account';
-import { useCirclesStore } from '@/data/circles';
+import { fetchInvite, useCirclesStore } from '@/data/circles';
 
-/** Opened from «أنا», or by a guest joining a circle, who then lands back on the circle already in it. */
+/** Opened from «أنا», by a guest starting a circle, or by one joining a circle, who then lands back on it already in. */
 export default function SignInScreen() {
-  const { circle: id } = useLocalSearchParams<{ circle?: string }>();
+  const { circle: id, invite, why } = useLocalSearchParams<{ circle?: string; invite?: string; why?: SignInReason }>();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/me'));
   const done = async () => {
-    const circle = id && useCirclesStore.getState().circles?.find((c) => c.id === id);
-    // If joining fails the circle page still has its button.
-    if (circle) await joinWithBook(circle);
+    const circle = invite ? await fetchInvite(invite) : id && useCirclesStore.getState().circles?.find((c) => c.id === id);
+    // If joining fails the page behind still has its button.
+    if (circle && typeof circle === 'object') await joinWithBook(circle);
     back();
   };
-  return <SignIn why={id ? 'join' : 'new'} onBack={back} onDone={done} />;
+  return <SignIn why={id || invite ? 'join' : why ?? 'new'} onBack={back} onDone={done} />;
 }

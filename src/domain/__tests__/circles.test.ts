@@ -1,8 +1,8 @@
-import { agoLabel, chaseLabel, Circle, endsLabel, groupCircles, isCircleFor, readersLabel, shortRanking, Standing, whenLabel } from '../circles';
+import { agoLabel, chaseLabel, Circle, cleanInviteCode, endsLabel, groupCircles, isCircleFor, readersLabel, shortRanking, Standing, whenLabel } from '../circles';
 
 const circle = (p: Partial<Circle>): Circle => ({
   id: 'c', book_id: 'atomic', title: 'العادات الذرية', author: 'جيمس كلير', pages: 320, cover: '#000000', ink: '#ffffff', isbn: null,
-  starts_on: '2026-12-26', ends_on: '2027-01-23', capacity: 50, readers: 0, typical_page: null, joined: false, ...p,
+  starts_on: '2026-12-26', ends_on: '2027-01-23', capacity: 50, readers: 0, typical_page: null, joined: false, invite_code: null, owner_name: null, ...p,
 });
 
 it('says when a circle starts', () => {
@@ -14,6 +14,14 @@ it('says when a circle starts', () => {
   expect(whenLabel('2026-12-24', today)).toBe('بدأت أمس');
   expect(whenLabel('2026-12-23', today)).toBe('بدأت قبل يومين');
   expect(whenLabel('2026-12-20', today)).toBe('بدأت قبل 5 أيام');
+});
+
+it('reads an invite code the way friends type it', () => {
+  expect(cleanInviteCode(' 7k2m-9qxa ')).toBe('7K2M9QXA');
+  expect(cleanInviteCode('OIL٢٣٤٥٦')).toBe('01123456');
+  expect(cleanInviteCode('7K2M9QX')).toBe('');
+  expect(cleanInviteCode('7K2M9QXU')).toBe('');
+  expect(cleanInviteCode('رمز')).toBe('');
 });
 
 it('counts readers in Arabic', () => {

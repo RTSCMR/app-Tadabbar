@@ -78,9 +78,14 @@ export default function RootLayout() {
             </Stack.Protected>
             <Stack.Protected guard={onboarded && online}>
               <Stack.Screen name="circles/index" />
+              <Stack.Screen name="circles/new" />
               <Stack.Screen name="circles/[id]" />
               <Stack.Screen name="stations/[id]" />
               <Stack.Screen name="sign-in" />
+            </Stack.Protected>
+            {/* Not behind the welcome: a friend's link may be the first thing a new reader opens. */}
+            <Stack.Protected guard={online}>
+              <Stack.Screen name="join" />
             </Stack.Protected>
           </Stack>
         </View>

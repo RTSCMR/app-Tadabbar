@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دعوة لحلقة خاصة · تدبّر</title>
+<meta name="description" content="صديقك يدعوك تقرون نفس الكتاب سوا على تدبّر.">
+<meta property="og:title" content="تعال نقرأ سوا على تدبّر">
+<meta property="og:description" content="دعوة لحلقة قراءة خاصة. افتحها وادخل نفس الحلقة مع صديقك.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1024">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<style>
+  main.join{max-width:440px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:48px 22px}
+  .join .logo{height:48px;align-self:flex-start;margin:0 0 22px}
+  .join h1{font-size:28px;margin:0 0 6px}
+  .join .go{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:16px 20px;margin:24px 0 0;font-weight:800;font-size:19px;background:var(--am);color:var(--bg)}
+  .join .get{background:var(--s1);color:var(--tx);margin:0 0 14px}
+  .join h2{font-size:19px;margin:36px 0 10px}
+  .join ol{margin:0;padding:0 22px 0 0;line-height:1.9}
+  .join .code{direction:ltr;unicode-bidi:isolate;font-weight:800;letter-spacing:3px;user-select:all;-webkit-user-select:all}
+</style>
+</head>
+<body><main class="join">
+  <img class="logo" src="/logo.png" alt="تدبّر">
+  <div id="ok" hidden>
+    <h1>صديقك يدعوك تقرون سوا</h1>
+    <p>حلقة خاصة على كتاب واحد: تشوفون وين وصل كل واحد، وتناقشون الكتاب في الطريق.</p>
+    <a class="go" id="open" href="#">ادخل الحلقة</a>
+    <p class="muted">ما فتح؟ في التطبيق: «التحديات»، ثم «عندي رمز دعوة»، واكتب <span class="code" id="code"></span></p>
+  </div>
+  <div id="bad" hidden>
+    <h1>الرابط ناقص</h1>
+    <p>اطلب من صديقك يرسل لك رابط الدعوة من جديد.</p>
+  </div>
+  <h2>ما عندك تدبّر؟</h2>
+  <a class="go get" href="https://apps.apple.com/app/id6848780686">حمّل التطبيق للآيفون، مجاني</a>
+  <ol>
+    <li>افتحه وكمّل خطوات البداية.</li>
+    <li>سكّره وافتحه مرة ثانية عشان يتحدّث.</li>
+    <li>ارجع لهالصفحة واضغط «ادخل الحلقة».</li>
+  </ol>
+</main>
+<script>
+(function(){
+  // Same rule as cleanInviteCode in src/domain/circles.ts.
+  var code=(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  var ok=/^[0-9A-HJKMNP-TV-Z]{8}$/.test(code);
+  document.getElementById(ok?'ok':'bad').hidden=false;
+  if(!ok)return;
+  document.getElementById('open').href='tadabbar://join?code='+code;
+  document.getElementById('code').textContent=code;
+})();
+</script>
+</body></html>

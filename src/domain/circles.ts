@@ -1,7 +1,7 @@
-import { countLabel, normalizeArabic } from './arabic';
+import { countLabel, foldDigits, normalizeArabic } from './arabic';
 import { dayKey, DayKey, dayName, daysBetween, shortDate } from './dates';
 
-/** A public circle as the server lists it (list_circles in supabase/migrations). */
+/** A circle as the server lists it (app_circles in supabase/migrations). */
 export interface Circle {
   id: string;
   book_id: string;
@@ -17,6 +17,19 @@ export interface Circle {
   readers: number;
   typical_page: number | null;
   joined: boolean;
+  /** Set for a private circle: what its link carries, and the only way in. */
+  invite_code: string | null;
+  /** Who started a private circle. Null once their account is gone. */
+  owner_name: string | null;
+}
+
+/**
+ * The code as the server keeps it. A friend may type it by hand, so letters it never uses are read
+ * as the digits they look like. Empty when it cannot be a code.
+ */
+export function cleanInviteCode(text: string): string {
+  const code = foldDigits(text).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  return /^[0-9A-HJKMNP-TV-Z]{8}$/.test(code) ? code : '';
 }
 
 export interface Station {

@@ -6,6 +6,7 @@ import {
 import { useCircles } from '@/data/circles';
 import { featuredFirst, useHome } from '@/data/home';
 import { pct, useStore } from '@/data/store';
+import { online } from '@/data/supabase';
 import { ltr } from '@/domain/arabic';
 import { groupCircles } from '@/domain/circles';
 import { dayKey, dayName, WEEK_DAYS } from '@/domain/dates';
@@ -54,6 +55,8 @@ export default function Today() {
         <H1 size={27}>{greeting}</H1>
         <Meta size={15}>{sub}</Meta>
       </View>
+
+      <Invitation />
 
       {cameBack ? (
         <View style={{ paddingHorizontal: 22 }}>
@@ -179,6 +182,22 @@ export default function Today() {
 
 const tab: ViewStyle = { maxWidth: 200, paddingHorizontal: 16, borderTopLeftRadius: 10, borderTopRightRadius: 10, alignItems: 'center', justifyContent: 'center' };
 
+/** An invitation opened before the welcome was finished. */
+function Invitation() {
+  const code = useStore((s) => s.pendingInvite);
+  const setPendingInvite = useStore((s) => s.setPendingInvite);
+  if (!code || !online) return null;
+  return (
+    <Card tint style={{ marginHorizontal: 12, gap: 4, paddingBottom: 8 }}>
+      <H3 size={15}>عندك دعوة لحلقة خاصة</H3>
+      <Between>
+        <LinkButton label="افتح الدعوة" onPress={() => router.push({ pathname: '/join', params: { code } })} />
+        <LinkButton label="إخفاء" onPress={() => setPendingInvite(null)} />
+      </Between>
+    </Card>
+  );
+}
+
 /** One short message from the owner. Gone for good once the reader closes it. */
 function Announcement() {
   const { announcement: a } = useHome();
@@ -204,8 +223,9 @@ function PublicCircles() {
   const { featured } = useHome();
   const books = useStore((s) => s.books);
   const today = dayKey();
-  if (!circles?.length) return null;
-  const g = groupCircles(featuredFirst(circles, featured), Object.values(books), today);
+  const open = circles?.filter((c) => !c.invite_code);
+  if (!open?.length) return null;
+  const g = groupCircles(featuredFirst(open, featured), Object.values(books), today);
   return (
     <View style={{ paddingHorizontal: 22, gap: 14 }}>
       <View>

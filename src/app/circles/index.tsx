@@ -14,7 +14,7 @@ export default function Circles() {
   const books = useStore((s) => s.books);
   const [q, setQ] = useState('');
   const groups = useMemo(
-    () => groupCircles(featuredFirst(circles ?? [], featured).filter((c) => matchesQuery(q, c.title, c.author)), Object.values(books), dayKey()),
+    () => groupCircles(featuredFirst((circles ?? []).filter((c) => !c.invite_code), featured).filter((c) => matchesQuery(q, c.title, c.author)), Object.values(books), dayKey()),
     [circles, q, books, featured],
   );
   const empty = !groups.mine.length && !groups.running.length && !groups.soon.length;

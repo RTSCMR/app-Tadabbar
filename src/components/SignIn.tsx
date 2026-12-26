@@ -23,12 +23,13 @@ const PROBLEM: Record<SignInError, string> = {
   failed: 'ما ضبطت هالمرة. جرّب بعد شوي.',
 };
 
-/** Why the page opened: a new reader, one coming back on another phone, or a guest joining a circle. */
-export type SignInReason = 'new' | 'back' | 'join';
+/** Why the page opened: a new reader, one coming back on another phone, or a guest joining a circle or starting one. */
+export type SignInReason = 'new' | 'back' | 'join' | 'create';
 const COPY: Record<SignInReason, [string, string]> = {
   new: ['سوّ حسابك', 'كتبك وجلساتك وفوائدك ترجع لك لو غيّرت جوالك، وتقدر تنضم للحلقات.'],
   back: ['حيّاك من جديد', 'ادخل بنفس الطريقة اللي سجّلت فيها، وترجع لك كتبك وسلسلتك.'],
   join: ['سجّل عشان تنضم', 'قرّاء الحلقة يشوفون اسمك والصفحة اللي وصلتها، فتحتاج حساب.'],
+  create: ['سجّل عشان تسوي حلقة', 'ربعك في الحلقة يشوفون اسمك والصفحة اللي وصلتها، فتحتاج حساب.'],
 };
 
 /** Seconds before another code can be asked for. The server refuses one sooner. */

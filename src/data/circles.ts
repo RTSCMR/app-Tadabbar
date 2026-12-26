@@ -30,7 +30,7 @@ export function loadCircles(force = false): Promise<void> {
       const saved = await AsyncStorage.getItem(CACHE).catch(() => null);
       if (saved) useCirclesStore.setState({ circles: JSON.parse(saved) as Circle[] });
     }
-    const { data, error } = await client.rpc('list_circles');
+    const { data, error } = await client.rpc('app_circles');
     if (error) {
       useCirclesStore.setState({ failed: true });
       return;
@@ -42,7 +42,7 @@ export function loadCircles(force = false): Promise<void> {
   return running;
 }
 
-/** Public circles, loaded when a screen that shows them opens. */
+/** Public circles and the reader's private ones, loaded when a screen that shows them opens. */
 export function useCircles() {
   useEffect(() => { void loadCircles(); }, []);
   return useCirclesStore();
@@ -52,4 +52,12 @@ export async function fetchStations(circleId: string): Promise<Station[] | null>
   if (!supabase) return null;
   const { data, error } = await supabase.rpc('circle_stations_for', { p_circle: circleId });
   return error ? null : (data as Station[]);
+}
+
+/** The circle behind an invite link. 'missing': the code is wrong, or the circle ended. */
+export async function fetchInvite(code: string): Promise<Circle | 'missing' | 'failed'> {
+  if (!supabase) return 'failed';
+  const { data, error } = await supabase.rpc('circle_invite', { p_code: code });
+  if (error) return 'failed';
+  return (data as Circle[])[0] ?? 'missing';
 }
