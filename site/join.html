@@ -26,7 +26,14 @@
     <h1>صديقك يدعوك تقرون سوا</h1>
     <p>حلقة خاصة على كتاب واحد: تشوفون وين وصل كل واحد، وتناقشون الكتاب في الطريق.</p>
     <a class="go" id="open" href="#">ادخل الحلقة</a>
-    <p class="muted">ما فتح؟ في التطبيق: «التحديات»، ثم «عندي رمز دعوة»، واكتب <span class="code" id="code"></span></p>
+    <h2>فتح التطبيق وما طلعت الدعوة؟</h2>
+    <p>تطبيقك يحتاج يتحدّث، وما يحتاج المتجر:</p>
+    <ol>
+      <li>خلّه مفتوح نص دقيقة، والنت شغّال.</li>
+      <li>سكّره تمامًا وافتحه من جديد.</li>
+      <li>ارجع لهالصفحة واضغط «ادخل الحلقة».</li>
+    </ol>
+    <p class="muted">أو من التطبيق: «التحديات»، ثم «عندي رمز دعوة»، واكتب <span class="code" id="code"></span></p>
   </div>
   <div id="bad" hidden>
     <h1>الرابط ناقص</h1>
@@ -36,7 +43,7 @@
   <a class="go get" href="https://apps.apple.com/app/id6848780686">حمّل التطبيق للآيفون، مجاني</a>
   <ol>
     <li>افتحه وكمّل خطوات البداية.</li>
-    <li>سكّره وافتحه مرة ثانية عشان يتحدّث.</li>
+    <li>سكّره تمامًا وافتحه مرة ثانية عشان يتحدّث.</li>
     <li>ارجع لهالصفحة واضغط «ادخل الحلقة».</li>
   </ol>
 </main>
@@ -47,7 +54,8 @@
   var ok=/^[0-9A-HJKMNP-TV-Z]{8}$/.test(code);
   document.getElementById(ok?'ok':'bad').hidden=false;
   if(!ok)return;
-  document.getElementById('open').href='tadabbar://join?code='+code;
+  // Not tadabbar://join: see src/app/+native-intent.ts.
+  document.getElementById('open').href='tadabbar://?invite='+code;
   document.getElementById('code').textContent=code;
 })();
 </script>

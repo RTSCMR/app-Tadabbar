@@ -10,7 +10,7 @@ import { Circle, cleanInviteCode, endsLabel, readersLabel } from '@/domain/circl
 import { dayKey } from '@/domain/dates';
 import { fonts } from '@/theme';
 
-/** Opened by an invite link (tadabbar://join?code=…), or empty from «عندي رمز دعوة». */
+/** Opened by an invite link (see +native-intent.ts), or empty from «عندي رمز دعوة». */
 export default function Join() {
   const { code: given } = useLocalSearchParams<{ code?: string }>();
   if (!online) return <Redirect href="/" />;
