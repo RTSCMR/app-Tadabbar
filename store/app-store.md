@@ -265,6 +265,15 @@ npx eas-cli@latest submit -p ios --latest
 ملاحظات:
 
 - تسجيل الدخول بـ Apple فيه كود أصلي، فما ينفع يوصل لنسخة 1.0 بتحديث `eas update`. رقم الإصدار الجديد يمنع هالشي، لأن `runtimeVersion` مربوط فيه.
+- **تحديث بدون نسخة جديدة** (كلام وشاشات بس، ورقم الإصدار نفسه): `eas update` ما يقرأ مفاتيح `eas.json`، فلازم تنكتب مع الأمر، وإلا تختفي الحسابات والحلقات عند القرّاء. السطر الثاني يتأكد إن مفتاح البحث موجود، ولو ناقص يوقف قبل النشر:
+
+  ```bash
+  git checkout package-lock.json && git pull && npm install && \
+  npx eas-cli@latest env:exec production 'test -n "$EXPO_PUBLIC_GOOGLE_BOOKS_KEY"' && \
+  EXPO_PUBLIC_SUPABASE_URL=https://puatwhuehewtptymngzb.supabase.co \
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_GRbT_CBEj5xxUBjka55V0g_gka8zll7 \
+  npx eas-cli@latest update --channel production --environment production --platform ios --message "وصف التحديث"
+  ```
 - رقم البناء (Build Number) يزيد تلقائيًا ومحفوظ عند EAS.
 - لو Apple طلبت تفعيل Sign in with Apple للـ App ID، خلّ EAS يفعّله لما يسألك وقت البناء.
 
