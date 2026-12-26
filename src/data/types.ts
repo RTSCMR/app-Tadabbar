@@ -77,4 +77,6 @@ export interface ActiveSession {
   startedAt: number;
   pausedAt: number | null;
   pausedMs: number;
+  /** This session's own goal. Starts as the reader's usual one, which changing it leaves alone. */
+  goalMinutes: number;
 }

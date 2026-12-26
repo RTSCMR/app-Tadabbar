@@ -23,12 +23,13 @@ export default function Today() {
   const dismiss = useStore((s) => s.dismiss);
   const boostLeft = useStore((s) => s.returnerBoostLeft);
   const { streak, fresh, returning, current } = d;
+  const openSession = useStore((s) => !!s.active && s.active.bookId === s.currentBookId);
 
   const greeting = returning ? `أهلًا بعودتك يا ${name}` : fresh ? `أهلًا ${name}` : new Date().getHours() < 12 ? `صباح الخير، ${name}` : `مساء النور، ${name}`;
-  const sub = streak.readToday ? 'قرأت اليوم · سلسلتك بأمان' : fresh ? 'أسبوعك الأول' : returning ? 'جلسة صغيرة اليوم تكفي' : 'جلسة اليوم ما بدأت';
+  const sub = openSession ? 'جلستك مفتوحة، كمّلها متى ما بغيت' : streak.readToday ? 'قرأت اليوم · سلسلتك بأمان' : fresh ? 'أسبوعك الأول' : returning ? 'جلسة صغيرة اليوم تكفي' : 'جلسة اليوم ما بدأت';
   const cameBack = !streak.readToday && (streak.daysAway ?? 0) >= 7;
   const page = current?.entry.page ?? 0;
-  const cta = !current ? '' : cameBack
+  const cta = !current ? '' : openSession ? 'كمّل جلستك' : cameBack
     ? 'جلسة عودة · 10 دقائق بس'
     : !page ? 'ابدأ من أول صفحة' : streak.readToday ? `جلسة ثانية؟ كمّل من صفحة ${page}` : `كمّل من صفحة ${page}`;
 

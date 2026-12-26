@@ -7,13 +7,15 @@ import { PRESS_SCALE } from './Motion';
 import { H1, Meta } from './Txt';
 
 /** A square control holding one icon. */
-export function IconButton({ label, onPress, children, fill }: { label: string; onPress: () => void; children: ReactNode; fill?: string }) {
+export function IconButton({ label, onPress, children, fill, disabled }: {
+  label: string; onPress: () => void; children: ReactNode; fill?: string; disabled?: boolean;
+}) {
   const t = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} hitSlop={6} onPress={onPress}
       style={({ pressed }) => ({
         width: 46, height: 46, borderRadius: radius.control, backgroundColor: fill ?? t.s2,
-        alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
+        alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
       })}>
       {children}
     </Pressable>

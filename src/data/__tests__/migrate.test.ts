@@ -45,6 +45,18 @@ describe('migrateStore v1 → v2', () => {
   });
 });
 
+describe('migrateStore v3 → v4', () => {
+  const active = { bookId: 'atomic', startedAt: 5, pausedAt: null, pausedMs: 0 };
+
+  it('gives a session in progress the goal it was started with', () => {
+    expect(migrateStore({ profile: { sessionMinutes: 30 }, active }, 3).active).toEqual({ ...active, goalMinutes: 30 });
+  });
+
+  it('leaves a reader with no open session alone', () => {
+    expect(migrateStore({ profile: { sessionMinutes: 30 }, active: null }, 3)).toEqual({ profile: { sessionMinutes: 30 }, active: null });
+  });
+});
+
 describe('migrateStore v2 → v3', () => {
   const v2 = {
     books: {

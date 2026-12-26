@@ -36,7 +36,8 @@ export function PrimaryButton({ label, onPress, disabled, style, fill, ink }: Bt
   );
 }
 
-export function SecondaryButton({ label, onPress, disabled, style, fill, ink }: BtnProps) {
+/** The other action. `outline` is for a button inside a card, so it does not read as one more field. */
+export function SecondaryButton({ label, onPress, disabled, style, fill, ink, icon, outline }: BtnProps & { icon?: ReactNode; outline?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
@@ -45,11 +46,12 @@ export function SecondaryButton({ label, onPress, disabled, style, fill, ink }: 
       disabled={disabled}
       onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => [{
-        minHeight: 52, borderRadius: radius.control, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: fill ?? t.s2, opacity: disabled ? 0.6 : 1, transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
+        minHeight: 52, borderRadius: radius.control, paddingHorizontal: 10, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: outline ? 'transparent' : fill ?? t.s2, borderWidth: outline ? 2 : 0, borderColor: t.ln2, opacity: disabled ? 0.6 : 1, transform: [{ scale: pressed ? PRESS_SCALE : 1 }],
       }, style]}
     >
-      <Txt head size={15} weight={600} color={ink ?? t.tx} center lh={1.4}>{label}</Txt>
+      {icon}
+      <Txt head size={15} weight={600} color={ink ?? t.tx} center lh={1.4} style={{ flexShrink: 1 }}>{label}</Txt>
     </Pressable>
   );
 }
