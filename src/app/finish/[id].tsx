@@ -2,8 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { BookPanel, BookRow, Field, H2, H3, IconStar, Meta, Num, PrimaryButton, Rise, RowButton, Screen, Txt } from '@/components';
+import { useCircles } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { countLabel } from '@/domain/arabic';
+import { isCircleFor } from '@/domain/circles';
 import { useTheme } from '@/theme';
 
 const RATE = ['', 'ما عجبني', 'عادي', 'حلو', 'عجبني كثير', 'من أفضل اللي قريت'];
@@ -18,6 +20,8 @@ export default function FinishBook() {
   const shelf = useStore((s) => s.shelf);
   const books = useStore((s) => s.books);
   const { finishBook, setCurrent, resumeBook } = useStore.getState();
+  const { circles } = useCircles();
+  const inCircle = !!book && !!circles?.some((c) => c.joined && isCircleFor(c, book));
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
   const [next, setNext] = useState<string | null>(null);
@@ -57,6 +61,7 @@ export default function FinishBook() {
         <Txt size={16} lh={1.75} color={t.tx2}>
           {countLabel(stats.sessions, 'جلسة وحدة', 'جلستين', 'جلسات', 'جلسة')} · {countLabel(stats.notes, 'فائدة وحدة', 'فائدتين', 'فوائد', 'فائدة')}
         </Txt>
+        {inCircle ? <Meta size={15}>حلقتك على هالكتاب محفوظة لك في «التحديات»، وترجع لنقاشاتها متى ما بغيت.</Meta> : null}
       </Rise>
       <View style={{ gap: 12, marginTop: 16 }}>
         <H2>وش رأيك فيه؟</H2>

@@ -6,7 +6,7 @@ import {
   Avatar, Between, BookPanel, Card, Dialog, Field, H1, H2, IconButton, IconMore, Meta, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, TextButton, Toast, TopBar, Txt,
 } from '@/components';
 import { sync } from '@/data/account';
-import { fetchStations, useCircles } from '@/data/circles';
+import { fetchStations, useCircle } from '@/data/circles';
 import { TERMS_URL } from '@/data/links';
 import { agreeReply, blockReader, deleteReply, fetchReplies, postReply, ReplyError, reportReply, ReportReason } from '@/data/discussion';
 import { useStore } from '@/data/store';
@@ -25,8 +25,7 @@ const REASONS: [ReportReason, string][] = [['hurtful', 'كلام جارح'], ['s
 /** The discussion at one station. It opens when the reader reaches its page, so nobody spoils the book for anyone. */
 export default function StationScreen() {
   const { id, circle: circleId } = useLocalSearchParams<{ id: string; circle: string }>();
-  const { circles, failed } = useCircles();
-  const circle = circles?.find((c) => c.id === circleId);
+  const { circle, loaded, failed } = useCircle(circleId);
   const [stations, setStations] = useState<Station[] | null | 'loading'>('loading');
   useEffect(() => {
     let open = true;
@@ -39,11 +38,11 @@ export default function StationScreen() {
   const index = list.findIndex((s) => s.id === id);
   const station = list[index];
   if (!circle || !station) {
-    const waiting = stations === 'loading' || (!circles && !failed);
+    const waiting = stations === 'loading' || (!loaded && !failed);
     return (
       <Screen edges={['top', 'bottom']}>
         <TopBar from="محطة نقاش" />
-        <Meta size={15}>{waiting ? 'نجيب النقاش…' : stations && circles ? 'هالمحطة ما عادت موجودة.' : 'ما قدرنا نجيب النقاش. تأكد من النت.'}</Meta>
+        <Meta size={15}>{waiting ? 'نجيب النقاش…' : stations && loaded ? 'هالمحطة ما عادت موجودة.' : 'ما قدرنا نجيب النقاش. تأكد من النت.'}</Meta>
       </Screen>
     );
   }

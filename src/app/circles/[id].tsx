@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { BookPanel, CircleTrack, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
 import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
-import { fetchStations, useCircles } from '@/data/circles';
+import { fetchStations, useCircle } from '@/data/circles';
 import { circleInviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
-import { Circle, endsLabel, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
+import { Circle, endedLabel, endsLabel, hasEnded, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
 import { countLabel, ltr } from '@/domain/arabic';
 import { dayKey, shortDate } from '@/domain/dates';
 import { useRanking } from '@/hooks/useRanking';
@@ -14,8 +14,7 @@ import { radius, useTheme } from '@/theme';
 
 export default function CircleDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { circles, failed } = useCircles();
-  const circle = circles?.find((c) => c.id === id);
+  const { circle, loaded, failed } = useCircle(id);
   const [stations, setStations] = useState<Station[] | null | 'loading'>('loading');
   const { ranking, failed: noRanking } = useRanking(id, !!circle?.joined);
 
@@ -31,7 +30,7 @@ export default function CircleDetail() {
       <Screen edges={['top', 'bottom']}>
         <TopBar from="حلقة" />
         <Meta size={15}>
-          {circles ? 'هالحلقة انتهت أو ما عادت موجودة.' : failed ? 'ما قدرنا نجيب الحلقة. تأكد من النت.' : 'نجيب الحلقة…'}
+          {failed ? 'ما قدرنا نجيب الحلقة. تأكد من النت.' : loaded ? 'هالحلقة انتهت أو ما عادت موجودة.' : 'نجيب الحلقة…'}
         </Meta>
       </Screen>
     );
@@ -39,24 +38,25 @@ export default function CircleDetail() {
 
   const today = dayKey();
   const started = circle.starts_on <= today;
+  const ended = hasEnded(circle, today);
   return (
     <Screen edges={['top', 'bottom']} gap={18}>
-      <TopBar from={circle.invite_code ? 'حلقة خاصة' : 'حلقة عامة'} />
+      <TopBar from={`${circle.invite_code ? 'حلقة خاصة' : 'حلقة عامة'}${ended ? ' منتهية' : ''}`} />
       <BookPanel book={circle}>
         <Txt accessibilityRole="header" head size={36} weight={800} lh={1.45} color={circle.ink}>{circle.title}</Txt>
         <Txt size={16} color={circle.ink}>{circle.author}</Txt>
         <Txt head size={17} weight={700} color={circle.ink} style={{ marginTop: 34 }}>{readersLabel(circle.readers)}</Txt>
-        <Txt size={15} lh={1.7} color={circle.ink}>{whenLabel(circle.starts_on, today)} · {started ? endsLabel(circle.ends_on, today) : `تنتهي ${shortDate(circle.ends_on)}`}</Txt>
+        <Txt size={15} lh={1.7} color={circle.ink}>{ended ? endedLabel(circle.ends_on) : `${whenLabel(circle.starts_on, today)} · ${started ? endsLabel(circle.ends_on, today) : `تنتهي ${shortDate(circle.ends_on)}`}`}</Txt>
         {circle.typical_page ? <Txt size={15} lh={1.7} color={circle.ink}>أغلب القرّاء حول صفحة {circle.typical_page}</Txt> : null}
         {ranking?.length ? <View style={{ marginTop: 16 }}><CircleTrack circle={circle} list={ranking} stations={Array.isArray(stations) ? stations : []} /></View> : null}
       </BookPanel>
 
-      <Membership circle={circle} />
+      <Membership circle={circle} ended={ended} />
 
       {ranking?.length ? (
         <View style={{ gap: 10, marginTop: 10 }}>
           <View>
-            <H2>الترتيب</H2>
+            <H2>{ended ? 'الترتيب النهائي' : 'الترتيب'}</H2>
             <Meta>{started ? 'الصفحة بنقطة، وأول رد في كل محطة بـ5. الصفحات فوق الحد المعقول ما تنحسب.' : `صفحاتك تبدأ تنحسب نقاط من ${shortDate(circle.starts_on)}.`}</Meta>
           </View>
           <RankingList list={ranking} />
@@ -67,15 +67,15 @@ export default function CircleDetail() {
       {stations === 'loading' ? <Meta size={15}>نجيب المحطات…</Meta>
         : !stations ? <Meta size={15}>ما قدرنا نجيب المحطات. تأكد من النت.</Meta>
           : !stations.length ? <Meta size={15}>ما فيه محطات لهالحلقة.</Meta>
-            : <View style={{ gap: 4 }}>{stations.map((s) => <StationRow key={s.id} station={s} circle={circle} />)}</View>}
+            : <View style={{ gap: 4 }}>{stations.map((s) => <StationRow key={s.id} station={s} circle={circle} ended={ended} />)}</View>}
     </Screen>
   );
 }
 
-function StationRow({ station: s, circle }: { station: Station; circle: Circle }) {
+function StationRow({ station: s, circle, ended }: { station: Station; circle: Circle; ended: boolean }) {
   const t = useTheme();
   const sub = !s.unlocked ? `تنفتح لما توصل صفحة ${s.page}`
-    : s.replies ? `مفتوحة · ${countLabel(s.replies, 'رد واحد', 'ردين', 'ردود', 'رد')}` : 'مفتوحة · ابدأ النقاش';
+    : s.replies ? `مفتوحة · ${countLabel(s.replies, 'رد واحد', 'ردين', 'ردود', 'رد')}` : ended ? 'مفتوحة · ما فيها ردود' : 'مفتوحة · ابدأ النقاش';
   const row = (
     <>
       <Num size={22} style={{ minWidth: 58 }}>{s.page}</Num>
@@ -115,7 +115,7 @@ function Invite({ circle, Button }: { circle: Circle & { invite_code: string }; 
 }
 
 /** Join, or keep reading with the circle and leave it. */
-function Membership({ circle }: { circle: Circle }) {
+function Membership({ circle, ended }: { circle: Circle; ended: boolean }) {
   const user = useAccount((s) => s.user);
   const shelf = useStore((s) => s.shelf);
   const books = useStore((s) => s.books);
@@ -136,8 +136,8 @@ function Membership({ circle }: { circle: Circle }) {
     setAskLeave(false);
     const left = await leaveCircle(circle.id);
     setProblem(left ? null : 'failed');
-    // A private circle is gone from the reader's list, so there is no page to stay on.
-    if (left && circle.invite_code) { if (router.canGoBack()) router.back(); else router.replace('/challenges'); }
+    // A private or ended circle is gone from the reader's list, so there is no page to stay on.
+    if (left && (circle.invite_code || ended)) { if (router.canGoBack()) router.back(); else router.replace('/challenges'); }
   };
   const read = () => {
     if (!mine) return;
@@ -150,7 +150,7 @@ function Membership({ circle }: { circle: Circle }) {
   const ReadButton = circle.invite_code && alone ? SecondaryButton : PrimaryButton;
   return (
     <View style={{ gap: 6 }}>
-      {circle.invite_code ? <Invite circle={{ ...circle, invite_code: circle.invite_code }} Button={InviteButton} /> : null}
+      {circle.invite_code && !ended ? <Invite circle={{ ...circle, invite_code: circle.invite_code }} Button={InviteButton} /> : null}
       {!circle.joined ? (
         <>
           <PrimaryButton label={busy ? 'لحظة…' : 'انضم للحلقة'} disabled={busy} onPress={() => void join()} />
@@ -159,13 +159,15 @@ function Membership({ circle }: { circle: Circle }) {
       ) : (
         <>
           {mine && mine.status !== 'done' ? <ReadButton label={mine.page ? `كمّل من صفحة ${mine.page}` : 'ابدأ القراءة'} onPress={read} /> : null}
-          <TextButton onPress={() => setAskLeave(true)}>اطلع من الحلقة</TextButton>
+          {ended ? <Meta center>الحلقة انتهت، ونقاشاتها محفوظة لك هنا للقراءة.</Meta>
+            : mine?.status === 'done' ? <Meta center>خلّصت كتابها، والنقاش مفتوح لك لين تنتهي وبعدها للقراءة.</Meta> : null}
+          <TextButton onPress={() => setAskLeave(true)}>{ended ? 'احذفها من حلقاتي' : 'اطلع من الحلقة'}</TextButton>
         </>
       )}
       {problem ? <Meta center>{PROBLEM[problem]}</Meta> : null}
-      <Dialog visible={askLeave} title="تطلع من الحلقة؟" body={circle.invite_code && alone ? 'أنت آخر واحد فيها، فلو طلعت تنحذف الحلقة. كتابك وجلساتك تبقى عندك.'
+      <Dialog visible={askLeave} title={ended ? 'تحذف الحلقة من عندك؟' : 'تطلع من الحلقة؟'} body={ended ? 'ما تقدر ترجع لها ولا لنقاشاتها بعد كذا. كتابك وجلساتك تبقى عندك.' : circle.invite_code && alone ? 'أنت آخر واحد فيها، فلو طلعت تنحذف الحلقة. كتابك وجلساتك تبقى عندك.'
           : `كتابك وجلساتك تبقى عندك، وتقدر ترجع ${circle.invite_code ? 'برابط الدعوة' : 'تنضم'} لو باقي فيها مكان.`}
-        confirm="اطلع" cancel="لا، ببقى" onCancel={() => setAskLeave(false)} onConfirm={() => void leave()} />
+        confirm={ended ? 'احذفها' : 'اطلع'} cancel={ended ? 'لا، خلّها' : 'لا، ببقى'} onCancel={() => setAskLeave(false)} onConfirm={() => void leave()} />
     </View>
   );
 }

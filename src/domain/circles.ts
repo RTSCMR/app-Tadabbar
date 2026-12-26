@@ -100,6 +100,10 @@ export function endsLabel(endsOn: DayKey, today: DayKey): string {
   return left <= 0 ? 'آخر يوم' : `باقي ${countLabel(left, 'يوم', 'يومين', 'أيام', 'يوم')}`;
 }
 
+export const hasEnded = (c: Circle, today: DayKey) => c.ends_on < today;
+
+export const endedLabel = (endsOn: DayKey) => `انتهت ${shortDate(endsOn)}`;
+
 export const readersLabel = (n: number) => (n ? countLabel(n, 'قارئ واحد', 'قارئين', 'قرّاء', 'قارئ') : 'كن أول قارئ');
 
 export function whenLabel(startsOn: DayKey, today: DayKey): string {
@@ -117,6 +121,13 @@ type BookLike = { id: string; title: string; isbn?: string };
 /** The same book can come from the catalog, Google Books or typed by hand, so ids alone are not enough. */
 export function isCircleFor(c: Circle, b: BookLike): boolean {
   return c.book_id === b.id || (!!c.isbn && c.isbn === b.isbn) || normalizeArabic(c.title) === normalizeArabic(b.title);
+}
+
+/** The reader's circles: the ones still going, and the ones over for them, because the circle ended or they finished its book. */
+export function splitJoined(circles: Circle[], finishedBooks: BookLike[], today: DayKey): { going: Circle[]; over: Circle[] } {
+  const isOver = (c: Circle) => hasEnded(c, today) || (c.starts_on <= today && finishedBooks.some((b) => isCircleFor(c, b)));
+  const joined = circles.filter((c) => c.joined);
+  return { going: joined.filter((c) => !isOver(c)), over: joined.filter(isOver) };
 }
 
 export interface CircleGroups { mine: Circle[]; running: Circle[]; soon: Circle[] }
