@@ -12,6 +12,7 @@ import { useNotes } from '@/hooks/useTopics';
 import { useTheme } from '@/theme';
 import { Between, Card } from './Bits';
 import { LinkButton, RowButton, SecondaryButton, TextButton } from './Buttons';
+import { DeleteNote } from './DeleteNote';
 import { Dialog } from './Dialog';
 import { PROBLEM, TermsBody } from './Discussion';
 import { IconChevron } from './Icons';
@@ -84,7 +85,8 @@ export function SessionNotes({ ids, book }: { ids: string[]; book: Book }) {
   return faidas.filter((f) => ids.includes(f.id)).map((note) => (
     <Card key={note.id} tint style={{ gap: 8 }}>
       <Between>
-        <H3 size={15}>فائدتك · صفحة {note.page}</H3>
+        <H3 size={15} style={{ flex: 1 }}>فائدتك · صفحة {note.page}</H3>
+        <DeleteNote note={note} />
         <LinkButton label="أرسلها" onPress={() => { Share.share({ message: `«${note.text}»\n— ${book.title}، صفحة ${note.page}\n\nمن تدبّر` }).catch(() => {}); }} />
       </Between>
       <Txt size={16} lh={1.75}>{note.text}</Txt>

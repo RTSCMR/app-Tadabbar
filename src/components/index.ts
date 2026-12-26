@@ -6,6 +6,7 @@ export * from './BookRow';
 export * from './Bits';
 export * from './Field';
 export * from './Dialog';
+export * from './DeleteNote';
 export * from './Icons';
 export * from './TopBar';
 export * from './Stepper';
