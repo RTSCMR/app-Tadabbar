@@ -40,8 +40,8 @@ export function countLabel(n: number, one: string, two: string, few: string, man
   return `${n} ${many}`;
 }
 
-/** "دقيقتين", "5 دقايق", "30 دقيقة". */
-export const minutesLabel = (n: number) => countLabel(n, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة');
-
 /** Keeps "+10", "×1.5" and "1/3" in reading order inside Arabic text, where the sign would jump to the other side. */
 export const ltr = (s: string) => `\u2066${s}\u2069`;
+
+/** "دقيقتين", "5 دقايق", "30 دقيقة". */
+export const minutesLabel = (n: number) => countLabel(n, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة');
