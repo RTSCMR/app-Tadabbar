@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { router, useFocusEffect } from 'expo-router';
 import { Linking, Pressable, Share, View } from 'react-native';
 import {
-  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, PRESS_SCALE, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, Segmented, StreakPanel, TextButton, Txt,
+  Avatar, Between, BookCover, BookPanel, DeleteNote, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, PRESS_SCALE, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, Segmented, StreakPanel, TextButton, Txt,
 } from '@/components';
 import { deleteAccount, erasePhone, signOut, useAccount } from '@/data/account';
 import { fetchBlocks, unblockReader } from '@/data/discussion';
@@ -78,6 +78,7 @@ export default function Me() {
               <Txt head size={18} weight={600} lh={1.8} color={b.ink}>«{f.text}»</Txt>
               <Between>
                 <Txt size={14} weight={600} color={b.ink} style={{ flex: 1 }}>{b.title} · صفحة {f.page}</Txt>
+                <DeleteNote note={f} color={b.ink} />
                 <LinkButton label="شارك" color={b.ink} onPress={() => { Share.share({ message: `«${f.text}»\n— ${b.title}، صفحة ${f.page}\n\nمن تدبّر` }).catch(() => {}); }} />
               </Between>
             </BookPanel>

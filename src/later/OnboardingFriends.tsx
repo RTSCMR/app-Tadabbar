@@ -27,8 +27,8 @@ export default function ReadWithFriends() {
     >
       <Steps count={3} at={1} />
       <View style={{ gap: 6 }}>
-        <Txt size={30} weight={700} lh={1.35}>اقرأ مع ربعك</Txt>
-        <Txt size={15} color={t.mu}>اللي يقرأ مع أحد يكمل أكثر. أرسل الرابط لربعك وتقرون نفس الكتاب في حلقة وحدة.</Txt>
+        <Txt size={30} weight={700} lh={1.35}>اقرأ مع أصدقائك</Txt>
+        <Txt size={15} color={t.mu}>اللي يقرأ مع أحد يكمل أكثر. أرسل الرابط لأصدقائك وتقرون نفس الكتاب في حلقة وحدة.</Txt>
       </View>
       <Card style={{ alignItems: 'center', gap: 16, paddingVertical: 26 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -41,7 +41,7 @@ export default function ReadWithFriends() {
         </View>
         <View style={{ alignItems: 'center' }}>
           <Txt size={17} weight={700} center>حلقة {first?.title ?? 'كتابك'}</Txt>
-          <Txt size={13} color={t.mu} center>أنت، ومكان لـ4 من ربعك</Txt>
+          <Txt size={13} color={t.mu} center>أنت، ومكان لـ4 من أصدقائك</Txt>
         </View>
       </Card>
     </Screen>
