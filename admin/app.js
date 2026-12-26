@@ -401,7 +401,7 @@ async function talk() {
     h('h1', {}, 'النقاش'), tabs(at, TALK),
     reported && h('p', { class: 'mu' }, 'الرد اللي يبلّغ عنه 3 قرّاء يختفي تلقائيًا لين تقرر. وشروط الاستخدام توعد بالتصرف خلال 24 ساعة.'),
     list.length ? h('ul', { class: 'list talk' }, list.map((r) => h('li', {},
-      h('p', { class: 'mu small' }, h('strong', {}, r.name || 'قارئ'), ` · ${r.book}، ${r.station} (صفحة ${num(r.page)}) · ${stamp(r.created_at)}`),
+      h('p', { class: 'mu small' }, h('strong', {}, r.name || 'قارئ'), ` · ${r.book}، ${r.station}${r.page ? ` (صفحة ${num(r.page)})` : ''} · ${stamp(r.created_at)}`),
       h('p', { class: 'quote' }, r.text),
       h('p', { class: 'tags' }, Object.entries(r.reports).map(([k, n]) => h('span', { class: 'tag bad' }, `${REASONS[k] ?? k} · ${num(n)}`)), r.hidden && h('span', { class: 'tag' }, 'مخفي عن الكل')),
       h('div', { class: 'row' },

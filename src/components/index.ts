@@ -12,3 +12,4 @@ export * from './Stepper';
 export * from './Motion';
 export * from './CircleRow';
 export * from './Ranking';
+export * from './Discussion';

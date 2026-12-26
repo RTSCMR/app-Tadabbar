@@ -1,15 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import { BookPanel, CircleTrack, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
+import { Avatar, BookPanel, CircleTrack, COVERED, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
 import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
 import { fetchStations, useCircles } from '@/data/circles';
 import { circleInviteMessage } from '@/data/invite';
 import { useStore } from '@/data/store';
-import { Circle, endsLabel, isCircleFor, readersLabel, Station, whenLabel } from '@/domain/circles';
-import { countLabel, ltr } from '@/domain/arabic';
+import { agoLabel, Circle, endsLabel, isCircleFor, readerName, readersLabel, repliesLabel, Station, Topic, whenLabel } from '@/domain/circles';
+import { ltr } from '@/domain/arabic';
 import { dayKey, shortDate } from '@/domain/dates';
 import { useRanking } from '@/hooks/useRanking';
+import { useTopics } from '@/hooks/useTopics';
 import { radius, useTheme } from '@/theme';
 
 export default function CircleDetail() {
@@ -68,6 +69,8 @@ export default function CircleDetail() {
         : !stations ? <Meta size={15}>ما قدرنا نجيب المحطات. تأكد من النت.</Meta>
           : !stations.length ? <Meta size={15}>ما فيه محطات لهالحلقة.</Meta>
             : <View style={{ gap: 4 }}>{stations.map((s) => <StationRow key={s.id} station={s} circle={circle} />)}</View>}
+
+      <Topics circle={circle} />
     </Screen>
   );
 }
@@ -75,7 +78,7 @@ export default function CircleDetail() {
 function StationRow({ station: s, circle }: { station: Station; circle: Circle }) {
   const t = useTheme();
   const sub = !s.unlocked ? `تنفتح لما توصل صفحة ${s.page}`
-    : s.replies ? `مفتوحة · ${countLabel(s.replies, 'رد واحد', 'ردين', 'ردود', 'رد')}` : 'مفتوحة · ابدأ النقاش';
+    : s.replies ? `مفتوحة · ${repliesLabel(s.replies)}` : 'مفتوحة · ابدأ النقاش';
   const row = (
     <>
       <Num size={22} style={{ minWidth: 58 }}>{s.page}</Num>
@@ -92,6 +95,54 @@ function StationRow({ station: s, circle }: { station: Station; circle: Circle }
       onPress={() => router.push({ pathname: '/stations/[id]', params: { id: s.id, circle: circle.id } })}
       style={({ pressed }) => ({ ...box, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: radius.control, backgroundColor: s.unlocked ? t.amS : 'transparent', transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
       {row}
+      <IconChevron color={t.mu} />
+    </Pressable>
+  );
+}
+
+const SHOWN = 5;
+
+/** What the members talk about outside the stations. Open to all of them, whatever page they are on. */
+function Topics({ circle }: { circle: Circle }) {
+  const { topics, failed } = useTopics(circle.id, circle.joined);
+  const [all, setAll] = useState(false);
+  const closed = circle.ends_on < dayKey();
+  return (
+    <View style={{ gap: 14, marginTop: 10 }}>
+      <View>
+        <H2>نقاشات القرّاء</H2>
+        <Meta size={15}>{!circle.joined ? 'نقاشات الحلقة لأعضائها.' : closed ? 'كلام القرّاء عن الكتاب خارج المحطات.' : 'تكلّموا عن الكتاب بأي وقت، وين ما وصلتوا.'}</Meta>
+      </View>
+      {circle.joined && !topics ? <Meta size={15}>{failed ? 'ما قدرنا نجيب النقاشات. تأكد من النت.' : 'نجيب النقاشات…'}</Meta> : null}
+      {topics && !topics.length ? <Meta size={15}>{closed ? 'ما فيه نقاشات لهالحلقة.' : 'ما فيه نقاشات للحين. ابدأ أنت.'}</Meta> : null}
+      {topics?.length ? (
+        <View style={{ gap: 4 }}>
+          {topics.slice(0, all ? undefined : SHOWN).map((x) => <TopicRow key={x.id} topic={x} circle={circle} />)}
+          {!all && topics.length > SHOWN ? <TextButton onPress={() => setAll(true)}>اعرض كل النقاشات</TextButton> : null}
+        </View>
+      ) : null}
+      {circle.joined && !closed ? (
+        <SecondaryButton label="افتح نقاش" onPress={() => router.push({ pathname: '/discussions/new', params: { circle: circle.id } })} />
+      ) : null}
+    </View>
+  );
+}
+
+function TopicRow({ topic: x, circle }: { topic: Topic; circle: Circle }) {
+  const t = useTheme();
+  const who = readerName(x);
+  const text = x.covered ? COVERED : x.text;
+  const sub = x.replies ? `${repliesLabel(x.replies)} · آخرها ${agoLabel(x.last_at)}` : `${agoLabel(x.created_at)} · ما عليه ردود`;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`نقاش ${who}، ${text}، ${sub}`}
+      onPress={() => router.push({ pathname: '/discussions/[id]', params: { id: x.id, circle: circle.id } })}
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10, transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+      <Avatar letter={who.slice(0, 1)} size={40} strong={x.is_me} />
+      <View style={{ flex: 1 }}>
+        <Txt size={14} weight={700} numberOfLines={1}>{who}</Txt>
+        <Txt size={16} lh={1.65} numberOfLines={2} color={x.covered ? t.mu : t.tx}>{text}</Txt>
+        <Meta>{sub}</Meta>
+      </View>
       <IconChevron color={t.mu} />
     </Pressable>
   );
