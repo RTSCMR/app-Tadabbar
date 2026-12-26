@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
+import { syncChanges } from '@/data/account';
 import { shareNote, ReplyError } from '@/data/discussion';
 import { useStore } from '@/data/store';
 import type { Book, Faida } from '@/data/types';
@@ -50,7 +51,8 @@ export function ShareNote({ note, book }: { note: Faida; book: Book }) {
     setAsking(false);
     setBusy(true);
     setProblem(null);
-    const e = await shareNote(c.id, note, pages);
+    // The account has the note first, so deleting it later, from any phone, reaches the circle too.
+    const e = (await syncChanges()) ? await shareNote(c.id, note, pages) : 'failed';
     if (!e) s.markShared(note.id);
     setProblem(e);
     setBusy(false);

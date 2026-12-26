@@ -54,7 +54,7 @@ language sql stable security definer set search_path = '' as $$
   order by t.created_at desc limit 100;
 $$;
 
-/** Shares one note. p_page is in the reader's own edition, which has p_pages pages. */
+/** Shares one note, which must have reached the account already, so that deleting it later reaches this copy too. p_page is in the reader's own edition, which has p_pages pages. */
 create function public.share_note(p_circle uuid, p_note text, p_page integer, p_pages integer, p_text text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -69,6 +69,11 @@ begin
   if p_note is null or p_page is null or p_pages is null or p_page < 1 or p_pages < 1 then
     raise exception 'bad_note';
   end if;
+  -- Held until the end, so a delete from another phone waits and then finds the copy.
+  perform 1 from public.notes n where n.user_id = me and n.id = p_note and not n.deleted for share;
+  if not found then
+    raise exception 'note_gone';
+  end if;
   select r.id into v_id from public.circle_replies r where r.circle_id = p_circle and r.user_id = me and r.note_id = p_note;
   if v_id is not null then
     return v_id;
@@ -79,6 +84,18 @@ begin
   return v_id;
 end;
 $$;
+
+/** Deleting a note, from any phone, deletes its shared copy and the replies under it. */
+create function private.delete_shared_note() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.circle_replies where user_id = new.user_id and note_id = new.id;
+  return null;
+end;
+$$;
+revoke all on function private.delete_shared_note() from public;
+create trigger notes_delete_shared after update of deleted on public.notes
+  for each row when (new.deleted and not old.deleted) execute function private.delete_shared_note();
 
 /** Replies waiting for a decision first, then the latest ones. An open discussion has no page, a note has its own. */
 create or replace function public.admin_replies(p_reported boolean default true) returns jsonb

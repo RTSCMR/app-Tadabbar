@@ -11,6 +11,8 @@ insert into public.circles (id, book_id, status, starts_on, ends_on, capacity) v
 insert into public.circle_members (circle_id, user_id, page)
   select 'c0000000-0000-0000-0000-000000000001', ('00000000-0000-0000-0000-00000000000' || n)::uuid, p from (values (1, 90), (2, 30), (3, 200)) v (n, p);
 insert into public.circle_members (circle_id, user_id) values ('c0000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001');
+insert into public.notes (user_id, id, book_id, page, text, created_ms)
+  select ('00000000-0000-0000-0000-00000000000' || u)::uuid, i, 'atomic', 5, 'نص', 1 from generate_series(1, 4) u, unnest('{n1,n2,n3}'::text[]) i;
 create temp table made (id uuid);
 grant all on made to anon, authenticated;
 create temp table size as select pages from public.books where id = 'atomic';
@@ -26,6 +28,8 @@ select pg_temp.ok((select replies = 0 from circle_ranking('c0000000-0000-0000-00
 select pg_temp.fails($$select share_note('c0000000-0000-0000-0000-000000000001', 'n2', 5, 320, 'شوف www.x.com')$$, 'reply_refused', 'links refused here too');
 select pg_temp.fails($$select share_note('c0000000-0000-0000-0000-000000000001', 'n2', 0, 320, 'هلا')$$, 'bad_note', 'a note needs a page');
 select pg_temp.fails($$select share_note('c0000000-0000-0000-0000-000000000002', 'n2', 5, 320, 'هلا')$$, 'circle_closed', 'a circle that ended is closed');
+
+select pg_temp.fails($$select share_note('c0000000-0000-0000-0000-000000000001', 'n9', 5, 320, 'هلا')$$, 'note_gone', 'a note the account does not have is refused');
 
 select pg_temp.act_as(null);
 select pg_temp.fails($$select * from circle_notes('c0000000-0000-0000-0000-000000000001')$$, 'permission denied', 'visitor cannot read them');
@@ -54,5 +58,15 @@ select pg_temp.ok((select count(*) = 0 from circle_notes('c0000000-0000-0000-000
 select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
 select delete_reply((select id from made));
 select pg_temp.ok((select count(*) = 0 from circle_notes('c0000000-0000-0000-0000-000000000001')), 'its writer deletes it');
+
+-- Deleting the note itself, as a sync does
+select share_note('c0000000-0000-0000-0000-000000000001', n, 5, 320, n) from unnest('{n1,n3}'::text[]) n;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000003');
+select share_note('c0000000-0000-0000-0000-000000000001', 'n1', 5, 320, 'هلا');
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+update public.notes set deleted = true, text = '' where id = 'n1';
+select pg_temp.ok((select count(*) = 1 and bool_and(text = 'n3') from circle_notes('c0000000-0000-0000-0000-000000000001') where is_me), 'deleting a note deletes its shared copy only');
+select pg_temp.ok((select count(*) = 1 from circle_notes('c0000000-0000-0000-0000-000000000001') where not is_me), 'and nobody else''s');
+select pg_temp.fails($$select share_note('c0000000-0000-0000-0000-000000000001', 'n1', 5, 320, 'هلا')$$, 'note_gone', 'a deleted note is not shared again');
 
 rollback;
