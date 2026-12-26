@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { Share, View } from 'react-native';
-import { Between, BookPanel, Card, H3, LinkButton, Num, PrimaryButton, Rise, Screen, TextButton, Txt } from '@/components';
+import { View } from 'react-native';
+import { Between, BookPanel, Num, PrimaryButton, Rise, Screen, SessionNotes, TextButton, Txt } from '@/components';
 import { useCirclesStore } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { ltr } from '@/domain/arabic';
@@ -13,14 +13,12 @@ export default function Reward() {
   const t = useTheme();
   const r = useStore((s) => s.lastResult);
   const sessions = useStore((s) => s.sessions);
-  const faidas = useStore((s) => s.faidas);
   const book = useStore((s) => (r ? s.books[r.bookId] : undefined));
   const entry = useStore((s) => (r ? s.shelf[r.bookId] : undefined));
   const circle = useCirclesStore((s) => s.circles?.find((c) => c.joined && book && isCircleFor(c, book)));
   if (!r || !book || !entry) return null;
 
   const streak = computeStreak(sessions.map((x) => x.day), dayKey());
-  const note = faidas.find((f) => f.id === r.faidaIds[0]);
   const repairing = !!streak.repair;
   const boostPts = r.boosted ? Math.round(r.counted * 0.5) : 0;
 
@@ -60,15 +58,7 @@ export default function Reward() {
         </Rise>
       ) : null}
 
-      {note ? (
-        <Rise delay={120}><Card tint style={{ gap: 4 }}>
-          <Between>
-            <H3 size={15}>فائدتك · صفحة {note.page}</H3>
-            <LinkButton label="شارك" onPress={() => { Share.share({ message: `«${note.text}»\n— ${book.title}، صفحة ${note.page}\n\nمن تدبّر` }).catch(() => {}); }} />
-          </Between>
-          <Txt size={16} lh={1.75}>{note.text}</Txt>
-        </Card></Rise>
-      ) : null}
+      {r.faidaIds.length ? <Rise delay={120} style={{ gap: 12 }}><SessionNotes ids={r.faidaIds} book={book} /></Rise> : null}
     </Screen>
   );
 }

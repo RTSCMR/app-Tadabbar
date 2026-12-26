@@ -3,7 +3,7 @@
 هذي الشاشة تحتاج شغل على السيرفر (Supabase) عشان تشتغل فعلًا، فطلّعناها من مسارات التطبيق في 1.0
 عشان ما تظهر للمراجع كميزة معلنة وما تشتغل (App Review 2.1 / 2.3.1).
 
-- `OnboardingFriends.tsx`: خطوة «اقرأ مع ربعك». ترجع كـ `src/app/(onboarding)/friends.tsx`، و`books.tsx` يودي لها، و`Steps` ترجع 3.
+- `OnboardingFriends.tsx`: خطوة «اقرأ مع أصدقائك». ترجع كـ `src/app/(onboarding)/friends.tsx`، و`books.tsx` يودي لها، و`Steps` ترجع 3.
 
 لما ترجع: لازم حساب تجريبي للمراجع، وشروط استخدام.
 

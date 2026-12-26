@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import { Avatar, BookPanel, CircleTrack, COVERED, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
+import { Avatar, BookPanel, CircleNotes, CircleTrack, COVERED, Dialog, H2, H3, IconChevron, Meta, Num, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
 import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
 import { fetchStations, useCircle } from '@/data/circles';
 import { circleInviteMessage } from '@/data/invite';
@@ -70,6 +70,7 @@ export default function CircleDetail() {
           : !stations.length ? <Meta size={15}>ما فيه محطات لهالحلقة.</Meta>
             : <View style={{ gap: 4 }}>{stations.map((s) => <StationRow key={s.id} station={s} circle={circle} ended={ended} />)}</View>}
 
+      <CircleNotes circle={circle} />
       <Topics circle={circle} />
     </Screen>
   );
@@ -159,7 +160,7 @@ function Invite({ circle, Button }: { circle: Circle & { invite_code: string }; 
   if (circle.readers >= circle.capacity) return <Meta center>الحلقة اكتملت، {readersLabel(circle.readers)}.</Meta>;
   return (
     <View style={{ gap: 6, marginBottom: 6 }}>
-      <Button label="ادعُ ربعك" onPress={() => { Share.share({ message: circleInviteMessage(circle) }).catch(() => {}); }} />
+      <Button label="ادعُ أصدقاءك" onPress={() => { Share.share({ message: circleInviteMessage(circle) }).catch(() => {}); }} />
       <Meta center>رمز الدعوة {ltr(circle.invite_code)} · تكفي {circle.capacity} قرّاء</Meta>
     </View>
   );

@@ -5,11 +5,12 @@ import { Image, Linking, Platform, Pressable, View } from 'react-native';
 import { Between, Card, Dialog, Field, H1, H2, H3, IconCamera, IconPhoto, LinkButton, Meta, PrimaryButton, Screen, SecondaryButton, Stepper, TextButton, TopBar, Txt } from '@/components';
 import { deletePhoto, keepPhoto, photoSrc } from '@/data/photos';
 import { useStore } from '@/data/store';
+import { useBookCircles } from '@/hooks/useBookCircles';
 import { ltr } from '@/domain/arabic';
 import { checkSession } from '@/domain/session';
 import { radius, useTheme } from '@/theme';
 
-/** Notes are private to this device in this version, so every one is saved as 'private'. */
+/** Every note is saved as 'private'. Sharing one in a circle is offered once the session is saved. */
 interface Note { key: number; page: number; text: string; photoUri?: string }
 
 export default function LogSession() {
@@ -20,6 +21,7 @@ export default function LogSession() {
   const bookId = useStore((s) => (manual ? s.currentBookId : s.active?.bookId ?? s.currentBookId));
   const book = useStore((s) => (bookId ? s.books[bookId] : undefined));
   const entry = useStore((s) => (bookId ? s.shelf[bookId] : undefined));
+  const inCircle = useBookCircles(book).length > 0;
   const logSession = useStore((s) => s.logSession);
 
   const from = entry?.page ?? 0;
@@ -102,6 +104,7 @@ export default function LogSession() {
       <View>
         <H2>وش علق معك؟</H2>
         <Meta>من صفحة {from} إلى {toPage} · اختياري</Meta>
+        {inCircle ? <Meta>تنحفظ لك، وبعد الحفظ تقدر تشاركها في الحلقة.</Meta> : null}
       </View>
 
       {notes.map((n, i) => (

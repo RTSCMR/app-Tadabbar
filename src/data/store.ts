@@ -72,6 +72,8 @@ interface State {
   resumeBook: (bookId: string) => void;
   finishBook: (bookId: string, rating: number, review: string) => void;
   removeFaida: (id: string) => void;
+  /** The reader shared this note in a circle. */
+  markShared: (id: string) => void;
   dismiss: (key: string) => void;
   acceptTerms: () => void;
   setPendingInvite: (code: string | null) => void;
@@ -224,6 +226,7 @@ export const useStore = create<State>()(
         deletePhoto(get().faidas.find((f) => f.id === id)?.photoUri);
         set((s) => ({ faidas: s.faidas.filter((f) => f.id !== id), deletedFaidas: [...s.deletedFaidas, id] }));
       },
+      markShared: (id) => set((s) => ({ faidas: s.faidas.map((f) => (f.id === id ? { ...f, visibility: 'circle' as const } : f)) })),
       dismiss: (key) => set((s) => ({ dismissed: [...s.dismissed, key] })),
       reset: () => { deleteAllPhotos(); set(initial()); },
     }),
