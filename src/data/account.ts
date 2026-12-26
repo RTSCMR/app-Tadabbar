@@ -293,6 +293,9 @@ export function sync(): Promise<boolean> {
   return running;
 }
 
+/** A sync that includes what just changed: one already on its way may have missed it. */
+export const syncChanges = () => (running ?? Promise.resolve(true)).then(() => sync());
+
 /** Picks up a saved sign-in, then syncs when the app opens and a moment after each change. Call once. */
 export function startAccount() {
   const client = supabase;
@@ -318,7 +321,6 @@ export function startAccount() {
     if (applying || !useAccount.getState().user) return;
     if (s.shelf === old.shelf && s.sessions === old.sessions && s.faidas === old.faidas && s.profile === old.profile) return;
     clearTimeout(timer);
-    // If a sync is already on its way it may have missed this change, so go again after it.
-    timer = setTimeout(() => { void (running ?? Promise.resolve()).then(() => sync()); }, 2000);
+    timer = setTimeout(() => { void syncChanges(); }, 2000);
   });
 }
