@@ -40,6 +40,9 @@ export function countLabel(n: number, one: string, two: string, few: string, man
   return `${n} ${many}`;
 }
 
+/** The word for days after a number that is written on its own: "8 أيام", "12 يوم". */
+export const dayWord = (n: number) => (n >= 3 && n <= 10 ? 'أيام' : 'يوم');
+
 /** Keeps "+10", "×1.5" and "1/3" in reading order inside Arabic text, where the sign would jump to the other side. */
 export const ltr = (s: string) => `\u2066${s}\u2069`;
 

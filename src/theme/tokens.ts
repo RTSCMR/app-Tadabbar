@@ -36,4 +36,5 @@ export const radius = { control: 14, inner: 10, sheet: 20 } as const;
 
 /** Motion curves from the design (ease-out for entrances, drawer for sheets). */
 export const ease = { out: [0.23, 1, 0.32, 1], drawer: [0.32, 0.72, 0, 1] } as const;
-export const space = { page: 20, tabs: 122 } as const;
+/** `section` is added to a page's own gap, so each part of a long page reads as its own. */
+export const space = { page: 20, tabs: 122, section: 22 } as const;

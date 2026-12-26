@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Between, BookPanel, Num, PrimaryButton, Rise, Screen, SessionNotes, TextButton, Txt } from '@/components';
+import { Between, BookPanel, PrimaryButton, Rise, Screen, SessionNotes, StreakPanel, TextButton, Txt } from '@/components';
 import { useCirclesStore } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { ltr } from '@/domain/arabic';
 import { isCircleFor } from '@/domain/circles';
-import { dayKey } from '@/domain/dates';
-import { computeStreak } from '@/domain/streak';
+import { useToday } from '@/hooks/useToday';
 import { useTheme } from '@/theme';
 
 export default function Reward() {
@@ -16,10 +15,10 @@ export default function Reward() {
   const book = useStore((s) => (r ? s.books[r.bookId] : undefined));
   const entry = useStore((s) => (r ? s.shelf[r.bookId] : undefined));
   const circle = useCirclesStore((s) => s.circles?.find((c) => c.joined && book && isCircleFor(c, book)));
+  const { today, streak, week } = useToday();
   if (!r || !book || !entry) return null;
 
-  const streak = computeStreak(sessions.map((x) => x.day), dayKey());
-  const repairing = !!streak.repair;
+  const firstToday = sessions.filter((x) => x.day === today).length === 1;
   const boostPts = r.boosted ? Math.round(r.counted * 0.5) : 0;
 
   return (
@@ -40,14 +39,12 @@ export default function Reward() {
         </BookPanel>
       </Rise>
 
-      <Rise delay={70} style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-        <Num size={34}>{repairing ? ltr(`${streak.repair!.progress}/3`) : streak.current}</Num>
-        <Txt size={15} lh={1.75} style={{ flex: 1 }}>
-          {repairing
-            ? `يوم ${streak.repair!.progress} من 3 لاسترجاع سلسلة الـ${streak.repair!.target}`
-            : streak.restored ? `رجعت لك سلسلتك! صارت ${streak.current} يوم.`
-            : `سلسلتك صارت ${streak.current} يوم. نشوفك بكرة.`}
-        </Txt>
+      <Rise delay={70}>
+        <StreakPanel streak={streak} week={week} arriving={firstToday}
+          {...(streak.repair ? {
+            value: ltr(`${streak.repair.progress}/3`), title: 'ترجع سلسلتك',
+            sub: `كمّل 3 أيام ورا بعض وترجع لك سلسلة الـ${streak.repair.target}.`,
+          } : { sub: streak.restored ? 'رجعت لك سلسلتك!' : 'نشوفك بكرة.' })} />
       </Rise>
 
       {r.boosted || r.overCap ? (

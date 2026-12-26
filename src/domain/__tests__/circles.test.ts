@@ -1,4 +1,4 @@
-import { agoLabel, chaseLabel, Circle, cleanInviteCode, endedLabel, endsLabel, groupCircles, isCircleFor, readersLabel, shortRanking, splitJoined, Standing, whenLabel } from '../circles';
+import { agoLabel, chaseLabel, Circle, cleanInviteCode, endedLabel, endsLabel, groupCircles, isCircleFor, nextStation, readersLabel, shortRanking, splitJoined, Standing, Station, whenLabel } from '../circles';
 
 const circle = (p: Partial<Circle>): Circle => ({
   id: 'c', book_id: 'atomic', title: 'العادات الذرية', author: 'جيمس كلير', pages: 320, cover: '#000000', ink: '#ffffff', isbn: null,
@@ -87,4 +87,14 @@ it('says how long ago and how long is left', () => {
   expect(ago(2026, 11, 20, 9, 0)).toBe('20 ديسمبر');
   expect(endsLabel('2026-12-25', '2026-12-25')).toBe('آخر يوم');
   expect(endsLabel('2027-01-03', '2026-12-25')).toBe('باقي 9 أيام');
+});
+
+it('points at the next station and the pages left to it', () => {
+  const station = (page: number, unlocked: boolean): Station => ({ id: `s${page}`, page, title: '', question: null, unlocked, reached: null, replies: null });
+  const list = [station(30, true), station(90, false), station(60, false)];
+  expect(nextStation(list, 34)).toEqual({ id: 's60', left: 26 });
+  // Reached, but the list is from before that.
+  expect(nextStation(list, 60)).toBeNull();
+  expect(nextStation(list, undefined)).toBeNull();
+  expect(nextStation([station(30, true)], 34)).toBeNull();
 });
