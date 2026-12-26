@@ -59,8 +59,8 @@ export default function Challenges() {
 
       <View style={{ gap: 12, marginTop: 10 }}>
         <View>
-          <H2>أحلى مع ربعك</H2>
-          <Meta size={15}>سوّ حلقة خاصة على كتاب تختاره، وأرسل رابطها لربعك.</Meta>
+          <H2>أحلى مع أصدقائك</H2>
+          <Meta size={15}>سوّ حلقة خاصة على كتاب تختاره، وأرسل رابطها لأصدقائك.</Meta>
         </View>
         <SecondaryButton label="سوّ حلقة خاصة" onPress={() => router.push('/circles/new')} />
         <LinkButton label="عندي رمز دعوة" onPress={() => router.push('/join')} style={{ alignSelf: 'center' }} />

@@ -1,21 +1,32 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { fetchTopics } from '@/data/discussion';
-import type { Topic } from '@/domain/circles';
+import { fetchNotes, fetchTopics } from '@/data/discussion';
 
-/** The open discussions of a circle you are in. Loads each time the screen opens, so coming back shows what you wrote. */
-export function useTopics(circleId: string, joined: boolean) {
-  const [topics, setTopics] = useState<Topic[] | null>(null);
+/** What members wrote in a circle you are in. Loads each time the screen opens, so coming back shows what you wrote. */
+function useWritten<T>(load: (circleId: string) => Promise<T[] | null>, circleId: string, joined: boolean) {
+  const [list, setList] = useState<T[] | null>(null);
   const [failed, setFailed] = useState(false);
   useFocusEffect(useCallback(() => {
     if (!joined) return;
     let open = true;
-    void fetchTopics(circleId).then((r) => {
+    void load(circleId).then((r) => {
       if (!open) return;
-      if (r) setTopics(r);
+      if (r) setList(r);
       setFailed(!r);
     });
     return () => { open = false; };
-  }, [circleId, joined]));
-  return { topics: joined ? topics : null, failed };
+  }, [load, circleId, joined]));
+  return { list: joined ? list : null, failed };
+}
+
+/** The open discussions of a circle. */
+export function useTopics(circleId: string, joined: boolean) {
+  const { list: topics, failed } = useWritten(fetchTopics, circleId, joined);
+  return { topics, failed };
+}
+
+/** The notes its readers shared. */
+export function useNotes(circleId: string, joined: boolean) {
+  const { list: notes, failed } = useWritten(fetchNotes, circleId, joined);
+  return { notes, failed };
 }

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import { Avatar, BookPanel, BookStop, CircleTrack, COVERED, Dialog, H2, H3, IconChevron, Meta, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
+import { Avatar, BookPanel, BookStop, CircleNotes, CircleTrack, COVERED, Dialog, H2, H3, IconChevron, Meta, PRESS_SCALE, PrimaryButton, RankingList, Screen, SecondaryButton, TextButton, TopBar, Txt } from '@/components';
 import { JoinError, joinWithBook, leaveCircle, useAccount } from '@/data/account';
 import { fetchStations, useCircle } from '@/data/circles';
 import { circleInviteMessage } from '@/data/invite';
@@ -11,7 +11,7 @@ import { ltr } from '@/domain/arabic';
 import { dayKey, shortDate } from '@/domain/dates';
 import { useRanking } from '@/hooks/useRanking';
 import { useTopics } from '@/hooks/useTopics';
-import { radius, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 export default function CircleDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -56,7 +56,7 @@ export default function CircleDetail() {
       <Membership circle={circle} ended={ended} />
 
       {ranking?.length ? (
-        <View style={{ gap: 10, marginTop: SECTION }}>
+        <View style={{ gap: 10, marginTop: space.section }}>
           <View>
             <H2 size={24}>{ended ? 'الترتيب النهائي' : 'الترتيب'}</H2>
             <Meta>{started ? 'الصفحة بنقطة، وأول رد في كل محطة بـ5. الصفحات فوق الحد المعقول ما تنحسب.' : `صفحاتك تبدأ تنحسب نقاط من ${shortDate(circle.starts_on)}.`}</Meta>
@@ -65,7 +65,7 @@ export default function CircleDetail() {
         </View>
       ) : noRanking ? <Meta size={15}>ما قدرنا نجيب الترتيب. تأكد من النت.</Meta> : null}
 
-      <View style={{ gap: 14, marginTop: SECTION }}>
+      <View style={{ gap: 14, marginTop: space.section }}>
         <H2 size={24}>محطات النقاش</H2>
         {stations === 'loading' ? <Meta size={15}>نجيب المحطات…</Meta>
           : !stations ? <Meta size={15}>ما قدرنا نجيب المحطات. تأكد من النت.</Meta>
@@ -77,14 +77,12 @@ export default function CircleDetail() {
               )}
       </View>
 
+      <CircleNotes circle={circle} />
       <Topics circle={circle} />
       {circle.joined ? <Leave circle={circle} ended={ended} /> : null}
     </Screen>
   );
 }
-
-/** Added to the page's own gap, so each part of the page reads as its own. */
-const SECTION = 22;
 
 /** A station you reached is a filled box with the book's colour. One still ahead is an outline. `left` is set on the next one: the pages to it. */
 function StationRow({ station: s, circle, ended, left }: { station: Station; circle: Circle; ended: boolean; left?: number }) {
@@ -123,7 +121,7 @@ function Topics({ circle }: { circle: Circle }) {
   const [all, setAll] = useState(false);
   const closed = circle.ends_on < dayKey();
   return (
-    <View style={{ gap: 14, marginTop: SECTION }}>
+    <View style={{ gap: 14, marginTop: space.section }}>
       <View>
         <H2 size={24}>نقاشات القرّاء</H2>
         <Meta size={15}>{!circle.joined ? 'نقاشات الحلقة لأعضائها.' : closed ? 'كلام القرّاء عن الكتاب خارج المحطات.' : 'تكلّموا عن الكتاب بأي وقت، وين ما وصلتوا.'}</Meta>
@@ -174,7 +172,7 @@ function Invite({ circle, Button }: { circle: Circle & { invite_code: string }; 
   if (circle.readers >= circle.capacity) return <Meta center>الحلقة اكتملت، {readersLabel(circle.readers)}.</Meta>;
   return (
     <View style={{ gap: 6, marginBottom: 6 }}>
-      <Button label="ادعُ ربعك" onPress={() => { Share.share({ message: circleInviteMessage(circle) }).catch(() => {}); }} />
+      <Button label="ادعُ أصدقاءك" onPress={() => { Share.share({ message: circleInviteMessage(circle) }).catch(() => {}); }} />
       <Meta center>رمز الدعوة {ltr(circle.invite_code)} · تكفي {circle.capacity} قرّاء</Meta>
     </View>
   );
@@ -242,7 +240,7 @@ function Leave({ circle, ended }: { circle: Circle; ended: boolean }) {
     if (left && (circle.invite_code || ended)) { if (router.canGoBack()) router.back(); else router.replace('/challenges'); }
   };
   return (
-    <View style={{ marginTop: SECTION }}>
+    <View style={{ marginTop: space.section }}>
       <TextButton onPress={() => setAskLeave(true)}>{ended ? 'احذفها من حلقاتي' : 'اطلع من الحلقة'}</TextButton>
       {failed ? <Meta center>{PROBLEM.failed}</Meta> : null}
       <Dialog visible={askLeave} title={ended ? 'تحذف الحلقة من عندك؟' : 'تطلع من الحلقة؟'} body={ended ? 'ما تقدر ترجع لها ولا لنقاشاتها بعد كذا. كتابك وجلساتك تبقى عندك.' : circle.invite_code && alone ? 'أنت آخر واحد فيها، فلو طلعت تنحذف الحلقة. كتابك وجلساتك تبقى عندك.'

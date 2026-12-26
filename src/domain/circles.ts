@@ -81,6 +81,12 @@ export interface Topic extends Reply {
   last_at: string;
 }
 
+/** A note a reader shared after a session (circle_notes on the server). `covered` until you reach its page. */
+export interface ReaderNote extends Reply {
+  page: number;
+  replies: number;
+}
+
 export const readerName = (r: { name: string; is_me: boolean }) => (r.is_me ? 'أنت' : r.name || 'قارئ');
 
 export const pointsLabel = (n: number) => (n ? countLabel(n, 'نقطة', 'نقطتين', 'نقاط', 'نقطة') : '0 نقطة');
