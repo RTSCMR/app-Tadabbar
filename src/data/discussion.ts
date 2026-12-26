@@ -1,7 +1,7 @@
-import type { Reply, Standing, Topic } from '@/domain/circles';
+import type { ReaderNote, Reply, Standing, Topic } from '@/domain/circles';
 import { supabase } from './supabase';
 
-/** Ranking, replies, reports and blocks. The rules live on the server (circle_life and open_discussions in supabase/migrations). */
+/** Ranking, replies, reports and blocks. The rules live on the server (circle_life, open_discussions and reader_notes in supabase/migrations). */
 
 async function read<T>(fn: string, args?: object): Promise<T[] | null> {
   if (!supabase) return null;
@@ -20,6 +20,8 @@ export const fetchReplies = (stationId: string) => read<Reply>('station_replies'
 
 /** The open discussions of a circle, latest word first. */
 export const fetchTopics = (circleId: string) => read<Topic>('circle_topics', { p_circle: circleId });
+/** The notes shared in a circle, latest first. Each one opens as a discussion of its own. */
+export const fetchNotes = (circleId: string) => read<ReaderNote>('circle_notes', { p_circle: circleId });
 /** What opened the discussion, then its replies. Empty once it is gone. */
 export const fetchTopic = (topicId: string) => read<Reply>('topic_replies', { p_topic: topicId });
 
@@ -48,6 +50,12 @@ export async function postTopicReply(topicId: string, text: string, spoils: bool
 /** Opens a discussion and gives its id. */
 export const postTopic = (circleId: string, text: string, spoils: boolean) =>
   post<string>('post_topic', { p_circle: circleId, p_text: text, p_spoils: spoils });
+
+/** Shares a note from the reader's phone. `pages` is the size of their own edition. */
+export async function shareNote(circleId: string, note: { id: string; page: number; text: string }, pages: number): Promise<ReplyError | null> {
+  const r = await post('share_note', { p_circle: circleId, p_note: note.id, p_page: note.page, p_pages: pages, p_text: note.text });
+  return 'error' in r ? r.error : null;
+}
 
 export type ReportReason = 'hurtful' | 'spoiler' | 'spam';
 

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { BookPanel, BookRow, Field, H2, H3, IconStar, Meta, Num, PrimaryButton, Rise, RowButton, Screen, Txt } from '@/components';
+import { BookPanel, BookRow, Field, H2, H3, IconStar, Meta, Num, PrimaryButton, Rise, RowButton, Screen, SessionNotes, Txt } from '@/components';
 import { useCircles } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { countLabel } from '@/domain/arabic';
@@ -22,6 +22,8 @@ export default function FinishBook() {
   const { finishBook, setCurrent, resumeBook } = useStore.getState();
   const { circles } = useCircles();
   const inCircle = !!book && !!circles?.some((c) => c.joined && isCircleFor(c, book));
+  // What they wrote in the session that ended the book. The reward screen, which offers it otherwise, is skipped here.
+  const written = useStore((s) => (s.lastResult?.bookId === id ? s.lastResult.faidaIds : undefined));
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
   const [next, setNext] = useState<string | null>(null);
@@ -63,6 +65,7 @@ export default function FinishBook() {
         </Txt>
         {inCircle ? <Meta size={15}>حلقتك على هالكتاب محفوظة لك في «التحديات»، وترجع لنقاشاتها متى ما بغيت.</Meta> : null}
       </Rise>
+      {inCircle && written?.length ? <SessionNotes ids={written} book={book} /> : null}
       <View style={{ gap: 12, marginTop: 16 }}>
         <H2>وش رأيك فيه؟</H2>
         <View style={{ flexDirection: 'row', gap: 4, marginHorizontal: -7 }} accessibilityRole="radiogroup" accessibilityLabel="تقييم الكتاب">

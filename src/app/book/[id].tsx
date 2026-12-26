@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import {
-  Between, BookPanel, BookProgress, Card, CircleRow, Dialog, H2, H3, Meta, Num, PrimaryButton, Screen, SecondaryButton, TextButton, TopBar, Txt,
+  Between, BookPanel, BookProgress, Card, CircleRow, Dialog, H2, H3, Meta, Num, PrimaryButton, Screen, SecondaryButton, ShareNote, TextButton, TopBar, Txt,
 } from '@/components';
 import { useCircles } from '@/data/circles';
 import { pct, useStore } from '@/data/store';
@@ -85,6 +85,7 @@ export default function BookDetail() {
             </Between>
             <Txt head size={18} weight={600} lh={1.8}>{n.text}</Txt>
             {n.photoUri ? <Image source={{ uri: photoSrc(n.photoUri) }} style={{ width: 72, height: 96, borderRadius: radius.inner }} accessibilityLabel="صورة الصفحة" /> : null}
+            <ShareNote note={n} book={book} />
           </Card>
         )) : <Meta size={15}>اللي يعلق معك من الكتاب بعد كل جلسة بيتجمع هنا.</Meta>}
       </View>

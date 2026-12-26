@@ -18,7 +18,7 @@ import { Screen } from './Screen';
 import { IconButton } from './TopBar';
 import { H3, Meta, Txt } from './Txt';
 
-const PROBLEM: Record<ReplyError, string> = {
+export const PROBLEM: Record<ReplyError, string> = {
   refused: 'ما نقدر ننشر كلام فيه رابط أو لفظ جارح. عدّله وأرسله.',
   tooMany: 'كتبت كثير هالساعة. ارجع بعد شوي.',
   closed: 'الحلقة انتهت، والنقاش صار للقراءة بس.',
@@ -29,6 +29,19 @@ const REASONS: [ReportReason, string][] = [['hurtful', 'كلام جارح'], ['s
 
 /** Stands in for words that give away a part the reader has not reached. */
 export const COVERED = 'فيه شي ما وصلته من الكتاب.';
+
+/** What readers agree to before the first thing they post. */
+export function TermsBody() {
+  const t = useTheme();
+  return (
+    <View style={{ gap: 10 }}>
+      <Meta size={15}>الردود يشوفها غيرك، فاتفقنا على هالشي:</Meta>
+      <Meta size={15}>ما فيه إساءة ولا سب ولا تحرش ولا محتوى خادش أو كراهية، ولا إعلانات ولا روابط مزعجة.</Meta>
+      <Meta size={15}>أي رد يخالف ينحذف، وصاحبه ممكن ينمنع من الحلقات. نراجع البلاغات خلال 24 ساعة.</Meta>
+      <TextButton color={t.tx} onPress={() => { WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {}); }}>اقرأ شروط الاستخدام كاملة</TextButton>
+    </View>
+  );
+}
 
 interface ComposerProps {
   circle: Circle;
@@ -44,7 +57,6 @@ interface ComposerProps {
 
 /** Where a reader writes to a circle. */
 export function Composer({ circle, label, placeholder, button = 'أرسل', note, canSpoil, send }: ComposerProps) {
-  const t = useTheme();
   const [text, setText] = useState('');
   const [spoils, setSpoils] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,14 +91,7 @@ export function Composer({ circle, label, placeholder, button = 'أرسل', note
 
       <Dialog visible={terms} title="قبل أول رد" cancel="رجوع" onCancel={() => setTerms(false)}
         confirm="أوافق، وأرسل" onConfirm={() => { useStore.getState().acceptTerms(); setTerms(false); void submit(); }}
-        body={(
-          <View style={{ gap: 10 }}>
-            <Meta size={15}>الردود يشوفها غيرك، فاتفقنا على هالشي:</Meta>
-            <Meta size={15}>ما فيه إساءة ولا سب ولا تحرش ولا محتوى خادش أو كراهية، ولا إعلانات ولا روابط مزعجة.</Meta>
-            <Meta size={15}>أي رد يخالف ينحذف، وصاحبه ممكن ينمنع من الحلقات. نراجع البلاغات خلال 24 ساعة.</Meta>
-            <TextButton color={t.tx} onPress={() => { WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {}); }}>اقرأ شروط الاستخدام كاملة</TextButton>
-          </View>
-        )} />
+        body={<TermsBody />} />
     </View>
   );
 }
@@ -96,8 +101,8 @@ const SOURCE = {
   topic: { load: fetchTopic, post: postTopicReply },
 };
 
-/** A discussion with its replies and the box to add one: at a station, or an open one (`topic`), whose first entry is what opened it. */
-export function Discussion({ kind, id, circle, head }: { kind: 'station' | 'topic'; id: string; circle: Circle; head: ReactNode }) {
+/** A discussion with its replies and the box to add one: at a station, or an open one (`topic`), whose first entry is what opened it. `note`: that was a reader's note. */
+export function Discussion({ kind, id, circle, head, note }: { kind: 'station' | 'topic'; id: string; circle: Circle; head: ReactNode; note?: boolean }) {
   const [entries, setEntries] = useState<Reply[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [about, setAbout] = useState<Reply | null>(null);
@@ -122,6 +127,8 @@ export function Discussion({ kind, id, circle, head }: { kind: 'station' | 'topi
   const gone = kind === 'topic' && !!entries && !opening;
   const first = kind === 'station' && !!entries && !entries.some((r) => r.is_me);
   const aboutOpening = !!about && about.id === opening?.id;
+  const word = !aboutOpening ? 'رد' : note ? 'ملاحظة' : 'نقاش';
+  const yours = !aboutOpening ? 'ردك' : note ? 'ملاحظتك' : 'نقاشك';
 
   const send = async (text: string, spoils: boolean) => {
     const e = await SOURCE[kind].post(id, text, spoils);
@@ -171,15 +178,15 @@ export function Discussion({ kind, id, circle, head }: { kind: 'station' | 'topi
         )}
       </Screen>
 
-      <Dialog visible={asking} title={`${aboutOpening ? 'نقاش' : 'رد'}${about?.is_me ? 'ك' : ` ${about ? readerName(about) : ''}`}`} cancel="رجوع" onCancel={() => setAsking(false)}
+      <Dialog visible={asking} title={about?.is_me ? yours : `${word} ${about ? readerName(about) : ''}`} cancel="رجوع" onCancel={() => setAsking(false)}
         body={about ? (about.is_me ? (
           <View style={{ gap: 10 }}>
-            {aboutOpening && replies?.length ? <Meta size={15}>تنحذف معه الردود اللي تحته.</Meta> : null}
-            <SecondaryButton label={aboutOpening ? 'احذف النقاش' : 'احذف ردي'} onPress={() => void act(deleteReply(about.id), 'انحذف ردك')} />
+            {aboutOpening && replies?.length ? <Meta size={15}>وتنحذف كل الردود اللي تحت.</Meta> : null}
+            <SecondaryButton label={aboutOpening ? `احذف ال${word}` : 'احذف ردي'} onPress={() => void act(deleteReply(about.id), 'انحذف ردك')} />
           </View>
         ) : (
           <View style={{ gap: 10 }}>
-            <Meta size={15}>بلّغنا وش المشكلة. يختفي {aboutOpening ? 'النقاش' : 'الرد'} عنك على طول ونراجعه.</Meta>
+            <Meta size={15}>بلّغنا وش المشكلة. ما عاد يطلع لك ال{word}، ونراجع البلاغ.</Meta>
             {REASONS.map(([k, label]) => (
               <SecondaryButton key={k} label={label} onPress={() => void act(reportReply(about.id, k), 'وصلنا بلاغك')} />
             ))}
