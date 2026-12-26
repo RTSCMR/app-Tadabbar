@@ -16,7 +16,7 @@ cd "$OLDPWD"
 run() { psql -h "$dir" -U postgres -v ON_ERROR_STOP=1 -q -At "$@"; }
 run -f tests/stub_supabase.sql
 for f in migrations/*.sql; do sed '/^create extension /d' "$f" | run >/dev/null; done
-for f in circles accounts discussion admin alerts private_circles; do run -f "tests/$f.sql" 2>&1 | sed -n 's/.*\(ok: \|FAILED\|ERROR\)/\1/p' | tee -a "$dir/out"; done
+for f in circles accounts discussion admin alerts private_circles open_discussions; do run -f "tests/$f.sql" 2>&1 | sed -n 's/.*\(ok: \|FAILED\|ERROR\)/\1/p' | tee -a "$dir/out"; done
 # Two readers racing for the last place: exactly one gets in.
 run -c "insert into auth.users select ('00000000-0000-0000-0000-00000000000'||n)::uuid from generate_series(1,3) n;
   insert into public.circles (id,book_id,status,starts_on,ends_on,capacity) values ('c0000000-0000-0000-0000-000000000009','atomic','published',current_date,current_date+9,2);
@@ -27,4 +27,4 @@ for n in 2 3; do
 done
 wait
 [ "$(run -c 'select count(*) from public.circle_members')" = 2 ] && echo 'ok: last place goes to one reader' || { echo 'FAILED: last place'; exit 1; }
-! grep -qE 'FAILED|ERROR' "$dir/out" && [ "$(grep -c '^ok' "$dir/out")" -eq "$(cat tests/circles.sql tests/accounts.sql tests/discussion.sql tests/admin.sql tests/alerts.sql tests/private_circles.sql | grep -cE "^select pg_temp\.(ok|fails)\(")" ]
+! grep -qE 'FAILED|ERROR' "$dir/out" && [ "$(grep -c '^ok' "$dir/out")" -eq "$(cat tests/circles.sql tests/accounts.sql tests/discussion.sql tests/admin.sql tests/alerts.sql tests/private_circles.sql tests/open_discussions.sql | grep -cE "^select pg_temp\.(ok|fails)\(")" ]

@@ -81,6 +81,8 @@ export default function RootLayout() {
               <Stack.Screen name="circles/new" />
               <Stack.Screen name="circles/[id]" />
               <Stack.Screen name="stations/[id]" />
+              <Stack.Screen name="discussions/new" />
+              <Stack.Screen name="discussions/[id]" />
               <Stack.Screen name="sign-in" />
             </Stack.Protected>
             {/* Not behind the welcome: a friend's link may be the first thing a new reader opens. */}
