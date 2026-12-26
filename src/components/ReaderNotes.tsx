@@ -9,7 +9,7 @@ import { agoLabel, Circle, hasEnded, readerName, ReaderNote, repliesLabel } from
 import { dayKey } from '@/domain/dates';
 import { useBookCircles } from '@/hooks/useBookCircles';
 import { useNotes } from '@/hooks/useTopics';
-import { useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Between, Card } from './Bits';
 import { LinkButton, RowButton, SecondaryButton, TextButton } from './Buttons';
 import { DeleteNote } from './DeleteNote';
@@ -103,9 +103,9 @@ export function CircleNotes({ circle }: { circle: Circle }) {
   const [all, setAll] = useState(false);
   const closed = hasEnded(circle, dayKey());
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 14, marginTop: space.section }}>
       <View>
-        <H2>ملاحظات القرّاء</H2>
+        <H2 size={24}>ملاحظات القرّاء</H2>
         <Meta size={15}>{!circle.joined ? 'ملاحظات الحلقة لأعضائها.' : closed ? 'اللي علق مع القرّاء من الكتاب.' : 'اكتب ملاحظتك لما تنهي جلستك، وشاركها هنا لو ودّك.'}</Meta>
       </View>
       {circle.joined && !notes ? <Meta size={15}>{failed ? 'ما قدرنا نجيب الملاحظات. تأكد من النت.' : 'نجيب الملاحظات…'}</Meta> : null}
