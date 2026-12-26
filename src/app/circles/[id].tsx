@@ -159,7 +159,7 @@ function Invite({ circle, Button }: { circle: Circle & { invite_code: string }; 
   if (circle.readers >= circle.capacity) return <Meta center>الحلقة اكتملت، {readersLabel(circle.readers)}.</Meta>;
   return (
     <View style={{ gap: 6, marginBottom: 6 }}>
-      <Button label="ادعُ ربعك" onPress={() => { Share.share({ message: circleInviteMessage(circle) }).catch(() => {}); }} />
+      <Button label="ادعُ أصدقاءك" onPress={() => { Share.share({ message: circleInviteMessage(circle) }).catch(() => {}); }} />
       <Meta center>رمز الدعوة {ltr(circle.invite_code)} · تكفي {circle.capacity} قرّاء</Meta>
     </View>
   );
