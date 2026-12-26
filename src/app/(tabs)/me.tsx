@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { router, useFocusEffect } from 'expo-router';
 import { Linking, Pressable, Share, View } from 'react-native';
 import {
-  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, Num, PRESS_SCALE, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, Segmented, TextButton, Txt,
+  Avatar, Between, BookCover, BookPanel, Dialog, H1, H2, H3, IconChevron, LinkButton, Meta, PRESS_SCALE, PrimaryButton, Progress, RowButton, Screen, SecondaryButton, Segmented, StreakPanel, TextButton, Txt,
 } from '@/components';
 import { deleteAccount, erasePhone, signOut, useAccount } from '@/data/account';
 import { fetchBlocks, unblockReader } from '@/data/discussion';
@@ -15,7 +15,7 @@ import { PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL, SUPPORT_URL } from '@/data/links
 import { countLabel } from '@/domain/arabic';
 import { dayKey, monthName, parseDay } from '@/domain/dates';
 import { formatMinutes, heatmap, pagesPerWeek } from '@/domain/stats';
-import { computeStreak } from '@/domain/streak';
+import { useToday } from '@/hooks/useToday';
 import { space, useTheme } from '@/theme';
 
 export default function Me() {
@@ -26,18 +26,18 @@ export default function Me() {
   const shelf = useStore((s) => s.shelf);
   const books = useStore((s) => s.books);
   const { setProfile } = useStore.getState();
+  const { streak, week } = useToday();
   const [editGoal, setEditGoal] = useState(false);
   const [askReset, setAskReset] = useState(false);
   const today = dayKey();
   const year = parseDay(today).getFullYear();
 
   const d = useMemo(() => {
-    const streak = computeStreak(sessions.map((s) => s.day), today);
     const done = Object.values(shelf).filter((e) => e.status === 'done' && e.finishedAt?.startsWith(String(year)));
     const heat = heatmap(sessions, today);
     const bars = pagesPerWeek(sessions, today);
     return {
-      streak, done, heat, bars,
+      done, heat, bars,
       heatDays: heat.flat().filter((c) => c.minutes > 0).length,
       totalMin: sessions.reduce((a, s) => a + s.minutes, 0),
       maxBar: Math.max(1, ...bars),
@@ -59,11 +59,8 @@ export default function Me() {
 
       {online ? <GuestPrompt /> : null}
 
-      <View style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-          <Num size={56}>{d.streak.current}</Num>
-          <H3 style={{ marginBottom: 2 }}>يوم ورا بعض · الأطول {d.streak.longest}</H3>
-        </View>
+      <View style={{ gap: 14 }}>
+        <StreakPanel streak={streak} week={week} />
         <Txt size={16} lh={1.75} color={t.tx2}>
           {d.done.length ? `خلّصت ${countLabel(d.done.length, 'كتاب واحد', 'كتابين', 'كتب', 'كتاب')} في ${year}` : `ما خلّصت كتاب في ${year} للحين`}
           {faidas.length ? ` · كتبت ${countLabel(faidas.length, 'فائدة وحدة', 'فائدتين', 'فوائد', 'فائدة')}` : ''}

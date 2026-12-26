@@ -1,15 +1,16 @@
+import { useRef } from 'react';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, View, ViewStyle } from 'react-native';
+import { Pressable, ScrollView, ScrollViewInstance, View, ViewStyle } from 'react-native';
 import {
-  Avatar, Between, BookPanel, BookProgress, Card, CircleRow, END, H1, H2, H3, IconPlus, LinkButton, Logo, Meta, Num, PrimaryButton, Screen, SectionTitle, Txt,
+  Avatar, Between, BookPanel, BookProgress, Card, CircleRow, END, H1, H2, H3, IconPlus, LinkButton, Logo, Meta, Num, PrimaryButton, Screen, SectionTitle, StreakChip, StreakPanel, Txt, useReducedMotion,
 } from '@/components';
 import { useCircles } from '@/data/circles';
 import { featuredFirst, useHome } from '@/data/home';
 import { pct, useStore } from '@/data/store';
 import { online } from '@/data/supabase';
-import { ltr } from '@/domain/arabic';
+import { countLabel, ltr } from '@/domain/arabic';
 import { groupCircles } from '@/domain/circles';
-import { dayKey, dayName, WEEK_DAYS } from '@/domain/dates';
+import { dayKey, dayName } from '@/domain/dates';
 import { useToday } from '@/hooks/useToday';
 import { space, useTheme } from '@/theme';
 
@@ -23,6 +24,9 @@ export default function Today() {
   const dismiss = useStore((s) => s.dismiss);
   const boostLeft = useStore((s) => s.returnerBoostLeft);
   const { streak, fresh, returning, current } = d;
+  const scroll = useRef<ScrollViewInstance>(null);
+  const streakY = useRef(0);
+  const reduced = useReducedMotion();
 
   const greeting = returning ? `أهلًا بعودتك يا ${name}` : fresh ? `أهلًا ${name}` : new Date().getHours() < 12 ? `صباح الخير، ${name}` : `مساء النور، ${name}`;
   const sub = streak.readToday ? 'قرأت اليوم · سلسلتك بأمان' : fresh ? 'أسبوعك الأول' : returning ? 'جلسة صغيرة اليوم تكفي' : 'جلسة اليوم ما بدأت';
@@ -36,19 +40,23 @@ export default function Today() {
   const tipKey = protectedThisWeek ? `prot-${protectedThisWeek.day}` : '';
   const showTip = !!protectedThisWeek && !dismissed.includes(tipKey);
 
+  const streakDays = countLabel(streak.current, 'يوم واحد', 'يومين', 'أيام', 'يوم');
   const streakNote = fresh
-    ? streak.readToday ? `سلسلتك ${streak.current} ${streak.current === 1 ? 'يوم' : 'أيام'}. بداية حلوة.` : `اقرأ من أي كتاب اليوم وتصير ${streak.current + 1}.`
+    ? streak.readToday ? `سلسلتك ${streakDays}. بداية حلوة.` : `اقرأ من أي كتاب اليوم وتصير ${streak.current + 1}.`
     : streak.repair
       ? streak.readToday ? 'أول يوم بعد الانقطاع. كمّل بكرة وبعده.' : 'سلسلتك انقطعت، بس تقدر تسترجعها.'
-      : streak.readToday ? `سلسلتك ${streak.current} يوم. نشوفك بكرة.` : `اقرأ من أي كتاب اليوم وتصير ${streak.current + 1}.`;
+      : streak.readToday ? `سلسلتك ${streakDays}. نشوفك بكرة.` : `اقرأ من أي كتاب اليوم وتصير ${streak.current + 1}.`;
 
   return (
-    <Screen gap={16} style={{ paddingHorizontal: 0, paddingBottom: space.tabs }}>
+    <Screen scrollRef={scroll} gap={16} style={{ paddingHorizontal: 0, paddingBottom: space.tabs }}>
       <Between style={{ paddingHorizontal: 22 }}>
         <Logo />
-        <Pressable onPress={() => router.navigate('/me')} accessibilityRole="button" accessibilityLabel="صفحتي">
-          <Avatar letter={name.slice(0, 1) || 'ق'} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <StreakChip streak={streak} onPress={() => scroll.current?.scrollTo({ y: streakY.current - 16, animated: !reduced })} />
+          <Pressable onPress={() => router.navigate('/me')} accessibilityRole="button" accessibilityLabel="صفحتي">
+            <Avatar letter={name.slice(0, 1) || 'ق'} />
+          </Pressable>
+        </View>
       </Between>
 
       <View style={{ paddingHorizontal: 22 }}>
@@ -120,38 +128,14 @@ export default function Today() {
         </View>
       )}
 
-      {boostLeft > 0 ? (
-        <Card tint style={{ marginHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <Num size={32}>{ltr('×1.5')}</Num>
-          <Txt size={14} style={{ flex: 1 }}><Txt size={14} weight={700}>دفعة العائد. </Txt>صفحاتك تنحسب مرة ونص {boostLeft === 1 ? 'لجلستك الجاية' : `لـ${boostLeft} جلسات الجاية`}.</Txt>
-        </Card>
-      ) : null}
-
       {/* Streak */}
-      <View style={{ paddingHorizontal: 22, paddingVertical: 8, gap: 16 }}>
-        <Between style={{ alignItems: 'flex-end' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-            <Num>{streak.current}</Num>
-            <H3>{streak.repair && streak.current < 3 ? `يوم · الأطول ${streak.longest}` : 'يوم ورا بعض'}</H3>
-          </View>
-          {!fresh && !streak.repair ? <Meta>حماية {2 - streak.protectionsLeftThisWeek} من 2</Meta> : null}
-        </Between>
-        <View style={{ flexDirection: 'row', gap: 7 }}>
-          {d.week.map((w, i) => (
-            <View key={w.day} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-              <View style={{
-                width: '100%', height: 12, borderRadius: 6,
-                backgroundColor: w.read ? t.am : w.protected ? 'rgba(255,182,46,0.35)' : w.isToday ? 'transparent' : t.tr,
-                borderWidth: w.isToday && !w.read ? 2 : 0, borderColor: t.am,
-                boxShadow: w.read && w.isToday ? `0 0 10px ${t.glow}` : undefined,
-              }} />
-              <Txt size={13} weight={w.isToday ? 700 : 400} color={w.isToday ? t.tx : t.mu} center lh={1.4}>
-                {w.isToday ? 'اليوم' : WEEK_DAYS[i]}
-              </Txt>
-            </View>
-          ))}
-        </View>
-        <Meta color={t.tx2}>{streakNote}</Meta>
+      <View style={{ paddingHorizontal: 12, gap: 12 }} onLayout={(e) => { streakY.current = e.nativeEvent.layout.y; }}>
+        <StreakPanel streak={streak} week={d.week}>
+          <Between style={{ flexWrap: 'wrap', gap: 4 }}>
+            <Txt size={15} weight={600}>{streakNote}</Txt>
+            {!fresh && !streak.repair ? <Meta>حماية {2 - streak.protectionsLeftThisWeek} من 2</Meta> : null}
+          </Between>
+        </StreakPanel>
         {showTip && protectedThisWeek ? (
           <Card tint style={{ gap: 4, paddingVertical: 16, paddingBottom: 8 }}>
             <H3 size={15}>فاتك يوم {dayName(protectedThisWeek.day)}، واستخدمنا لك يوم حماية</H3>
@@ -171,8 +155,15 @@ export default function Today() {
             <Txt size={14} lh={1.5} style={{ flex: 1 }}>ارجع 3 أيام ورا بعض وترجع لك سلسلة الـ{streak.repair.target} يوم.</Txt>
           </Card>
         ) : null}
-        <Meta>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Meta>
+        <Meta style={{ paddingHorizontal: 10 }}>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Meta>
       </View>
+
+      {boostLeft > 0 ? (
+        <Card tint style={{ marginHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Num size={32}>{ltr('×1.5')}</Num>
+          <Txt size={14} style={{ flex: 1 }}><Txt size={14} weight={700}>دفعة العائد. </Txt>صفحاتك تنحسب مرة ونص {boostLeft === 1 ? 'لجلستك الجاية' : `لـ${boostLeft} جلسات الجاية`}.</Txt>
+        </Card>
+      ) : null}
 
       <Announcement />
       <PublicCircles />
