@@ -23,7 +23,13 @@
   .links .store .in{padding:14px 18px 18px}
   .links .app{padding:4px 18px 24px}
   .links .app .top{display:flex;align-items:center;gap:14px;margin:0 0 14px}
-  .links .app img{width:60px;height:60px;border-radius:14px;flex:none;border:1px solid rgba(243,236,221,.16)}
+  .links .app .top img{width:60px;height:60px;border-radius:14px;flex:none;border:1px solid rgba(243,236,221,.16)}
+  .links a.badge{display:block;width:max-content;margin:0 auto;border-radius:9px;line-height:0;transition:transform .15s cubic-bezier(.23,1,.32,1)}
+  .links a.badge:active{transform:scale(.97)}
+  .links .shop{display:flex;align-items:center;gap:9px;padding:11px 18px;font-size:16px;line-height:1.5}
+  .links .shop svg{color:var(--am);flex:none}
+  .links .shop b{margin-inline-end:auto}
+  .links .shop span{color:var(--mu);font-size:14px}
   .links .app h2{font-size:19px}
   .links .app p{margin:0;font-size:14px}
   .links footer{margin-top:22px;text-align:center}
@@ -48,13 +54,17 @@
       <img src="/app-icon.png" alt="" width="60" height="60">
       <div>
         <h2>كمّل كتابك، ولو انقطعت.</h2>
-        <p>جلسات قراءة، وتحفظ وين وصلت ووش علق معك.</p>
+        <p>تطبيق مجاني: جلسات قراءة، وتحفظ وين وصلت ووش علق معك.</p>
       </div>
     </div>
-    <a class="go app-link" href="https://apps.apple.com/sa/app/%D8%AA%D8%AF%D8%A8-%D8%B1-%D8%B1%D9%81%D9%8A%D9%82%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%A1%D8%A9/id6848780686?l=ar">حمّل تطبيق تدبّر مجانًا</a>
+    <a class="badge app-link" href="https://apps.apple.com/sa/app/%D8%AA%D8%AF%D8%A8-%D8%B1-%D8%B1%D9%81%D9%8A%D9%82%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%A1%D8%A9/id6848780686?l=ar"><img src="/app-store-badge.svg" alt="حمّل تطبيق تدبّر من App Store" width="168" height="56"></a>
   </section>
 
   <section class="store">
+    <div class="shop">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12.5H4z"/><path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4"/></svg>
+      <b>متجر تدبّر الإلكتروني</b><span dir="ltr">tadabbar.store</span>
+    </div>
     <a class="photo" href="https://tadabbar.store?utm_source=tiktok+account&amp;utm_medium=tik+tok+Organic+content&amp;utm_campaign=Organic+content+tiktok" tabindex="-1" aria-hidden="true"><img src="/reading-light.jpg" alt="" width="1000" height="625"></a>
     <div class="in">
       <h2>اقرأ بالليل وخلّ اللي معك ينام</h2>
@@ -72,7 +82,7 @@
     <ol>
       <li>اضغط <b>•••</b> فوق</li>
       <li>اختر <b>افتح في المتصفح</b></li>
-      <li>اضغط «حمّل تطبيق تدبّر مجانًا» من جديد</li>
+      <li>اضغط زر <b>App Store</b> من جديد</li>
     </ol>
     <button type="button" id="cp">انسخ الرابط</button>
     <p class="alt">أو افتح App Store وابحث عن: <b>تدبّر</b></p>
