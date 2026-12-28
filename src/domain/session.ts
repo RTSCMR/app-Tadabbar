@@ -23,3 +23,18 @@ export function checkSession(opts: { fromPage: number; toPage: number; minutes: 
   const confirm = minutes > BIG_MINUTES ? 'minutes' : gain > BIG_PAGES ? 'pages' : null;
   return { gain: Math.max(0, gain), countable, overCap: gain > cap, confirm, error };
 }
+
+/** Changing the goal of a session while it runs. */
+export const GOAL_STEP = 5;
+
+/** A longer goal. Once the old one is behind the reader, it counts from the minute they are at. Null at the limit. */
+export function longerGoal(goal: number, minutesRead: number): number | null {
+  const next = Math.max(goal, Math.floor(minutesRead)) + GOAL_STEP;
+  return next <= BIG_MINUTES ? next : null;
+}
+
+/** A shorter goal, or null when it would already be behind the reader. */
+export function shorterGoal(goal: number, minutesRead: number): number | null {
+  const next = goal - GOAL_STEP;
+  return next >= GOAL_STEP && next > minutesRead ? next : null;
+}

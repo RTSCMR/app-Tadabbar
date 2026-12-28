@@ -2,26 +2,25 @@ import type { Book } from './types';
 
 /** Starter catalog (from the design). Real search comes from the books API later. */
 export const CATALOG: Book[] = [
-  { id: 'atomic', title: 'العادات الذرية', author: 'جيمس كلير', pages: 320, cover: '#E3D5B8', ink: '#2A1F10' },
-  { id: 'granada', title: 'ثلاثية غرناطة', author: 'رضوى عاشور', pages: 504, cover: '#B8613A', ink: '#FFF4E6' },
-  { id: 'ibn', title: 'مقدمة ابن خلدون', author: 'ابن خلدون', pages: 600, cover: '#5E7A3A', ink: '#F1F5E6' },
-  { id: 'shams', title: 'رجال في الشمس', author: 'غسان كنفاني', pages: 112, cover: '#A44A2A', ink: '#FFF1E6' },
-  { id: 'power', title: 'قوة العادات', author: 'تشارلز دويج', pages: 368, cover: '#D9C27A', ink: '#2A220A' },
+  { id: 'atomic', title: 'العادات الذرية', author: 'جيمس كلير', pages: 320, cover: '#A9D3F5', ink: '#0B1D4D' },
+  { id: 'granada', title: 'ثلاثية غرناطة', author: 'رضوى عاشور', pages: 504, cover: '#C4431F', ink: '#FFF6EC' },
+  { id: 'ibn', title: 'مقدمة ابن خلدون', author: 'ابن خلدون', pages: 600, cover: '#1C6B50', ink: '#EAF8EF' },
+  { id: 'shams', title: 'رجال في الشمس', author: 'غسان كنفاني', pages: 112, cover: '#F2C14E', ink: '#2B1B00' },
+  { id: 'power', title: 'قوة العادات', author: 'تشارلز دويج', pages: 368, cover: '#F4DCE4', ink: '#5A1631' },
   { id: 'solitude', title: 'مئة عام من العزلة', author: 'غابرييل غارسيا ماركيز', pages: 470, cover: '#2F5D62', ink: '#EAF5F4' },
   { id: 'azazeel', title: 'عزازيل', author: 'يوسف زيدان', pages: 380, cover: '#4A3B2E', ink: '#F6EEE4' },
-  { id: 'prince', title: 'الأمير الصغير', author: 'أنطوان دو سانت إكزوبيري', pages: 96, cover: '#3E5C9A', ink: '#F1F4FB' },
-  { id: 'subtle', title: 'فن اللامبالاة', author: 'مارك مانسون', pages: 256, cover: '#8A3B4E', ink: '#FBEFF2' },
+  { id: 'prince', title: 'الأمير الصغير', author: 'أنطوان دو سانت إكزوبيري', pages: 96, cover: '#2F5FC4', ink: '#F1F4FB' },
+  { id: 'subtle', title: 'فن اللامبالاة', author: 'مارك مانسون', pages: 256, cover: '#8E2A54', ink: '#FBEFF2' },
   { id: 'bamboo', title: 'ساق البامبو', author: 'سعود السنعوسي', pages: 384, cover: '#3D6B5A', ink: '#EEF6F1' },
-  { id: 'alchemist', title: 'الخيميائي', author: 'باولو كويلو', pages: 190, cover: '#C08A2B', ink: '#1E1405' },
-  { id: 'thinking', title: 'التفكير السريع والبطيء', author: 'دانيال كانمان', pages: 512, cover: '#4B4F8C', ink: '#EEEFFB' },
+  { id: 'alchemist', title: 'الخيميائي', author: 'باولو كويلو', pages: 190, cover: '#E79A3C', ink: '#1E1405' },
+  { id: 'thinking', title: 'التفكير السريع والبطيء', author: 'دانيال كانمان', pages: 512, cover: '#4A3FA0', ink: '#EEEFFB' },
 ];
 
 /** Onboarding shows these six first. */
 export const STARTER_IDS = ['atomic', 'granada', 'ibn', 'subtle', 'bamboo', 'thinking'];
 
 const COVERS: [string, string][] = [
-  ['#2B4A7A', '#EEF2FA'], ['#8A3B4E', '#FBEFF2'], ['#3D6B5A', '#EEF6F1'],
-  ['#C08A2B', '#1E1405'], ['#4B4F8C', '#EEEFFB'], ['#B8613A', '#FFF4E6'],
+  ['#1C6B50', '#EAF8EF'], ['#4A3FA0', '#EEEFFB'], ['#8E2A54', '#FBEFF2'], ['#2F5D62', '#EAF5F4'],
 ];
 
 export function coverFor(title: string): [string, string] {

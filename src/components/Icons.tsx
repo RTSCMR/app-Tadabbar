@@ -33,6 +33,12 @@ export const IconPlus = ({ color, size = 20 }: P) => (
 export const IconMinus = ({ color, size = 20 }: P) => (
   <Svg {...base(size, color)}><Path d="M5 12h14" /></Svg>
 );
+export const IconCamera = ({ color, size = 20 }: P) => (
+  <Svg {...base(size, color)}><Path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><Circle cx="12" cy="13.5" r="3.5" /></Svg>
+);
+export const IconPhoto = ({ color, size = 20 }: P) => (
+  <Svg {...base(size, color)}><Path d="M4 4.5h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z" /><Circle cx="8.5" cy="9.5" r="1.5" /><Path d="M4 18l5-4.5 3 2.5 4-4.5 5 5" /></Svg>
+);
 /** Points toward the end of the row (left in RTL): "open this". */
 export const IconChevron = ({ color, size = 18 }: P) => (
   <Svg {...base(size, color)}><Path d="M15 6l-6 6 6 6" /></Svg>
@@ -40,6 +46,6 @@ export const IconChevron = ({ color, size = 18 }: P) => (
 export const IconMore = ({ color, size = 18 }: P) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}><Circle cx="5" cy="12" r="1.8" /><Circle cx="12" cy="12" r="1.8" /><Circle cx="19" cy="12" r="1.8" /></Svg>
 );
-export const IconCamera = ({ color, size = 20 }: P) => (
-  <Svg {...base(size, color)}><Path d="M4 8h3l2-2h6l2 2h3v11H4z" /><Circle cx="12" cy="13" r="3.5" /></Svg>
+export const IconStar = ({ color, size = 38, filled }: P & { filled?: boolean }) => (
+  <Svg {...base(size, color)} fill={filled ? color : 'none'}><Path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" /></Svg>
 );

@@ -1,61 +1,55 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
-import { BookCover, Progress, Screen, TextButton, Txt } from '@/components';
+import { Between, BookPanel, BookProgress, BookRow, H1, H2, Meta, PRESS_SCALE, Screen, SecondaryButton, Txt } from '@/components';
 import { pct, useStore } from '@/data/store';
 import type { ShelfEntry } from '@/data/types';
-import { useTheme } from '@/theme';
+import { space } from '@/theme';
+
+const open = (id: string) => router.push({ pathname: '/book/[id]', params: { id } });
 
 export default function Library() {
-  const t = useTheme();
   const shelf = useStore((s) => s.shelf);
   const books = useStore((s) => s.books);
-  const entries = Object.values(shelf);
+  const entries = Object.values(shelf).filter((e) => books[e.bookId]);
   const reading = entries.filter((e) => e.status === 'reading');
   const paused = entries.filter((e) => e.status === 'paused');
   const done = entries.filter((e) => e.status === 'done').sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''));
 
-  const row = (e: ShelfEntry, sub: string, bar = true) => {
-    const b = books[e.bookId];
-    if (!b) return null;
-    return (
-      <Pressable key={e.bookId} onPress={() => router.push({ pathname: '/book/[id]', params: { id: e.bookId } })}
-        style={({ pressed }) => ({ flexDirection: 'row', gap: 14, alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
-        <BookCover book={b} width={52} height={78} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Txt size={16} weight={700} numberOfLines={1}>{b.title}</Txt>
-          <Txt size={13} color={t.mu} numberOfLines={1}>{sub}</Txt>
-          {bar ? <View style={{ flexDirection: 'row' }}><Progress value={pct(e)} height={4} /></View> : null}
-        </View>
-      </Pressable>
-    );
-  };
+  const group = (title: string, items: ShelfEntry[], meta: (e: ShelfEntry) => string) => (items.length ? (
+    <View style={{ gap: 14, marginTop: 12 }}>
+      <H2>{title}</H2>
+      {items.map((e) => <BookRow key={e.bookId} book={books[e.bookId]} meta={meta(e)} onPress={() => open(e.bookId)} />)}
+    </View>
+  ) : null);
 
   return (
-    <Screen style={{ paddingBottom: 120 }} gap={24}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt size={30} weight={700} lh={1.35}>مكتبتي</Txt>
-        <TextButton onPress={() => router.push('/add-book')}>+ أضف كتاب</TextButton>
-      </View>
+    <Screen style={{ paddingBottom: space.tabs }} gap={12}>
+      <Between>
+        <H1 size={34}>مكتبتي</H1>
+        <Meta>تقرأها الآن</Meta>
+      </Between>
 
-      <View style={{ gap: 14 }}>
-        <Txt size={13} weight={700} color={t.mu}>تقرأها الآن</Txt>
-        {reading.length ? reading.map((e) => row(e, `${books[e.bookId]?.author} · صفحة ${e.page} من ${e.pages}`))
-          : <Txt size={14} color={t.mu}>ما فيه كتاب مفتوح. أضف كتاب أو رجّع واحد من الموقوفة.</Txt>}
-      </View>
+      {reading.map((e) => {
+        const b = books[e.bookId];
+        return (
+          <Pressable key={e.bookId} accessibilityRole="button" accessibilityLabel={`${b.title}، صفحة ${e.page} من ${e.pages}`} onPress={() => open(e.bookId)}
+            style={({ pressed }) => ({ transform: [{ scale: pressed ? PRESS_SCALE : 1 }] })}>
+            <BookPanel book={b} spine={10} style={{ paddingVertical: 18, gap: 10 }}>
+              <Between style={{ alignItems: 'flex-start' }}>
+                <Txt head size={25} weight={800} lh={1.5} color={b.ink} style={{ flex: 1 }}>{b.title}</Txt>
+                <Txt head size={18} weight={700} lh={2} color={b.ink}>{pct(e)}%</Txt>
+              </Between>
+              <Txt size={14} color={b.ink}>{b.author ? `${b.author} · ` : ''}صفحة {e.page} من {e.pages}</Txt>
+              <BookProgress value={pct(e)} ink={b.ink} />
+            </BookPanel>
+          </Pressable>
+        );
+      })}
+      {!reading.length ? <Meta size={15}>ما فيه كتاب مفتوح. أضف كتاب أو رجّع واحد من الموقوفة.</Meta> : null}
+      <SecondaryButton label="+ أضف كتاب" onPress={() => router.push('/add-book')} />
 
-      {paused.length ? (
-        <View style={{ gap: 14 }}>
-          <Txt size={13} weight={700} color={t.mu}>موقوفة</Txt>
-          {paused.map((e) => row(e, `وقفت عند صفحة ${e.page} · ترجع له متى ما بغيت`, false))}
-        </View>
-      ) : null}
-
-      {done.length ? (
-        <View style={{ gap: 14 }}>
-          <Txt size={13} weight={700} color={t.mu}>خلّصتها</Txt>
-          {done.map((e) => row(e, `خلّصته${e.rating ? ` · ${'★'.repeat(e.rating)}` : ''}`, false))}
-        </View>
-      ) : null}
+      {group('موقوفة', paused, (e) => `وقفت عند صفحة ${e.page} · ترجع له متى ما بغيت`)}
+      {group('خلّصتها', done, (e) => `خلّصته${e.rating ? ` · ${e.rating} من 5` : ''}`)}
     </Screen>
   );
 }

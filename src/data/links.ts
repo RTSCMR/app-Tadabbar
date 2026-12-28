@@ -5,5 +5,6 @@
  */
 export const SITE = 'https://tadabbar-app.vercel.app';
 export const PRIVACY_URL = `${SITE}/privacy`;
+export const TERMS_URL = `${SITE}/terms`;
 export const SUPPORT_URL = `${SITE}/support`;
 export const SUPPORT_EMAIL = 'customerservice@tadabbar.store';

@@ -46,6 +46,14 @@ interface State {
   active: ActiveSession | null;
   returnerBoostLeft: number;
   dismissed: string[];
+  /** Notes deleted here, so a sync deletes them from the account too. */
+  deletedFaidas: string[];
+  /** The account this phone's reading belongs to. Stays after signing out, so two accounts never mix. */
+  ownerId: string | null;
+  /** When this phone's reader agreed to the terms of use. Asked before their first reply in a circle. */
+  termsAcceptedAt: number | null;
+  /** Code of an invitation opened before the welcome was finished. Waits on Today. */
+  pendingInvite: string | null;
   lastResult: LogResult | null;
 
   setProfile: (p: Partial<Profile>) => void;
@@ -54,13 +62,21 @@ interface State {
   setCurrent: (bookId: string) => void;
   startSession: (bookId: string) => void;
   togglePause: () => void;
+  /** Unlike togglePause, these two are safe to call twice. */
+  pauseSession: () => void;
+  resumeSession: () => void;
+  setSessionGoal: (minutes: number) => void;
   cancelSession: () => void;
   logSession: (input: LogInput) => LogResult;
   pauseBook: (bookId: string) => void;
   resumeBook: (bookId: string) => void;
   finishBook: (bookId: string, rating: number, review: string) => void;
   removeFaida: (id: string) => void;
+  /** The reader shared this note in a circle. */
+  markShared: (id: string) => void;
   dismiss: (key: string) => void;
+  acceptTerms: () => void;
+  setPendingInvite: (code: string | null) => void;
   reset: () => void;
 }
 
@@ -77,6 +93,10 @@ const initial = () => ({
   active: null as ActiveSession | null,
   returnerBoostLeft: 0,
   dismissed: [] as string[],
+  deletedFaidas: [] as string[],
+  ownerId: null as string | null,
+  termsAcceptedAt: null as number | null,
+  pendingInvite: null as string | null,
   lastResult: null as LogResult | null,
 });
 
@@ -84,6 +104,10 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       ...initial(),
+
+      acceptTerms: () => set({ termsAcceptedAt: Date.now() }),
+
+      setPendingInvite: (code) => set({ pendingInvite: code }),
 
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p, updatedAt: Date.now() } })),
 
@@ -122,15 +146,19 @@ export const useStore = create<State>()(
 
       setCurrent: (bookId) => set({ currentBookId: bookId }),
 
-      startSession: (bookId) => set({ active: { bookId, startedAt: Date.now(), pausedAt: null, pausedMs: 0 }, currentBookId: bookId }),
+      startSession: (bookId) => set((s) => ({
+        active: { bookId, startedAt: Date.now(), pausedAt: null, pausedMs: 0, goalMinutes: s.profile.sessionMinutes }, currentBookId: bookId,
+      })),
 
-      togglePause: () => set((s) => {
-        if (!s.active) return {};
-        const now = Date.now();
-        return s.active.pausedAt
-          ? { active: { ...s.active, pausedAt: null, pausedMs: s.active.pausedMs + (now - s.active.pausedAt) } }
-          : { active: { ...s.active, pausedAt: now } };
-      }),
+      togglePause: () => (get().active?.pausedAt ? get().resumeSession() : get().pauseSession()),
+
+      pauseSession: () => set((s) => (s.active && !s.active.pausedAt ? { active: { ...s.active, pausedAt: Date.now() } } : {})),
+
+      resumeSession: () => set((s) => (s.active?.pausedAt
+        ? { active: { ...s.active, pausedAt: null, pausedMs: s.active.pausedMs + (Date.now() - s.active.pausedAt) } }
+        : {})),
+
+      setSessionGoal: (goalMinutes) => set((s) => (s.active ? { active: { ...s.active, goalMinutes } } : {})),
 
       cancelSession: () => set({ active: null }),
 
@@ -168,7 +196,8 @@ export const useStore = create<State>()(
           sessions: [...s.sessions, session],
           faidas: [...faidas, ...s.faidas],
           shelf: entry ? { ...s.shelf, [bookId]: { ...entry, page: toPage, status: 'reading', updatedAt: now } } : s.shelf,
-          active: null,
+          // Logging by hand leaves an open timed session where it is.
+          active: timed ? null : s.active,
           returnerBoostLeft: boosted ? boostLeft - 1 : 0,
           lastResult: result,
         });
@@ -195,8 +224,9 @@ export const useStore = create<State>()(
 
       removeFaida: (id) => {
         deletePhoto(get().faidas.find((f) => f.id === id)?.photoUri);
-        set((s) => ({ faidas: s.faidas.filter((f) => f.id !== id) }));
+        set((s) => ({ faidas: s.faidas.filter((f) => f.id !== id), deletedFaidas: [...s.deletedFaidas, id] }));
       },
+      markShared: (id) => set((s) => ({ faidas: s.faidas.map((f) => (f.id === id ? { ...f, visibility: 'circle' as const } : f)) })),
       dismiss: (key) => set((s) => ({ dismissed: [...s.dismissed, key] })),
       reset: () => { deleteAllPhotos(); set(initial()); },
     }),
