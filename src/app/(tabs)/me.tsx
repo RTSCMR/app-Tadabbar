@@ -94,8 +94,8 @@ export default function Me() {
 
       <H2 style={{ marginTop: 10 }}>قراءتك</H2>
       <View style={{ gap: 14 }}>
-        <Between><H3>آخر 12 أسبوع</H3><Meta>{d.heatDays} يوم قراءة</Meta></Between>
-        <View style={{ flexDirection: 'row', gap: 5 }} accessible accessibilityRole="image" accessibilityLabel={`قرأت ${d.heatDays} يوم في آخر 12 أسبوع`}>
+        <Between><H3>آخر 12 أسبوع</H3><Meta>{countLabel(d.heatDays, 'يوم', 'يومين', 'أيام')} قراءة</Meta></Between>
+        <View style={{ flexDirection: 'row', gap: 5 }} accessible accessibilityRole="image" accessibilityLabel={`قرأت ${countLabel(d.heatDays, 'يوم واحد', 'يومين', 'أيام', 'يوم')} في آخر 12 أسبوع`}>
           {d.heat.map((wk, i) => (
             <View key={i} style={{ flex: 1, gap: 5 }}>
               {wk.map((c) => <Heat key={c.day} level={c.future ? -1 : c.minutes === 0 ? 0 : c.minutes < 15 ? 1 : c.minutes < 35 ? 2 : 3} />)}

@@ -8,7 +8,7 @@ import { useCircles } from '@/data/circles';
 import { featuredFirst, useHome } from '@/data/home';
 import { pct, useStore } from '@/data/store';
 import { online } from '@/data/supabase';
-import { countLabel, ltr } from '@/domain/arabic';
+import { countLabel, dayWord, ltr } from '@/domain/arabic';
 import { groupCircles } from '@/domain/circles';
 import { dayKey, dayName } from '@/domain/dates';
 import { planNote, planYearOf, yearBooks } from '@/domain/plan';
@@ -72,7 +72,7 @@ export default function Today() {
 
       {cameBack ? (
         <View style={{ paddingHorizontal: 22 }}>
-          <H3>غبت {streak.daysAway} يوم، ولا بأس.</H3>
+          <H3>غبت {streak.daysAway} {dayWord(streak.daysAway ?? 0)}، ولا بأس.</H3>
           <Meta>ما تحتاج تبدأ من جديد. هذا وين وقفت:</Meta>
         </View>
       ) : null}
@@ -162,7 +162,7 @@ export default function Today() {
                 <View key={i} style={{ width: 20, height: 10, borderRadius: 5, backgroundColor: i < streak.repair!.progress ? t.am : t.tr }} />
               ))}
             </View>
-            <Txt size={14} lh={1.5} style={{ flex: 1 }}>ارجع 3 أيام ورا بعض وترجع لك سلسلة الـ{streak.repair.target} يوم.</Txt>
+            <Txt size={14} lh={1.5} style={{ flex: 1 }}>ارجع 3 أيام ورا بعض وترجع لك سلسلة الـ{streak.repair.target} {dayWord(streak.repair.target)}.</Txt>
           </Card>
         ) : null}
         <Meta style={{ paddingHorizontal: 10 }}>هدف الجلسة {goalMins} دقيقة · قرأت اليوم {d.minutesToday} دقيقة</Meta>
