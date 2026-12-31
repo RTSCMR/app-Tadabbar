@@ -8,8 +8,9 @@ import { CATALOG, coverFor } from './catalog';
  * v1 → v2: timestamps for a later account sync (session.createdAt, shelf.updatedAt, profile.updatedAt).
  * v2 → v3: books take the cover colours of the new design.
  * v3 → v4: a session in progress carries its own goal (active.goalMinutes).
+ * v4 → v5: the yearly goal knows its year (profile.goalYear). shelf.planYear is optional and needs no step.
  */
-export const STORE_VERSION = 4;
+export const STORE_VERSION = 5;
 
 type Saved = Record<string, any>;
 
@@ -51,6 +52,10 @@ export function migrateStore(persisted: unknown, version: number): Saved {
 
   if (version < 4 && s.active) {
     s.active = { ...s.active, goalMinutes: s.active.goalMinutes ?? s.profile?.sessionMinutes ?? 20 };
+  }
+
+  if (version < 5 && s.profile) {
+    s.profile = { ...s.profile, goalYear: s.profile.goalYear ?? null };
   }
 
   return s;

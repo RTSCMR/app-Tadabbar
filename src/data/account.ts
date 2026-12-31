@@ -195,7 +195,7 @@ async function pull(): Promise<Account> {
   const s = settings.data;
   return {
     settings: s && {
-      name: s.name, weeklyDays: s.weekly_days, sessionMinutes: s.session_minutes, yearGoal: s.year_goal,
+      name: s.name, weeklyDays: s.weekly_days, sessionMinutes: s.session_minutes, yearGoal: s.year_goal, goalYear: s.goal_year ?? null,
       joinedAt: s.joined_on as DayKey, updatedAt: s.updated_ms,
     },
     shelf: shelf.map((r) => {
@@ -206,7 +206,7 @@ async function pull(): Promise<Account> {
         entry: {
           bookId: r.book_id, status: r.status as ShelfStatus, page: r.page, pages: r.pages, startedAt: r.started_on,
           pausedAt: r.paused_on ?? undefined, finishedAt: r.finished_on ?? undefined,
-          rating: r.rating ?? undefined, review: r.review ?? undefined, updatedAt: r.updated_ms,
+          rating: r.rating ?? undefined, review: r.review ?? undefined, planYear: r.plan_year ?? undefined, updatedAt: r.updated_ms,
         },
       };
     }),
@@ -232,13 +232,13 @@ async function save(table: string, key: string, rows: object[]) {
 async function push(user_id: string, p: Account) {
   const s = p.settings;
   await save('reader_settings', 'user_id', s ? [{
-    user_id, name: s.name.slice(0, 60), weekly_days: s.weeklyDays, session_minutes: s.sessionMinutes, year_goal: s.yearGoal,
+    user_id, name: s.name.slice(0, 60), weekly_days: s.weeklyDays, session_minutes: s.sessionMinutes, year_goal: s.yearGoal, goal_year: s.goalYear,
     joined_on: s.joinedAt, updated_ms: s.updatedAt,
   }] : []);
   await save('shelf', 'user_id,book_id', p.shelf.map(({ book: b, entry: e }) => ({
     user_id, book_id: e.bookId, title: b.title.slice(0, 500), author: b.author.slice(0, 500), isbn: b.isbn ?? null, book_pages: b.pages,
     status: e.status, page: e.page, pages: e.pages, started_on: e.startedAt, paused_on: e.pausedAt ?? null, finished_on: e.finishedAt ?? null,
-    rating: e.rating ?? null, review: e.review?.slice(0, 20000) ?? null, updated_ms: e.updatedAt,
+    rating: e.rating ?? null, review: e.review?.slice(0, 20000) ?? null, plan_year: e.planYear ?? null, updated_ms: e.updatedAt,
   })));
   await save('sessions', 'user_id,id', p.sessions.map((x) => ({
     user_id, id: x.id, book_id: x.bookId, day: x.day, minutes: Math.min(x.minutes, 10000), from_page: x.fromPage, to_page: x.toPage,

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, ScrollViewInstance, View, ViewStyle } from 'react-native';
 import {
-  Avatar, Between, BookPanel, BookProgress, Card, CircleRow, END, H1, H2, H3, IconPlus, LinkButton, Logo, Meta, Num, PrimaryButton, Screen, SectionTitle, StreakChip, StreakPanel, Txt, useReducedMotion,
+  Avatar, Between, BookPanel, BookProgress, BookRow, Card, CircleRow, END, H1, H2, H3, IconPlus, LinkButton, Logo, Meta, Num, PrimaryButton, Screen, RowButton, SectionTitle, StreakChip, StreakPanel, TextButton, Txt, useReducedMotion, YearShelf,
 } from '@/components';
 import { useCircles } from '@/data/circles';
 import { featuredFirst, useHome } from '@/data/home';
@@ -11,6 +11,7 @@ import { online } from '@/data/supabase';
 import { countLabel, ltr } from '@/domain/arabic';
 import { groupCircles } from '@/domain/circles';
 import { dayKey, dayName } from '@/domain/dates';
+import { planNote, planYearOf, yearBooks } from '@/domain/plan';
 import { useToday } from '@/hooks/useToday';
 import { space, useTheme } from '@/theme';
 
@@ -21,6 +22,7 @@ export default function Today() {
   const openSession = useStore((s) => !!s.active && s.active.bookId === s.currentBookId);
   const goalMins = useStore((s) => s.profile.sessionMinutes);
   const setCurrent = useStore((s) => s.setCurrent);
+  const resumeBook = useStore((s) => s.resumeBook);
   const dismissed = useStore((s) => s.dismissed);
   const dismiss = useStore((s) => s.dismiss);
   const boostLeft = useStore((s) => s.returnerBoostLeft);
@@ -66,6 +68,7 @@ export default function Today() {
       </View>
 
       <Invitation />
+      <PlanInvite />
 
       {cameBack ? (
         <View style={{ paddingHorizontal: 22 }}>
@@ -123,11 +126,17 @@ export default function Today() {
         <View style={{ paddingHorizontal: 22, gap: 14 }}>
           <View>
             <H2>وش تقرأ الحين؟</H2>
-            <Meta size={15}>أضف كتاب وابدأ أول جلسة.</Meta>
+            <Meta size={15}>{d.next.length ? 'اختر من خطتك، أو أضف كتاب.' : 'أضف كتاب وابدأ أول جلسة.'}</Meta>
           </View>
+          {d.next.map(({ entry, book }) => (
+            <BookRow key={entry.bookId} book={book} meta={entry.page ? `وقفت عند صفحة ${entry.page}` : `${entry.pages} صفحة`}
+              action={<RowButton label="ابدأه" accessibilityLabel={`ابدأ ${book.title}`} onPress={() => resumeBook(entry.bookId)} />} />
+          ))}
           <PrimaryButton label="أضف كتاب" onPress={() => router.push('/add-book')} />
         </View>
       )}
+
+      <YearPlan />
 
       {/* Streak */}
       <View style={{ paddingHorizontal: 12, gap: 12 }} onLayout={(e) => { streakY.current = e.nativeEvent.layout.y; }}>
@@ -187,6 +196,50 @@ function Invitation() {
         <LinkButton label="إخفاء" onPress={() => setPendingInvite(null)} />
       </Between>
     </Card>
+  );
+}
+
+/** Asks for a plan of the year, until there is one or the reader puts it off. It stays reachable from their own page. */
+function PlanInvite() {
+  const year = planYearOf(dayKey());
+  const planned = useStore((s) => s.profile.goalYear === year);
+  const hidden = useStore((s) => s.dismissed.includes(`plan-${year}`));
+  const goal = useStore((s) => s.profile.yearGoal);
+  const dismiss = useStore((s) => s.dismiss);
+  if (planned || hidden) return null;
+  return (
+    <Card tint style={{ marginHorizontal: 12, paddingBottom: 8 }}>
+      <View>
+        <H2>وش ناوي تقرأ في {year}؟</H2>
+        <Txt size={15}>حدد هدفك وكتبك، وتابعها لين آخر السنة.</Txt>
+      </View>
+      <YearShelf year={year} goal={goal} />
+      <View style={{ gap: 2 }}>
+        <PrimaryButton label="خطّط سنتك" onPress={() => router.push('/plan')} />
+        <TextButton size={14} onPress={() => dismiss(`plan-${year}`)}>مو الحين</TextButton>
+      </View>
+    </Card>
+  );
+}
+
+/** The goal of the year and how far along it is. */
+function YearPlan() {
+  const today = dayKey();
+  const year = planYearOf(today);
+  const planned = useStore((s) => s.profile.goalYear === year);
+  const goal = useStore((s) => s.profile.yearGoal);
+  const shelf = useStore((s) => s.shelf);
+  if (!planned) return null;
+  const done = yearBooks(Object.values(shelf), year).done.length;
+  return (
+    <View style={{ paddingHorizontal: 22, gap: 12, marginVertical: 8 }}>
+      <SectionTitle title={`خطة ${year}`} action={<LinkButton label="كتبك وهدفك" onPress={() => router.push('/plan')} />} />
+      <YearShelf year={year} goal={goal} />
+      <View>
+        <H3>خلّصت {done} من {goal} كتاب</H3>
+        <Txt size={15}>{planNote(done, goal, year, today)}</Txt>
+      </View>
+    </View>
   );
 }
 

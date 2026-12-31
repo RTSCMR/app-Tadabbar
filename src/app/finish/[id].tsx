@@ -6,6 +6,8 @@ import { useCircles } from '@/data/circles';
 import { useStore } from '@/data/store';
 import { countLabel } from '@/domain/arabic';
 import { isCircleFor } from '@/domain/circles';
+import { dayKey } from '@/domain/dates';
+import { inPlan, notStarted, planYearOf } from '@/domain/plan';
 import { useTheme } from '@/theme';
 
 const RATE = ['', 'ما عجبني', 'عادي', 'حلو', 'عجبني كثير', 'من أفضل اللي قريت'];
@@ -36,7 +38,10 @@ export default function FinishBook() {
       notes: allNotes.filter((f) => f.bookId === id).length,
     };
   }, [allSessions, allNotes, id]);
-  const others = Object.values(shelf).filter((e) => e.bookId !== id && e.status !== 'done' && books[e.bookId]);
+  const year = planYearOf(dayKey());
+  // The plan's books first: this is the moment it helps.
+  const others = Object.values(shelf).filter((e) => e.bookId !== id && e.status !== 'done' && books[e.bookId])
+    .sort((a, b) => Number(inPlan(b, year)) - Number(inPlan(a, year)));
 
   if (!book || !entry) return null;
   const save = () => {
@@ -87,7 +92,7 @@ export default function FinishBook() {
             const toggle = () => setNext(on ? null : e.bookId);
             return (
               <BookRow key={e.bookId} book={books[e.bookId]} onPress={toggle}
-                meta={e.status === 'paused' ? `موقوف عند صفحة ${e.page}` : `صفحة ${e.page} من ${e.pages}`}
+                meta={notStarted(e) ? (inPlan(e, year) ? `في خطة ${year}` : 'ما بدأته للحين') : e.status === 'paused' ? `موقوف عند صفحة ${e.page}` : `صفحة ${e.page} من ${e.pages}`}
                 action={<RowButton label={on ? 'التالي ✓' : 'اختره'} on={on} onPress={toggle} />} />
             );
           })}

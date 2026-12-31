@@ -7,11 +7,11 @@ const session = (id: string, createdAt: number): Session => ({ id, bookId: 'a', 
 const note = (id: string, createdAt: number, photoUri?: string): Faida => ({ id, bookId: 'a', page: 1, text: id, visibility: 'private', createdAt, photoUri });
 
 const phone = (p: Partial<Reading> = {}): Reading => ({
-  profile: { name: 'قارئ', weeklyDays: 4, sessionMinutes: 20, yearGoal: 12, privacy: 'friends', theme: 'day', reminder: null, onboarded: true, joinedAt: '2026-12-20', updatedAt: 100 },
+  profile: { name: 'قارئ', weeklyDays: 4, sessionMinutes: 20, yearGoal: 12, goalYear: null, privacy: 'friends', theme: 'day', reminder: null, onboarded: true, joinedAt: '2026-12-20', updatedAt: 100 },
   books: {}, shelf: {}, sessions: [], faidas: [], deletedFaidas: [], ...p,
 });
 const account = (a: Partial<Account> = {}): Account => ({ settings: null, shelf: [], sessions: [], faidas: [], deletedFaidas: [], ...a });
-const settings = { name: 'ريان', weeklyDays: 5, sessionMinutes: 30, yearGoal: 20, joinedAt: '2026-11-01', updatedAt: 50 };
+const settings = { name: 'ريان', weeklyDays: 5, sessionMinutes: 30, yearGoal: 20, goalYear: null, joinedAt: '2026-11-01', updatedAt: 50 };
 
 /** The account after the phone's changes reach it. */
 const after = (a: Account, p: Account): Account => ({
@@ -41,6 +41,15 @@ describe('mergeReading', () => {
     expect(r.phone.sessions).toHaveLength(1);
     expect(r.phone.faidas).toHaveLength(1);
     expect(nothingToPush(r.push)).toBe(true);
+  });
+
+  it('keeps a plan made before signing in, unless the account has one for that year', () => {
+    const planner = phone({ profile: { ...phone().profile, yearGoal: 24, goalYear: 2027 } });
+    const r = mergeReading(planner, account({ settings }), true);
+    expect(r.phone.profile).toMatchObject({ name: 'ريان', yearGoal: 24, goalYear: 2027 });
+    expect(r.push.settings).toMatchObject({ yearGoal: 24, goalYear: 2027 });
+    const theirs = mergeReading(planner, account({ settings: { ...settings, yearGoal: 6, goalYear: 2027 } }), true);
+    expect(theirs.phone.profile).toMatchObject({ yearGoal: 6, goalYear: 2027 });
   });
 
   it('keeps the newest page of a book from either side', () => {

@@ -14,6 +14,7 @@ import { online } from '@/data/supabase';
 import { PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL, SUPPORT_URL } from '@/data/links';
 import { countLabel } from '@/domain/arabic';
 import { dayKey, monthName, parseDay } from '@/domain/dates';
+import { planNote, planYearOf } from '@/domain/plan';
 import { formatMinutes, heatmap, pagesPerWeek } from '@/domain/stats';
 import { useToday } from '@/hooks/useToday';
 import { space, useTheme } from '@/theme';
@@ -45,7 +46,11 @@ export default function Me() {
   }, [sessions, shelf, today, year]);
 
   const joined = parseDay(profile.joinedAt);
-  const left = profile.yearGoal - d.done.length;
+  // From mid-December the goal that was set is the coming year's.
+  const planYear = planYearOf(today);
+  const planned = profile.goalYear === planYear;
+  const goalYear = planned ? planYear : year;
+  const finished = goalYear === year ? d.done.length : 0;
 
   return (
     <Screen style={{ paddingBottom: space.tabs }} gap={24}>
@@ -116,9 +121,10 @@ export default function Me() {
       </View>
 
       <View style={{ gap: 14 }}>
-        <Between><H3>هدف {year}</H3><Meta>{d.done.length} من {profile.yearGoal} كتاب</Meta></Between>
-        <Progress value={(d.done.length / Math.max(1, profile.yearGoal)) * 100} />
-        <Meta>{left > 0 ? `باقي ${countLabel(left, 'كتاب واحد', 'كتابين', 'كتب', 'كتاب')} على هدفك.` : 'وصلت هدفك لهالسنة.'}</Meta>
+        <Between><H3>هدف {goalYear}</H3><Meta>{finished} من {profile.yearGoal} كتاب</Meta></Between>
+        <Progress value={(finished / Math.max(1, profile.yearGoal)) * 100} />
+        <Txt size={15}>{planNote(finished, profile.yearGoal, goalYear, today)}</Txt>
+        <LinkButton label={planned ? 'عدّل خطتك' : `خطّط لـ${planYear}`} onPress={() => router.push('/plan')} />
       </View>
 
       {d.done.length ? (

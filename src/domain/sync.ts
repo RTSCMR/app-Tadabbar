@@ -11,7 +11,7 @@ export interface Reading {
   deletedFaidas: string[];
 }
 
-export type Settings = Pick<Profile, 'name' | 'weeklyDays' | 'sessionMinutes' | 'yearGoal' | 'joinedAt' | 'updatedAt'>;
+export type Settings = Pick<Profile, 'name' | 'weeklyDays' | 'sessionMinutes' | 'yearGoal' | 'goalYear' | 'joinedAt' | 'updatedAt'>;
 
 export interface Account {
   settings: Settings | null;
@@ -21,8 +21,8 @@ export interface Account {
   deletedFaidas: string[];
 }
 
-const settingsOf = ({ name, weeklyDays, sessionMinutes, yearGoal, joinedAt, updatedAt }: Profile): Settings =>
-  ({ name, weeklyDays, sessionMinutes, yearGoal, joinedAt, updatedAt });
+const settingsOf = ({ name, weeklyDays, sessionMinutes, yearGoal, goalYear, joinedAt, updatedAt }: Profile): Settings =>
+  ({ name, weeklyDays, sessionMinutes, yearGoal, goalYear, joinedAt, updatedAt });
 
 /**
  * Brings a phone and an account together without losing anything from either.
@@ -37,6 +37,9 @@ export function mergeReading(phone: Reading, account: Account, first: boolean): 
   let profile = phone.profile;
   if (theirs && (first || theirs.updatedAt > profile.updatedAt)) profile = { ...profile, ...theirs };
   if (theirs && phone.profile.joinedAt < profile.joinedAt) profile = { ...profile, joinedAt: phone.profile.joinedAt, updatedAt: profile.updatedAt + 1 };
+  // A plan made on this phone before signing in is not lost to an account that has none for that year.
+  const { yearGoal, goalYear } = phone.profile;
+  if (first && theirs && (goalYear ?? 0) > (theirs.goalYear ?? 0)) profile = { ...profile, yearGoal, goalYear, updatedAt: profile.updatedAt + 1 };
   if (!theirs || profile.updatedAt > theirs.updatedAt) push.settings = settingsOf(profile);
 
   const books = { ...phone.books };
