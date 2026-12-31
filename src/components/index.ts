@@ -15,4 +15,5 @@ export * from './CircleRow';
 export * from './Ranking';
 export * from './Discussion';
 export * from './Streak';
+export * from './YearShelf';
 export * from './ReaderNotes';

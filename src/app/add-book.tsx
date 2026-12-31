@@ -1,15 +1,17 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  BookPanel, BookRow, Field, H2, H3, IconButton, IconClose, Meta, PrimaryButton, RowButton, Screen, SecondaryButton, Stepper, TopBar, Txt,
+  BookPanel, BookRow, Field, H2, H3, IconButton, IconClose, Meta, PrimaryButton, RowButton, Screen, SecondaryButton, Stepper, TopBar, Txt, WhenPicker,
 } from '@/components';
 import { findByIsbn, FoundBook, LookupError } from '@/data/booksApi';
 import { CATALOG, coverFor } from '@/data/catalog';
 import { useStore } from '@/data/store';
 import { matchesQuery, parseIntInput } from '@/domain/arabic';
+import { dayKey } from '@/domain/dates';
+import { planYearOf, When } from '@/domain/plan';
 import { useBookSearch } from '@/hooks/useBookSearch';
 import { night, radius, SESSION_BG, useTheme } from '@/theme';
 
@@ -24,6 +26,10 @@ export default function AddBook() {
   const [manualNote, setManualNote] = useState('');
   const [pick, setPick] = useState<FoundBook | null>(null);
   const [pages, setPages] = useState(200);
+  // Opened from the plan, a book goes to the plan unless the reader says otherwise.
+  const { to } = useLocalSearchParams<{ to?: string }>();
+  const [when, setWhen] = useState<When>(to === 'plan' ? 'plan' : 'now');
+  const year = planYearOf(dayKey());
   const [man, setMan] = useState({ t: '', a: '', p: '' });
 
   const local = useMemo(() => (q.trim() ? CATALOG.filter((b) => matchesQuery(q, b.title, b.author)) : CATALOG.slice(0, 6)), [q]);
@@ -34,7 +40,7 @@ export default function AddBook() {
   const choose = (b: FoundBook) => { setPick(b); setPages(b.pages || 200); setStep('confirm'); };
   const confirm = () => {
     if (!pick) return;
-    addBook({ id: pick.id, title: pick.title, author: pick.author, pages: pick.pages || pages, isbn: pick.isbn, cover: pick.cover, ink: pick.ink }, pages);
+    addBook({ id: pick.id, title: pick.title, author: pick.author, pages: pick.pages || pages, isbn: pick.isbn, cover: pick.cover, ink: pick.ink }, pages, when, year);
     if (router.canDismiss()) router.dismiss(); else router.replace('/library');
   };
 
@@ -51,7 +57,7 @@ export default function AddBook() {
   if (step === 'confirm' && pick) {
     const [cover, ink] = pick.cover && pick.ink ? [pick.cover, pick.ink] : coverFor(pick.title);
     return (
-      <Screen edges={['top', 'bottom']} footer={<PrimaryButton label="أضف لمكتبتي" onPress={confirm} disabled={pages < 1} />}>
+      <Screen edges={['top', 'bottom']} footer={<PrimaryButton label={when === 'plan' ? `أضف لخطة ${year}` : 'أضف لمكتبتي'} onPress={confirm} disabled={pages < 1} />}>
         <TopBar title="أضف كتاب" onBack={() => setStep('search')} />
         <BookPanel book={{ cover, ink }} style={{ paddingTop: 28, minHeight: 230, justifyContent: 'space-between', gap: 24 }}>
           <Txt head size={36} weight={800} lh={1.5} color={ink}>{pick.title}</Txt>
@@ -61,6 +67,10 @@ export default function AddBook() {
           <H3 center>كم صفحة في نسختك؟</H3>
           <Stepper label="عدد الصفحات" value={pages} onChange={setPages} step={1} min={1} max={5000} />
           <Meta center>الطبعات تختلف، عدّلها حسب نسختك.</Meta>
+        </View>
+        <View style={{ gap: 8 }}>
+          <H3 center>متى تقرأه؟</H3>
+          <WhenPicker value={when} year={year} onChange={setWhen} />
         </View>
       </Screen>
     );

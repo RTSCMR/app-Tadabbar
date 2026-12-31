@@ -25,6 +25,8 @@ export interface ShelfEntry {
   finishedAt?: DayKey;
   rating?: number;
   review?: string;
+  /** The year whose plan this book is in. */
+  planYear?: number;
   /** Last change (ms). Lets a later account sync keep the newest copy. */
   updatedAt: number;
 }
@@ -63,6 +65,8 @@ export interface Profile {
   weeklyDays: number;
   sessionMinutes: number;
   yearGoal: number;
+  /** The year the reader set `yearGoal` for. Null until they plan one. */
+  goalYear: number | null;
   privacy: Privacy;
   theme: ThemeName | 'system';
   reminder: string | null;

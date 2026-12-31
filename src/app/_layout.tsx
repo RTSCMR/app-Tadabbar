@@ -75,6 +75,7 @@ export default function RootLayout() {
               <Stack.Screen name="book/[id]" />
               <Stack.Screen name="add-book" options={{ presentation: 'modal' }} />
               <Stack.Screen name="finish/[id]" />
+              <Stack.Screen name="plan" />
             </Stack.Protected>
             <Stack.Protected guard={onboarded && online}>
               <Stack.Screen name="circles/index" />

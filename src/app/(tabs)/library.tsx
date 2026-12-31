@@ -1,8 +1,11 @@
 import { router } from 'expo-router';
+import { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Between, BookPanel, BookProgress, BookRow, H1, H2, Meta, PRESS_SCALE, Screen, SecondaryButton, Txt } from '@/components';
+import { Between, BookPanel, BookProgress, BookRow, H1, LinkButton, Meta, PRESS_SCALE, RowButton, Screen, SecondaryButton, SectionTitle, Txt } from '@/components';
 import { pct, useStore } from '@/data/store';
 import type { ShelfEntry } from '@/data/types';
+import { dayKey } from '@/domain/dates';
+import { inPlan, notStarted, planYearOf } from '@/domain/plan';
 import { space } from '@/theme';
 
 const open = (id: string) => router.push({ pathname: '/book/[id]', params: { id } });
@@ -10,15 +13,23 @@ const open = (id: string) => router.push({ pathname: '/book/[id]', params: { id 
 export default function Library() {
   const shelf = useStore((s) => s.shelf);
   const books = useStore((s) => s.books);
+  const { resumeBook } = useStore.getState();
   const entries = Object.values(shelf).filter((e) => books[e.bookId]);
   const reading = entries.filter((e) => e.status === 'reading');
-  const paused = entries.filter((e) => e.status === 'paused');
+  const year = planYearOf(dayKey());
+  const rest = entries.filter((e) => e.status === 'paused');
+  const plan = rest.filter((e) => inPlan(e, year));
+  const later = rest.filter((e) => !inPlan(e, year) && notStarted(e));
+  const paused = rest.filter((e) => !inPlan(e, year) && !notStarted(e));
   const done = entries.filter((e) => e.status === 'done').sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''));
 
-  const group = (title: string, items: ShelfEntry[], meta: (e: ShelfEntry) => string) => (items.length ? (
+  const group = (title: string, items: ShelfEntry[], meta: (e: ShelfEntry) => string, link?: ReactNode) => (items.length ? (
     <View style={{ gap: 14, marginTop: 12 }}>
-      <H2>{title}</H2>
-      {items.map((e) => <BookRow key={e.bookId} book={books[e.bookId]} meta={meta(e)} onPress={() => open(e.bookId)} />)}
+      <SectionTitle title={title} action={link} />
+      {items.map((e) => (
+        <BookRow key={e.bookId} book={books[e.bookId]} meta={meta(e)} onPress={() => open(e.bookId)}
+          action={notStarted(e) ? <RowButton label="ابدأه" accessibilityLabel={`ابدأ ${books[e.bookId].title}`} onPress={() => resumeBook(e.bookId)} /> : undefined} />
+      ))}
     </View>
   ) : null);
 
@@ -45,9 +56,11 @@ export default function Library() {
           </Pressable>
         );
       })}
-      {!reading.length ? <Meta size={15}>ما فيه كتاب مفتوح. أضف كتاب أو رجّع واحد من الموقوفة.</Meta> : null}
+      {!reading.length ? <Meta size={15}>ما فيه كتاب مفتوح. أضف كتاب أو ابدأ واحد من اللي تحت.</Meta> : null}
       <SecondaryButton label="+ أضف كتاب" onPress={() => router.push('/add-book')} />
 
+      {group(`خطة ${year}`, plan, (e) => (e.page ? `وقفت عند صفحة ${e.page}` : `${e.pages} صفحة`), <LinkButton label="عدّل الخطة" onPress={() => router.push('/plan')} />)}
+      {group('بعدين', later, (e) => `${e.pages} صفحة`)}
       {group('موقوفة', paused, (e) => `وقفت عند صفحة ${e.page} · ترجع له متى ما بغيت`)}
       {group('خلّصتها', done, (e) => `خلّصته${e.rating ? ` · ${e.rating} من 5` : ''}`)}
     </Screen>

@@ -2,14 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import {
-  Between, BookPanel, BookProgress, Card, CircleRow, DeleteNote, Dialog, H2, H3, Meta, Num, PrimaryButton, Screen, SecondaryButton, ShareNote, TextButton, TopBar, Txt,
+  Between, BookPanel, BookProgress, Card, CircleRow, DeleteNote, Dialog, H2, H3, Meta, Num, PrimaryButton, Screen, SecondaryButton, ShareNote, TextButton, TopBar, Txt, WhenPicker,
 } from '@/components';
+import { dayKey, shortDate } from '@/domain/dates';
+import { inPlan, notStarted, planYearOf, whenOf } from '@/domain/plan';
 import { useCircles } from '@/data/circles';
 import { pct, useStore } from '@/data/store';
 import { online } from '@/data/supabase';
 import { photoSrc } from '@/data/photos';
 import { isCircleFor } from '@/domain/circles';
-import { shortDate } from '@/domain/dates';
 import { radius, useTheme } from '@/theme';
 
 export default function BookDetail() {
@@ -21,12 +22,14 @@ export default function BookDetail() {
   const allNotes = useStore((s) => s.faidas);
   const sessions = useMemo(() => allSessions.filter((x) => x.bookId === id), [allSessions, id]);
   const notes = useMemo(() => allNotes.filter((f) => f.bookId === id), [allNotes, id]);
-  const { setCurrent, pauseBook, resumeBook } = useStore.getState();
+  const inSession = useStore((s) => s.active?.bookId === id);
+  const { setCurrent, setWhen, pauseBook, resumeBook } = useStore.getState();
   const { circles, ended } = useCircles();
   const [askPause, setAskPause] = useState(false);
   if (!book || !entry) return null;
 
   const bookCircles = [...(circles ?? []), ...ended].filter((c) => isCircleFor(c, book));
+  const year = planYearOf(dayKey());
   const minutes = sessions.reduce((a, s) => a + s.minutes, 0);
 
   return (
@@ -36,7 +39,7 @@ export default function BookDetail() {
         <Txt accessibilityRole="header" head size={40} weight={800} lh={1.45} color={book.ink}>{book.title}</Txt>
         {book.author ? <Txt size={17} color={book.ink}>{book.author}</Txt> : null}
         <View style={{ flex: 1, minHeight: 28 }} />
-        <Txt size={14} color={book.ink} style={{ marginBottom: 12 }}>بدأته {shortDate(entry.startedAt)} · {sessions.length} جلسة · {minutes} دقيقة</Txt>
+        <Txt size={14} color={book.ink} style={{ marginBottom: 12 }}>{notStarted(entry) ? 'ما بدأته للحين' : `بدأته ${shortDate(entry.startedAt)} · ${sessions.length} جلسة · ${minutes} دقيقة`}</Txt>
         <Between style={{ marginBottom: 10 }}>
           <Txt head size={15} weight={700} color={book.ink}>صفحة {entry.page} من {entry.pages}</Txt>
           <Txt head size={15} weight={700} color={book.ink}>{pct(entry)}%</Txt>
@@ -44,7 +47,16 @@ export default function BookDetail() {
         <BookProgress value={pct(entry)} ink={book.ink} />
       </BookPanel>
 
-      {entry.status === 'reading' ? (
+      {entry.status !== 'done' && !entry.page && !inSession ? (
+        <View style={{ gap: 8 }}>
+          <H3>متى تقرأه؟</H3>
+          <WhenPicker value={whenOf(entry, year)} year={year} onChange={(w) => setWhen(id, w, year)} />
+        </View>
+      ) : null}
+
+      {notStarted(entry) ? (
+        <PrimaryButton label="ابدأ القراءة" onPress={() => { resumeBook(id); router.push('/session'); }} />
+      ) : entry.status === 'reading' ? (
         <View style={{ gap: 8 }}>
           <PrimaryButton label={entry.page ? `كمّل من صفحة ${entry.page}` : 'ابدأ القراءة'} onPress={() => { setCurrent(id); router.push('/session'); }} />
           {online ? <SecondaryButton label="اقرأه مع أصدقائك" onPress={() => router.push({ pathname: '/circles/new', params: { book: id } })} /> : null}
@@ -54,6 +66,7 @@ export default function BookDetail() {
         <View style={{ gap: 14 }}>
           <Meta size={15}>موقوف عند صفحة {entry.page}. سلسلتك ما تأثرت، وترجع له متى ما بغيت.</Meta>
           <PrimaryButton label="رجّعه لقراءاتي" onPress={() => resumeBook(id)} />
+          {inPlan(entry, year) ? <Meta size={15}>في خطة {year}.</Meta> : <SecondaryButton label={`حطه في خطة ${year}`} onPress={() => setWhen(id, 'plan', year)} />}
         </View>
       ) : (
         <View style={{ gap: 4 }}>

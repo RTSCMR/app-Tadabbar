@@ -74,4 +74,5 @@ Apple تطلب إننا نلغي الربط لما القارئ يحذف حسا�
 - `circle_members.page` is written by the server only. It follows the reader's page in `shelf`, scaled to the circle's edition.
 - `circle_ranking` works points out from synced sessions and replies, and checks the page limits again. Phones never send points.
 - `reader_settings`, `shelf`, `sessions` and `notes` are each reader's own copy of what is on their phone. Merging is in `src/domain/sync.ts`. Page photos are not uploaded.
+- `reader_settings.goal_year` and `shelf.plan_year` hold the plan of a year. A planned book not opened yet is `paused` at page 0, so older versions of the app still show it.
 - The URL and publishable key are in the `preview` and `production` profiles of `eas.json`. Store version 1.0 was built without them. `.env.development` holds both for `npx expo start`.

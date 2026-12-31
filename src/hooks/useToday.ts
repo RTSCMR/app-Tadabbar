@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useStore } from '@/data/store';
 import { addDays, DayKey, dayKey, daysBetween, weekStart } from '@/domain/dates';
+import { inPlan, planYearOf } from '@/domain/plan';
 import { RETURNER_GAP } from '@/domain/points';
 import { computeStreak } from '@/domain/streak';
 
@@ -17,6 +18,10 @@ export function useToday() {
 
   return useMemo(() => {
     const reading = Object.values(shelf).filter((e) => e.status === 'reading' && books[e.bookId]).map((e) => ({ entry: e, book: books[e.bookId] }));
+    /** What to offer when nothing is being read: up to three books of the plan. */
+    const year = planYearOf(today);
+    const next = Object.values(shelf).filter((e) => e.status === 'paused' && inPlan(e, year) && books[e.bookId]).slice(0, 3)
+      .map((e) => ({ entry: e, book: books[e.bookId] }));
     const readDays = new Set(sessions.map((s) => s.day));
     const streak = computeStreak(readDays, today);
     const fresh = daysBetween(joinedAt, today) < 7;
@@ -28,6 +33,6 @@ export function useToday() {
     });
     const current = reading.find((r) => r.entry.bookId === currentId) ?? reading[0] ?? null;
     const minutesToday = sessions.filter((s) => s.day === today).reduce((a, s) => a + s.minutes, 0);
-    return { today, streak, fresh, returning, week, reading, current, minutesToday, readDays };
+    return { today, streak, fresh, returning, week, reading, next, current, minutesToday, readDays };
   }, [sessions, joinedAt, shelf, books, currentId, today]);
 }

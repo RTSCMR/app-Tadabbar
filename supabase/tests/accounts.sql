@@ -33,6 +33,15 @@ update notes set deleted = true, text = '';
 update notes set deleted = false, text = 'رجعت';
 select pg_temp.ok((select deleted and text = '' from notes), 'a deleted note stays deleted');
 
+-- The year plan. The rows above were saved without it, the way older versions of the app still do
+select pg_temp.ok((select plan_year is null from shelf) and (select goal_year is null from reader_settings), 'a version without the plan still saves');
+update shelf set plan_year = 2027, updated_ms = 11;
+update reader_settings set goal_year = 2027, updated_ms = 11;
+insert into shelf (user_id, book_id, title, book_pages, status, page, pages, started_on, updated_ms)
+  values (auth.uid(), 'mine', 'العادات الذرية', 160, 'reading', 10, 160, current_date, 12)
+  on conflict (user_id, book_id) do update set page = excluded.page, updated_ms = excluded.updated_ms;
+select pg_temp.ok((select plan_year = 2027 from shelf) and (select goal_year = 2027 from reader_settings), 'and does not erase one made elsewhere');
+
 -- Circles follow the shelf: page 50 of 160 is page 100 of the circle's 320
 select join_circle('c0000000-0000-0000-0000-000000000001', 'mine');
 reset role;

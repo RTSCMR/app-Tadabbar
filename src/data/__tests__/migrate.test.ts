@@ -53,7 +53,13 @@ describe('migrateStore v3 → v4', () => {
   });
 
   it('leaves a reader with no open session alone', () => {
-    expect(migrateStore({ profile: { sessionMinutes: 30 }, active: null }, 3)).toEqual({ profile: { sessionMinutes: 30 }, active: null });
+    expect(migrateStore({ profile: { sessionMinutes: 30 }, active: null }, 3)).toEqual({ profile: { sessionMinutes: 30, goalYear: null }, active: null });
+  });
+});
+
+describe('migrateStore v4 → v5', () => {
+  it('marks the goal as not chosen for any year, and keeps its number', () => {
+    expect(migrateStore({ profile: { name: 'ريان', yearGoal: 12 } }, 4)).toEqual({ profile: { name: 'ريان', yearGoal: 12, goalYear: null } });
   });
 });
 
@@ -77,6 +83,6 @@ describe('migrateStore v2 → v3', () => {
   it('changes nothing else', () => {
     expect(out.books.atomic.pages).toBe(300);
     expect(out.books['u-1'].isbn).toBe('978');
-    expect({ ...out, books: null }).toEqual({ ...v2, books: null });
+    expect({ ...out, books: null }).toEqual({ ...v2, books: null, profile: { ...v2.profile, goalYear: null } });
   });
 });

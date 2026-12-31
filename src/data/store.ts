@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { dayKey } from '@/domain/dates';
+import { notStarted, When } from '@/domain/plan';
 import { RETURNER_GAP, RETURNER_SESSIONS, sessionPoints } from '@/domain/points';
 import { checkSession } from '@/domain/session';
 import { computeStreak } from '@/domain/streak';
@@ -58,7 +59,9 @@ interface State {
 
   setProfile: (p: Partial<Profile>) => void;
   completeOnboarding: (bookIds: string[], weeklyDays: number, sessionMinutes: number, extra?: Record<string, Book>) => void;
-  addBook: (b: Omit<Book, 'id' | 'cover' | 'ink'> & Partial<Pick<Book, 'id' | 'cover' | 'ink'>>, editionPages?: number) => string;
+  addBook: (b: Omit<Book, 'id' | 'cover' | 'ink'> & Partial<Pick<Book, 'id' | 'cover' | 'ink'>>, editionPages?: number, when?: When, planYear?: number) => string;
+  /** Reading now, in the plan of `year`, or some day. A book already begun keeps its page. */
+  setWhen: (bookId: string, when: When, year: number) => void;
   setCurrent: (bookId: string) => void;
   startSession: (bookId: string) => void;
   togglePause: () => void;
@@ -82,7 +85,7 @@ interface State {
 
 const initial = () => ({
   profile: {
-    name: '', weeklyDays: 5, sessionMinutes: 20, yearGoal: 12, privacy: 'friends' as const,
+    name: '', weeklyDays: 5, sessionMinutes: 20, yearGoal: 12, goalYear: null, privacy: 'friends' as const,
     theme: 'night' as const, reminder: null, onboarded: false, joinedAt: dayKey(), updatedAt: Date.now(),
   },
   books: {} as Record<string, Book>,
@@ -128,20 +131,34 @@ export const useStore = create<State>()(
         }));
       },
 
-      addBook: (b, editionPages) => {
+      addBook: (b, editionPages, when = 'now', planYear) => {
         const id = b.id ?? `u-${uid()}`;
         const [cover, ink] = b.cover && b.ink ? [b.cover, b.ink] : coverFor(b.title);
         const book: Book = { ...b, id, cover, ink };
         const pages = editionPages ?? b.pages;
         const now = Date.now();
-        set((s) => ({
-          books: { ...s.books, [id]: book },
-          shelf: s.shelf[id] && s.shelf[id].status !== 'done'
-            ? { ...s.shelf, [id]: { ...s.shelf[id], status: 'reading', pages, updatedAt: now } }
-            : { ...s.shelf, [id]: { bookId: id, status: 'reading', page: 0, pages, startedAt: dayKey(), updatedAt: now } },
-          currentBookId: id,
-        }));
+        const fresh: ShelfEntry = { bookId: id, status: 'paused', page: 0, pages, startedAt: dayKey(), updatedAt: now };
+        set((s) => {
+          const old = s.shelf[id];
+          const entry = old && old.status !== 'done' ? { ...old, pages, updatedAt: now } : fresh;
+          return {
+            books: { ...s.books, [id]: book },
+            shelf: { ...s.shelf, [id]: when === 'now' ? { ...entry, status: 'reading' } : when === 'plan' ? { ...entry, planYear } : entry },
+            currentBookId: when === 'now' ? id : s.currentBookId,
+          };
+        });
         return id;
+      },
+
+      setWhen: (bookId, when, year) => {
+        if (when === 'now') { get().resumeBook(bookId); return; }
+        set((s) => {
+          const e = s.shelf[bookId];
+          const status = e.status === 'reading' && !e.page ? 'paused' as const : e.status;
+          const shelf = { ...s.shelf, [bookId]: { ...e, status, planYear: when === 'plan' ? year : undefined, updatedAt: Date.now() } };
+          const next = Object.values(shelf).find((x) => x.status === 'reading');
+          return { shelf, currentBookId: s.currentBookId === bookId && status !== 'reading' ? next?.bookId ?? null : s.currentBookId };
+        });
       },
 
       setCurrent: (bookId) => set({ currentBookId: bookId }),
@@ -211,7 +228,14 @@ export const useStore = create<State>()(
       }),
 
       resumeBook: (bookId) => set((s) => ({
-        shelf: { ...s.shelf, [bookId]: { ...s.shelf[bookId], status: 'reading', pausedAt: undefined, updatedAt: Date.now() } },
+        shelf: {
+          ...s.shelf,
+          [bookId]: {
+            ...s.shelf[bookId], status: 'reading', pausedAt: undefined, updatedAt: Date.now(),
+            // A book that was waiting starts today, not the day it was added.
+            ...(notStarted(s.shelf[bookId]) ? { startedAt: dayKey() } : null),
+          },
+        },
         currentBookId: bookId,
       })),
 
